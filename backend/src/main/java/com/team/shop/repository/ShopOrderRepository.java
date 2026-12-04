@@ -1,5 +1,7 @@
 package com.team.shop.repository;
 
+import com.team.shop.domain.ContractVersion;
+import com.team.shop.domain.OrderStatus;
 import com.team.shop.entity.ShopOrder;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
@@ -10,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.EntityGraph;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +28,17 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from ShopOrder o where o.id = :id")
     Optional<ShopOrder> findByIdForUpdate(@Param("id") Long id);
+
+    /**
+     * 到期扫描候选（挑战 C）：契约 C、处于给定未付状态（PLACED/PENDING_PAYMENT）且 createdAt 不晚于 cutoff
+     * 的订单 ID，最早在前（走 idx_shop_order_status_time）。cutoff = 服务端当前时间 − 24 小时；
+     * 只取 ID，调用方逐单开独立事务、锁内重读并按“已付则绝不取消”再判定，不整批长事务锁客户。
+     */
+    @Query("select o.id from ShopOrder o where o.contractVersion = :contract and o.status in :statuses "
+            + "and o.createdAt <= :cutoff order by o.createdAt asc, o.id asc")
+    List<Long> findDueUnpaidOrderIds(@Param("contract") ContractVersion contract,
+                                     @Param("statuses") Collection<OrderStatus> statuses,
+                                     @Param("cutoff") LocalDateTime cutoff, Pageable pageable);
 
     /** 客户订单历史，时间倒序、ID 倒序稳定（走 idx_shop_order_customer_time） */
     Page<ShopOrder> findByCustomerIdOrderByCreatedAtDescIdDesc(Long customerId, Pageable pageable);
