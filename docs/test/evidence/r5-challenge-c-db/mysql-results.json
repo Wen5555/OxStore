@@ -1,0 +1,1613 @@
+{
+  "started_at": "2026-12-04T11:45:28",
+  "checks": [
+    {
+      "id": "S01",
+      "tasks": [
+        "C-001",
+        "C-002",
+        "C-003"
+      ],
+      "description": "Fresh schema.sql creates the nine B tables plus the nine C tables",
+      "status": "PASS"
+    },
+    {
+      "id": "S02",
+      "tasks": [
+        "C-001",
+        "C-002",
+        "C-003"
+      ],
+      "description": "Exactly the expected 18 triggers are installed",
+      "status": "PASS"
+    },
+    {
+      "id": "S03",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "shop_order.contract_version defaults to C and the delivery columns are LONGTEXT",
+      "status": "PASS"
+    },
+    {
+      "id": "S04",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "Carrier dictionary is seeded with five carriers",
+      "status": "PASS"
+    },
+    {
+      "id": "S05",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "Money columns of payment/refund and the after-sale quantity are LONGTEXT",
+      "status": "PASS"
+    },
+    {
+      "id": "O01",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A C order in PENDING_PAYMENT with a delivery address is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "O02",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A plain insert without contract_version becomes C",
+      "status": "PASS"
+    },
+    {
+      "id": "O03",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A B order (PLACED, no address, no payment) is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "O04",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A B order cannot be PENDING_PAYMENT (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O05",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A B order cannot be PAID (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O06",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A B order cannot carry a delivery address (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O07",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A C order without a delivery address is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O08",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A blank delivery recipient is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O09",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "PAID without paid_at is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O10",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "PENDING_PAYMENT with paid_at is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O11",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "paid_at exactly at createdAt+24h is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O12",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "paid_at before creation is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O13",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "paid_at one second before createdAt+24h is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "O14",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "SYSTEM cancel before createdAt+24h is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O15",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "SYSTEM cancel at exactly createdAt+24h of an unpaid C order is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "O16",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "SYSTEM cancel of a B order is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O17",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "SYSTEM cancel of a paid order is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O18",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A paid order can be cancelled by the customer and keeps paid_at",
+      "status": "PASS"
+    },
+    {
+      "id": "O37",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "CANCELLED with a cancel time but no initiator is rejected (NULL must not pass a CHECK) (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O19",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "shop_order.total_amount is immutable (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O20",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "shop_order.customer_id is immutable (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O21",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "shop_order.delivery_detail is immutable (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O22",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "shop_order.delivery_recipient is immutable (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O23",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "shop_order.contract_version is immutable (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O24",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "shop_order.created_at is immutable (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O25",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "paid_at cannot change once set (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O26",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A cancelled order cannot return to another state (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O27",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A terminal order cannot change its cancellation record (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O28",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A B order cannot be given paid_at (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "O29",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "B history still moves through the old flow (PLACED to CONFIRMED)",
+      "status": "PASS"
+    },
+    {
+      "id": "O30",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A C order moves PENDING_PAYMENT to PAID with paid_at",
+      "status": "PASS"
+    },
+    {
+      "id": "O31",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "Order items attach to the order",
+      "status": "PASS"
+    },
+    {
+      "id": "O32",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An order cannot point at another order's attempt (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O33",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An order cannot point at a missing attempt (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O34",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An order can point at its own attempt",
+      "status": "PASS"
+    },
+    {
+      "id": "O35",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "The active attempt is frozen once the order is paid (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "O36",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An order cannot be deleted while it has attempts (MySQL error 1451)",
+      "status": "PASS"
+    },
+    {
+      "id": "A01",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "A default address is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "A02",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "A second default for the same customer is rejected (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "A03",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "A non-default address for the same customer is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "A04",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "Another customer may have a default of their own",
+      "status": "PASS"
+    },
+    {
+      "id": "A05",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "Switching the default (clear, then set) in one transaction is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "A06",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "Setting a second default without clearing the first is rejected (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "A07",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "A blank recipient is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "A08",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "is_default outside 0/1 is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "A09",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "An address cannot change owner (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "A10",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "updated_at before created_at is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "A11",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "A 210 KB address text is accepted (beyond the 64 KB of TEXT; C-000 sets no length limit)",
+      "status": "PASS"
+    },
+    {
+      "id": "A12",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "Deleting an address is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "A13",
+      "tasks": [
+        "C-002"
+      ],
+      "description": "Deleting or editing the address book never changes an order's address snapshot",
+      "status": "PASS"
+    },
+    {
+      "id": "P01",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "One PROCESSING attempt for an order is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "P02",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A second PROCESSING attempt for the same order is rejected (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "P03",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "The same request key twice for one order is rejected (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "P04",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A FAILED attempt next to a PROCESSING one is accepted (history)",
+      "status": "PASS"
+    },
+    {
+      "id": "P05",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "The same request key for a different order is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "P06",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A bad request hash is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "P07",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A bad request key is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "P08",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A finished attempt without finished_at is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "P09",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "SUCCEEDED requires provider_result SUCCESS (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "P09b",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "SUCCEEDED without any provider result is rejected (NULL must not pass a CHECK) (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "P09c",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A provider result time without a result is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "P10",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An unknown payment method is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "P11",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An attempt for an unknown order is rejected (MySQL error 1452)",
+      "status": "PASS"
+    },
+    {
+      "id": "P12",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A finished attempt cannot be reopened (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "P13",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An attempt's request key is immutable (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "P14",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A processing attempt records the provider result once",
+      "status": "PASS"
+    },
+    {
+      "id": "P15",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "The provider result cannot be overwritten (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "P16",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An attempt is closed (VOIDED) after the provider abandon",
+      "status": "PASS"
+    },
+    {
+      "id": "P17",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "After the attempt is closed a new PROCESSING attempt is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "E01",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A provider event is stored before the order accepts it",
+      "status": "PASS"
+    },
+    {
+      "id": "E02",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "The same event key for the same attempt is rejected (replay is idempotent) (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "E03",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An unknown outcome is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "E04",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An event is marked processed once",
+      "status": "PASS"
+    },
+    {
+      "id": "E05",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A processed event cannot be processed again (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "E06",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A second event of another attempt is stored",
+      "status": "PASS"
+    },
+    {
+      "id": "E07",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "IGNORED without a reason is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "E08",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "processed_at without a process_result is rejected (NULL must not pass a CHECK) (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "S01",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A success with the wrong amount is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "S02",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A success whose method differs from the attempt is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "S03",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A success naming another order's attempt is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "S04",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A success for a B order is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "S05",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A success at createdAt+24h is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "S06",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A success before the order exists in time is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "S07",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A zero payment amount is rejected even for a 0.00 order (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "S08",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A valid success is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "S09",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A second success for the same order is rejected (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "S10",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "The same attempt cannot succeed twice (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "S11",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A success cannot be changed (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "S12",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A success cannot be deleted (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "S13",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A huge exact amount is accepted when it equals the order total",
+      "status": "PASS"
+    },
+    {
+      "id": "R01",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A cancellation refund equal to the order total is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "R02",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A second refund for the same cancellation is rejected (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "R03",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A cancellation refund with a different amount is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "R04",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A cancellation refund whose source id is not the order id is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "R05",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A zero refund is rejected even for a 0.00 order (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "R06",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A refund for a B order is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "R07",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An after-sale refund must name an existing application (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "R08",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A refund cannot be changed (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "R09",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A refund cannot be deleted (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "L01",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A logistics row with no tracking status yet is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "L02",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A second logistics row for the same order is rejected (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "L03",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An unknown carrier is rejected (MySQL error 1452)",
+      "status": "PASS"
+    },
+    {
+      "id": "L04",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A status without a time is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "L05",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A blank tracking number is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "L06",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "Logistics progress moves forward",
+      "status": "PASS"
+    },
+    {
+      "id": "L07",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "Logistics progress cannot move backwards (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "L08",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "Logistics progress cannot be cleared (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "L10",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A status time without a status is rejected (NULL must not pass a CHECK) (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "L09",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "The tracking number may be corrected",
+      "status": "PASS"
+    },
+    {
+      "id": "F01",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "An application for a purchased item is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "F02",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A second application for the same item is rejected (once for life) (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "F03",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "An item that is not in the order is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F04",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "Another customer cannot apply for the order (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F05",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A quantity longer than the purchased quantity is rejected (2 -> 10) (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F06",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A quantity above the purchased quantity with equal length is rejected (2 -> 3) (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F07",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "Quantity zero is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "F09",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A blank title is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "F10",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "Applying for exactly a huge purchased quantity is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "F08",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A leading-zero quantity is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "F11",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "One more than the huge purchased quantity is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F12",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "An application for a B order is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F13",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "Application content cannot change (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F14",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "PROCESSED without a result is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "F15",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A result is registered once",
+      "status": "PASS"
+    },
+    {
+      "id": "F16",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A registered result cannot change (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F17",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "An application is never deleted (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F18",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "An after-sale refund naming the application of the same order is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "F19",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "An after-sale refund naming another order's application is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "F20",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A second refund for the same application is rejected (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "T01",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "An uploaded file waits unbound",
+      "status": "PASS"
+    },
+    {
+      "id": "T02",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A storage key is unique (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "T03",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A storage key with a path separator is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "T04",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A file uploaded by another customer cannot be bound (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "T05",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "The uploader binds the file to their application",
+      "status": "PASS"
+    },
+    {
+      "id": "T06",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A bound file cannot be rebound (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "T07",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A bound file cannot be deleted (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "T08",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "An unbound file can be cleaned up",
+      "status": "PASS"
+    },
+    {
+      "id": "T09",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "A file's storage key cannot change (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "T10",
+      "tasks": [
+        "C-003"
+      ],
+      "description": "There is no cap on the number of files per application",
+      "status": "PASS"
+    },
+    {
+      "id": "K01",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An unconsumed token is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "K02",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A token consumed by an order is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "K03",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "A second token cannot consume the same order (MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "K04",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "consumed_at without an order is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "K05",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "An order without consumed_at is rejected (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "K06",
+      "tasks": [
+        "C-001"
+      ],
+      "description": "consumed_order_id must reference an order (MySQL error 1452)",
+      "status": "PASS"
+    },
+    {
+      "id": "X01",
+      "tasks": [
+        "C-029"
+      ],
+      "description": "Two PROCESSING attempts for one order: exactly one survives (two sessions; B waited 2.2s, MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "X02",
+      "tasks": [
+        "C-029"
+      ],
+      "description": "Two default addresses for one customer: exactly one survives (two sessions; B waited 2.2s, MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "X03",
+      "tasks": [
+        "C-029"
+      ],
+      "description": "Two after-sale applications for one item: exactly one survives (two sessions; B waited 2.2s, MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "X04",
+      "tasks": [
+        "C-029"
+      ],
+      "description": "Two payment successes for one order: exactly one survives (two sessions; B waited 2.2s, MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "X05",
+      "tasks": [
+        "C-029"
+      ],
+      "description": "Two cancellation refunds for one order: exactly one survives (two sessions; B waited 2.2s, MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "X06",
+      "tasks": [
+        "C-029"
+      ],
+      "description": "Two tokens consuming one order: exactly one survives (two sessions; B waited 2.2s, MySQL error 1062)",
+      "status": "PASS"
+    },
+    {
+      "id": "X07",
+      "tasks": [
+        "C-029"
+      ],
+      "description": "The lock holder wins (pay first): the other side blocks, re-reads, changes 0 rows and the order ends PAID (B waited 2.2s)",
+      "status": "PASS"
+    },
+    {
+      "id": "X08",
+      "tasks": [
+        "C-029"
+      ],
+      "description": "The lock holder wins (expiry first): the other side blocks, re-reads, changes 0 rows and the order ends CANCELLED (B waited 2.2s)",
+      "status": "PASS"
+    },
+    {
+      "id": "U01",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "V9 applies to a B database that already holds orders",
+      "status": "PASS"
+    },
+    {
+      "id": "U02",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "Every row that existed before V9 (all pre-existing tables) is byte-identical afterwards",
+      "status": "PASS"
+    },
+    {
+      "id": "U03",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "Row counts of all pre-existing tables are unchanged",
+      "status": "PASS"
+    },
+    {
+      "id": "U04",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "All five historical orders are contract B, none became PENDING_PAYMENT or PAID, none carries paid_at or an address",
+      "status": "PASS"
+    },
+    {
+      "id": "U05",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "The historical checkout token stays unconsumed (not back-filled)",
+      "status": "PASS"
+    },
+    {
+      "id": "U06",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "The new C tables exist and are empty; the carrier dictionary is seeded",
+      "status": "PASS"
+    },
+    {
+      "id": "U07",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "Re-running V9 changes nothing",
+      "status": "PASS"
+    },
+    {
+      "id": "U08",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "The upgraded schema equals the fresh schema.sql (columns, constraints, checks, indexes, triggers)",
+      "status": "PASS"
+    },
+    {
+      "id": "U09",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "The upgraded database installs exactly the expected 18 triggers",
+      "status": "PASS"
+    },
+    {
+      "id": "U10",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "A historical B order cannot be paid (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "U11",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "A historical B order cannot be cancelled by SYSTEM (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "U12",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "A historical B order still follows the old cancel path (legacy flow stays valid at DB level)",
+      "status": "PASS"
+    },
+    {
+      "id": "U13",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "A new order without an address is rejected (it defaults to C) (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "U14",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "A new order with an address is accepted and is contract C",
+      "status": "PASS"
+    },
+    {
+      "id": "U15",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "That new order is contract C",
+      "status": "PASS"
+    },
+    {
+      "id": "U16",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "After-sale of a B order's item is refused while a C order item is accepted",
+      "status": "PASS"
+    },
+    {
+      "id": "U17",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "After-sale of a historical B order's item is rejected (MySQL error 1644)",
+      "status": "PASS"
+    },
+    {
+      "id": "U18",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "V9 on a database without V7 stops and changes nothing",
+      "status": "PASS"
+    },
+    {
+      "id": "U19",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "Simulated interruption leaves triggers, CHECKs and tables missing",
+      "status": "PASS"
+    },
+    {
+      "id": "U20",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "Re-running V9 restores everything and ends equal to the fresh schema",
+      "status": "PASS"
+    },
+    {
+      "id": "U21",
+      "tasks": [
+        "C-004"
+      ],
+      "description": "The restored SYSTEM-cancel CHECK rejects an early expiry again (MySQL error 3819)",
+      "status": "PASS"
+    },
+    {
+      "id": "M01",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "--check-only classifies a challenge-B database, plans V9 only and changes nothing",
+      "status": "PASS"
+    },
+    {
+      "id": "M02",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "The tool refuses while another connection is open on the database, and changes nothing",
+      "status": "PASS"
+    },
+    {
+      "id": "M03",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "The upgrade succeeds: phase challenge_b -> challenge_c with V9 applied",
+      "status": "PASS"
+    },
+    {
+      "id": "M04",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "A non-empty backup exists and its SHA-256 matches the report",
+      "status": "PASS"
+    },
+    {
+      "id": "M05",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "The backup was proven restorable (scratch database, equal digests) before V9 ran, and the scratch database is gone",
+      "status": "PASS"
+    },
+    {
+      "id": "M06",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "Order counts per status are identical before and after; all 5 historical orders are contract B",
+      "status": "PASS"
+    },
+    {
+      "id": "M07",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "The unfinished-B-order list holds exactly the PLACED/CONFIRMED/SHIPPED historical orders",
+      "status": "PASS"
+    },
+    {
+      "id": "M08",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "Running the tool again is accepted as challenge_c -> V9 and changes nothing",
+      "status": "PASS"
+    },
+    {
+      "id": "M09",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "The tool-upgraded schema equals the fresh schema.sql",
+      "status": "PASS"
+    },
+    {
+      "id": "M10",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "An interrupted V9 (tables missing) is recognised and completed; the result equals the fresh schema",
+      "status": "PASS"
+    },
+    {
+      "id": "M11",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "An auction-phase database is upgraded through V7, V8 and V9 under one backup",
+      "status": "PASS"
+    },
+    {
+      "id": "M12",
+      "tasks": [
+        "C-004",
+        "C-040"
+      ],
+      "description": "A database with an unknown extra table is refused with no backup written and no change",
+      "status": "PASS"
+    },
+    {
+      "id": "Z01",
+      "tasks": [
+        "C-029"
+      ],
+      "description": "Disposable container removed",
+      "status": "PASS"
+    }
+  ],
+  "image": "mysql:8.0.46",
+  "races": [
+    {
+      "id": "X01",
+      "b_waited_seconds": 2.22,
+      "b_errno": 1062
+    },
+    {
+      "id": "X02",
+      "b_waited_seconds": 2.22,
+      "b_errno": 1062
+    },
+    {
+      "id": "X03",
+      "b_waited_seconds": 2.2,
+      "b_errno": 1062
+    },
+    {
+      "id": "X04",
+      "b_waited_seconds": 2.22,
+      "b_errno": 1062
+    },
+    {
+      "id": "X05",
+      "b_waited_seconds": 2.2,
+      "b_errno": 1062
+    },
+    {
+      "id": "X06",
+      "b_waited_seconds": 2.22,
+      "b_errno": 1062
+    },
+    {
+      "id": "X07",
+      "b_waited_seconds": 2.22,
+      "final_status": "PAID"
+    },
+    {
+      "id": "X08",
+      "b_waited_seconds": 2.2,
+      "final_status": "CANCELLED"
+    }
+  ],
+  "mysql_version": "8.0.46",
+  "image_id": "sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b",
+  "source_sha256": {
+    "V9": "ee42350d494d56d7c2c65f5a252e08f4f6f8df6178c026d1bb899b486c9b70ad",
+    "schema.sql": "46a7f61a6db8a2beb13ce1dfd516c993b934e9b72b0400406ebe86ccf2e0ef79"
+  },
+  "finished_at": "2026-12-04T11:51:55",
+  "failed_checks": [],
+  "success": true,
+  "summary": {
+    "pass": 192,
+    "fail": 0
+  }
+}
