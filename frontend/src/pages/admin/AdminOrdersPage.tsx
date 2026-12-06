@@ -8,6 +8,8 @@ const PAGE_SIZE = 10
 
 const statusLabels: Record<OrderStatus, string> = {
   PLACED: '待确认',
+  PENDING_PAYMENT: '待支付',
+  PAID: '已支付',
   CONFIRMED: '待备货',
   PREPARED: '待发货',
   SHIPPED: '已开始发货',

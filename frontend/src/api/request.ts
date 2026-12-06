@@ -43,6 +43,8 @@ function getCartItemErrors(data: unknown): CartItemError[] {
 function isChallengeBRequest(url?: string) {
   const path = url?.replace(/^\/api(?=\/)/, '').split('?')[0] ?? ''
   return path.startsWith('/me/')
+    || path.startsWith('/after-sale-attachments/')
+    || path === '/logistics/carriers'
     || /^\/admin\/(orders|legacy-intents)(\/|$)/.test(path)
     || /^\/admin\/products(\/|$)/.test(path)
 }
@@ -137,12 +139,24 @@ const instance = axios.create({
   timeout: 10000,
 })
 
+const fileInstance = axios.create({
+  baseURL: '/api',
+  timeout: 10000,
+})
+
 instance.interceptors.request.use((config) => {
   const isSellerRequest = config.url?.startsWith('/admin/') ?? false
   const token = localStorage.getItem(isSellerRequest ? 'seller_token' : 'customer_token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  return config
+})
+
+fileInstance.interceptors.request.use((config) => {
+  const isSellerRequest = config.url?.startsWith('/admin/') ?? false
+  const token = localStorage.getItem(isSellerRequest ? 'seller_token' : 'customer_token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
@@ -187,6 +201,32 @@ export async function requestWithMessage<T>(config: AxiosRequestConfig): Promise
 export async function request<T>(config: AxiosRequestConfig): Promise<T> {
   const result = await requestWithMessage<T>(config)
   return result.data
+}
+
+export async function requestFile(url: string): Promise<Blob> {
+  try {
+    const response = await fileInstance.get<Blob>(url, { responseType: 'blob' })
+    return response.data
+  } catch (error) {
+    const axiosError = error as AxiosError<Blob>
+    const responseData = axiosError.response?.data
+    let body: ApiResponse<unknown> | undefined
+    if (responseData instanceof Blob) {
+      try {
+        body = JSON.parse(await responseData.text()) as ApiResponse<unknown>
+      } catch {
+        body = undefined
+      }
+    }
+    return Promise.reject(createApiError(
+      body?.code,
+      body?.message,
+      body?.data,
+      body?.traceId,
+      axiosError.config?.url,
+      axiosError.response?.status,
+    ))
+  }
 }
 
 export default request
