@@ -12,10 +12,10 @@ public final class OrderStateMachine {
         if (actual == OrderStatus.COMPLETED) throw new StateConflictException("订单已完成，不可推进",40911);
         if (actual != expected) throw new StateConflictException("订单状态已变化，请刷新后重试",40904);
         boolean allowed = switch (actual) {
-            case PLACED -> action == Action.CONFIRM;
+            case PAID -> action == Action.CONFIRM;
             case CONFIRMED -> action == Action.PREPARE;
             case PREPARED -> action == Action.SHIP;
-            case SHIPPED -> action == Action.COMPLETE;
+            case SHIPPED -> false;
             default -> false;
         };
         if (!allowed) throw new StateConflictException("订单不允许跳步、回退或重复推进",40911);

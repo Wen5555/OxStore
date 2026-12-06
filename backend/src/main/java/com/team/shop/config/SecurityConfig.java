@@ -49,7 +49,7 @@ public class SecurityConfig {
                         .accessDeniedHandler((request, response, ex) ->
                                 writeJson(response, 403, 40301,
                                         request.getRequestURI().equals(request.getContextPath() + "/api/me/cart/move-to-favorites")
-                                                ? "无此权限" : "角色无权访问")))
+                                                ? "无此权限" : (request.getRequestURI().contains("/after-sales") || request.getRequestURI().contains("/addresses") || request.getRequestURI().endsWith("/logistics") ? "无权操作" : "角色无权访问"))))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/api/categories/**", "/api/images/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
@@ -58,6 +58,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/me/favorites/**", "/api/me/cart/**",
                                 "/api/me/legacy-intents").hasRole("CUSTOMER")
                         .requestMatchers("/api/admin/legacy-intents").hasRole("SELLER")
+                        .requestMatchers("/api/after-sale-attachments/**", "/api/logistics/carriers").authenticated()
                         .requestMatchers("/api/admin/**").hasRole("SELLER")
                         .requestMatchers("/api/me/**", "/api/products/*/intents").hasRole("CUSTOMER")
                         .anyRequest().permitAll()
@@ -75,6 +76,7 @@ public class SecurityConfig {
 
     private String authenticationMessage(jakarta.servlet.http.HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
+        if(path.startsWith("/api/me/addresses")) return "无权操作";
         if (path.startsWith("/api/admin/orders/") && path.endsWith("/cancel")) return "请先登录后台";
         return Boolean.TRUE.equals(request.getAttribute(JwtAuthFilter.INVALID_TOKEN)) ? "请重新登录" : "请先登录";
     }
