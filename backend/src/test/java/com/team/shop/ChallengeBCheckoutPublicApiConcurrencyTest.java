@@ -55,6 +55,7 @@ class ChallengeBCheckoutPublicApiConcurrencyTest {
     @LocalServerPort int port;
     @Autowired ObjectMapper json;
     @Autowired CustomerRepository customers;
+    @Autowired com.team.shop.repository.CustomerAddressRepository addresses;
     @Autowired CategoryRepository categories;
     @Autowired ProductRepository products;
     @Autowired JwtUtil jwt;
@@ -82,7 +83,7 @@ class ChallengeBCheckoutPublicApiConcurrencyTest {
                 Map.of("productId", f.product().getId().toString()), UUID.randomUUID().toString());
     }
     private Reply submit(Fixture f, String key) throws Exception {
-        return request("POST", "/api/me/orders", f.token(), Map.of("confirmationToken", f.confirmation()), key);
+        return request("POST", "/api/me/orders", f.token(), Map.of("confirmationToken", f.confirmation(), "addressId", addresses.findByCustomerIdOrderByIdAsc(f.buyer().getId()).get(0).getId().toString()), key);
     }
     private Fixture fixture() throws Exception {
         Customer c = customers.saveAndFlush(new Customer("http-" + UUID.randomUUID(), "hash", "13800000000",
@@ -90,6 +91,7 @@ class ChallengeBCheckoutPublicApiConcurrencyTest {
         var category = categories.findAll().stream().filter(v -> !v.isRoot()).findFirst().orElseThrow();
         Product p = products.saveAndFlush(Product.create("http-" + UUID.randomUUID(), "",
                 new BigDecimal("1.25"), BigInteger.valueOf(5), category));
+        addresses.saveAndFlush(new com.team.shop.entity.CustomerAddress(c,"收货人","1",null,"地址",true,BusinessTime.now()));
         String token = jwt.generate(c.getId(), "CUSTOMER", c.getUsername());
         Reply added = request("POST", "/api/me/cart/items", token,
                 Map.of("productId", p.getId().toString()), UUID.randomUUID().toString());
