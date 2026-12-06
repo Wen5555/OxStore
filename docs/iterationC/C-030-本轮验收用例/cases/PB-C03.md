@@ -1,0 +1,319 @@
+# PB-C03 · C-030 可执行用例
+
+> 全部状态：**待执行**。时钟：**测试时钟注入**，禁止改正式 24h 常量。
+
+## PB-C03-AC1-BND · 计时起点=下单成功瞬间；23:59:59 不取消
+
+- AC：`PB-C03-AC1` · PB：`PB-C03` · 类型：`BND` · 状态：**待执行**
+- SRS：`5.3.4` · 场景：`V12 / W15`
+- 实现任务：C-000、C-001、C-006、C-008、C-009、C-010 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：（无独立页）
+- SEQ：SEQ-C03
+- 证据分类：Mock / 真实后端 / 真实MySQL
+
+### 验收标准原文
+
+待支付超时 24 小时，由系统自动取消并回补库存。挑战 B「无超时自动取消」废除。24 小时从客户提交订单成功（下单成功）的那一刻起算。「客户下单」与「待支付」是同一瞬间完成的，以该瞬间作为计时起点。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：（本 AC 无强制成功/失败提示，或见步骤内 assert；无固定原文处写「须明确拒绝，无固定原文」）
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C03-AC1-BND`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 建待支付单；记录 `placedAt`（下单成功时间=计时起点）
+```bash
+python3 scripts/run_helper_c.py place_awaiting_payment --product P-ON-10 --qty 1 --address ADDR-A-DEFAULT
+# 展开：
+# 1) POST /api/auth/login → tokenA
+# 2) 确保地址：POST /api/me/addresses（待 C-000）或取 fixture addressId
+# 3) POST /api/me/cart/items + PATCH 数量
+# 4) POST /api/me/checkout/confirmations
+# 5) POST /api/me/orders + addressId（待 C-000 字段名）→ orderId；同一瞬间 status=待支付；message=下单成功
+```
+
+#### 步骤 2 · 注入测试时钟 = placedAt + 23:59:59
+- HTTP `POST` `/api/test/clock  # 待 C-000；仅测试库；注入测试时钟`
+- 契约状态：待 C-000 Body 意图：`{"now":"${placedAt}+23h59m59s"}`
+- 触发扫描/到期检查（命令: `python3 scripts/run_helper_c.py run_unpaid_timeout_scan`）
+- 断言：仍为待支付；库存未回补
+
+#### 步骤 3 · 注入 now = placedAt + 24h（满 24 小时）
+- 再扫描
+- 断言：status=已取消；按快照回补一次；**无退款记录**；取消时间保留
+
+#### 计时方法（正式口径）
+- 官方计时：订单提交成功瞬间（转入待支付同一瞬间）
+- 注入方式：测试专用 clock / time provider（C-000/C-010）；**不是**页面改 created_at
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C03-AC1-BND`
+- 证据写入 `runs/PB-C03-AC1-BND/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+
+## PB-C03-AC1-POS · 下单成功写入 24h 截止点
+
+- AC：`PB-C03-AC1` · PB：`PB-C03` · 类型：`POS` · 状态：**待执行**
+- SRS：`5.3.4` · 场景：`V12 / W15`
+- 实现任务：C-000、C-001、C-006、C-008、C-009、C-010 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：（无独立页）
+- SEQ：—
+- 证据分类：真实后端 / 真实MySQL
+
+### 验收标准原文
+
+待支付超时 24 小时，由系统自动取消并回补库存。挑战 B「无超时自动取消」废除。24 小时从客户提交订单成功（下单成功）的那一刻起算。「客户下单」与「待支付」是同一瞬间完成的，以该瞬间作为计时起点。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：「下单成功」
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C03-AC1-POS`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 下单成功瞬间写入 timeout_deadline=placedAt+24h
+```bash
+python3 scripts/run_helper_c.py place_awaiting_payment --product P-ON-10 --qty 1 --address ADDR-A-DEFAULT
+# 展开：
+# 1) POST /api/auth/login → tokenA
+# 2) 确保地址：POST /api/me/addresses（待 C-000）或取 fixture addressId
+# 3) POST /api/me/cart/items + PATCH 数量
+# 4) POST /api/me/checkout/confirmations
+# 5) POST /api/me/orders + addressId（待 C-000 字段名）→ orderId；同一瞬间 status=待支付；message=下单成功
+```
+- DB：deadline 与 created/paid_timer_start 一致（字段名待 C-001）
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C03-AC1-POS`
+- 证据写入 `runs/PB-C03-AC1-POS/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+
+## PB-C03-AC2-POS · 满 24h 未支付自动取消回补一次且不退款
+
+- AC：`PB-C03-AC2` · PB：`PB-C03` · 类型：`POS` · 状态：**待执行**
+- SRS：`5.3.4` · 场景：`V12 / W15`
+- 实现任务：C-000、C-001、C-006、C-008、C-009、C-010 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：/buyer/orders
+- SEQ：SEQ-C03
+- 证据分类：Mock / 真实后端 / 真实MySQL
+
+### 验收标准原文
+
+自下单成功起满 24 小时仍未支付：系统自动取消订单，订单进入「已取消」，按整单快照数量回补库存一次。未支付订单取消不退款。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：（本 AC 无强制成功/失败提示，或见步骤内 assert；无固定原文处写「须明确拒绝，无固定原文」）
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C03-AC2-POS`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 待支付单；stock0；qty 快照
+#### 步骤 2 · clock → +24h；run_unpaid_timeout_scan
+- 断言：已取消；stock=stock0+快照；refund 无；列表「已取消」
+#### 步骤 3 · 再扫描同一单
+- 断言：库存不二次回补
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C03-AC2-POS`
+- 证据写入 `runs/PB-C03-AC2-POS/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+
+## PB-C03-AC3-POS · 满 24h 前已支付则不再超时取消
+
+- AC：`PB-C03-AC3` · PB：`PB-C03` · 类型：`POS` · 状态：**待执行**
+- SRS：`5.3.4` · 场景：`V12 / W15`
+- 实现任务：C-000、C-001、C-006、C-008、C-009、C-010 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：/buyer/orders
+- SEQ：SEQ-C03
+- 证据分类：Mock / 真实后端 / 真实MySQL
+
+### 验收标准原文
+
+若在满 24 小时前支付成功，订单进入「已支付」，不再因这一次超时被自动取消。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：（本 AC 无强制成功/失败提示，或见步骤内 assert；无固定原文处写「须明确拒绝，无固定原文」）
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C03-AC3-POS`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 待支付；clock → +23h；支付成功 → 已支付
+#### 步骤 2 · clock → +25h；扫描
+- 断言：仍为已支付（或后续履约态）；**不被**超时取消
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C03-AC3-POS`
+- 证据写入 `runs/PB-C03-AC3-POS/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+

@@ -1,0 +1,211 @@
+{
+  "namespace": "C030",
+  "safety": {
+    "require_db_name_prefix": [
+      "oxstore_c030_",
+      "oxstore_test_"
+    ],
+    "product_name_prefix": "C030-",
+    "username_prefix": "c030_",
+    "forbid_drop_database": true,
+    "forbid_truncate_without_namespace": true
+  },
+  "accounts": {
+    "CUSTOMER_A": {
+      "username": "c030_buyer_a",
+      "password": "C030-BuyerA-Pass9",
+      "phone": "13803001001",
+      "location": "测试交易点A",
+      "role": "CUSTOMER",
+      "login": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "username": "c030_buyer_a",
+          "password": "C030-BuyerA-Pass9"
+        }
+      },
+      "register": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "username": "c030_buyer_a",
+          "password": "C030-BuyerA-Pass9",
+          "phone": "13803001001",
+          "location": "测试交易点A"
+        }
+      }
+    },
+    "CUSTOMER_B": {
+      "username": "c030_buyer_b",
+      "password": "C030-BuyerB-Pass9",
+      "phone": "13803001002",
+      "location": "测试交易点B",
+      "role": "CUSTOMER",
+      "login": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "username": "c030_buyer_b",
+          "password": "C030-BuyerB-Pass9"
+        }
+      },
+      "register": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "username": "c030_buyer_b",
+          "password": "C030-BuyerB-Pass9",
+          "phone": "13803001002",
+          "location": "测试交易点B"
+        }
+      }
+    },
+    "SELLER": {
+      "username": "admin",
+      "password_env": "C030_SELLER_PASSWORD",
+      "role": "SELLER",
+      "login": {
+        "method": "POST",
+        "path": "/api/admin/auth/login",
+        "body": {
+          "username": "admin",
+          "password": "${C030_SELLER_PASSWORD}"
+        }
+      }
+    }
+  },
+  "products": {
+    "P-ON-10": {
+      "code": "P-ON-10",
+      "name": "C030-在售足库存-10",
+      "selling_mode": "FIXED_PRICE",
+      "price": "12.50",
+      "stock": "10",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "purpose": "支付/下单/售后主商品"
+    },
+    "P-ON-5": {
+      "code": "P-ON-5",
+      "name": "C030-在售足库存-5",
+      "selling_mode": "FIXED_PRICE",
+      "price": "8.00",
+      "stock": "5",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "purpose": "多商品同单/分别售后"
+    },
+    "P-ON-1": {
+      "code": "P-ON-1",
+      "name": "C030-低库存-1",
+      "selling_mode": "FIXED_PRICE",
+      "price": "3.30",
+      "stock": "1",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "purpose": "扣至0自动下架/回补恢复"
+    },
+    "P-ON-0": {
+      "code": "P-ON-0",
+      "name": "C030-零库存自动下架",
+      "selling_mode": "FIXED_PRICE",
+      "price": "9.90",
+      "stock": "0",
+      "status": "OFFLINE",
+      "offline_reason": "AUTO_ZERO",
+      "purpose": "回补恢复对照"
+    },
+    "P-OFF-M": {
+      "code": "P-OFF-M",
+      "name": "C030-人工下架-库存5",
+      "selling_mode": "FIXED_PRICE",
+      "price": "15.00",
+      "stock": "5",
+      "status": "OFFLINE",
+      "offline_reason": "MANUAL",
+      "purpose": "取消/售后退货不自动恢复"
+    },
+    "P-AUC": {
+      "code": "P-AUC",
+      "name": "C030-拍卖对照",
+      "selling_mode": "AUCTION",
+      "price": null,
+      "stock": "1",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "purpose": "C-036 防回归；不得进入新购物车结算"
+    }
+  },
+  "addresses": {
+    "ADDR-A-DEFAULT": {
+      "code": "ADDR-A-DEFAULT",
+      "owner": "CUSTOMER_A",
+      "receiver": "测买家A",
+      "phone": "13803001001",
+      "region": "浙江省杭州市拱墅区",
+      "detail": "C030默认地址1号",
+      "is_default": true,
+      "note": "创建 API 待 C-000；prepare 脚本写入 fixture-ids.addresses"
+    },
+    "ADDR-A-2": {
+      "code": "ADDR-A-2",
+      "owner": "CUSTOMER_A",
+      "receiver": "测买家A2",
+      "phone": "13803001003",
+      "region": "",
+      "detail": "C030第二地址无省市区",
+      "is_default": false
+    }
+  },
+  "carriers": {
+    "SF": {
+      "code": "SF",
+      "name": "顺丰",
+      "preset": true
+    }
+  },
+  "derived_states": {
+    "ORDER_AWAITING_PAYMENT": "下单成功同一瞬间待支付",
+    "ORDER_PAID": "模拟支付成功后已支付",
+    "ORDER_SHIPPED": "备货完成+服务商+运单后开始发货",
+    "ORDER_COMPLETED": "客户确认收货后交易完成",
+    "AFTER_SALE_PENDING": "售后申请待处理",
+    "AFTER_SALE_DONE": "售后结果已处理"
+  },
+  "clock": {
+    "official_timer_start": "下单成功瞬间（转入待支付同一瞬间）",
+    "duration": "24h",
+    "injection": "测试时钟 / TimeProvider（C-000/C-010）；禁止改正式超时常量；禁止页面改 created_at 充当官方计时",
+    "boundary_cases": [
+      "placedAt+23:59:59 不取消",
+      "placedAt+24h 取消",
+      "支付后不再因该次超时取消"
+    ]
+  },
+  "api_path_status": {
+    "reused_from_B": [
+      "POST /api/auth/login",
+      "POST /api/admin/auth/login",
+      "POST /api/me/cart/items",
+      "PATCH /api/me/cart/items/{id}",
+      "POST /api/me/checkout/confirmations",
+      "POST /api/me/orders",
+      "GET /api/me/orders",
+      "GET /api/me/orders/{id}",
+      "POST /api/me/orders/{id}/cancel",
+      "POST /api/admin/orders/{id}/cancel",
+      "POST /api/admin/orders/{id}/actions"
+    ],
+    "pending_C000": [
+      "payments / simulate",
+      "confirm-receipt",
+      "addresses CRUD",
+      "logistics query/simulate",
+      "waybill correct",
+      "after-sales",
+      "test clock",
+      "unpaid timeout job"
+    ]
+  }
+}
