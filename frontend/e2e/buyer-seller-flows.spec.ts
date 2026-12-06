@@ -1,10 +1,23 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const apiResponse = (data: unknown) => ({
   status: 200,
   contentType: 'application/json',
   body: JSON.stringify({ code: 0, message: 'ok', data }),
 })
+
+const mockDefaultAddress = async (page: Page) => {
+  await page.route('**/api/me/addresses', (route) =>
+    route.fulfill(apiResponse([{
+      addressId: 'address-1',
+      recipient: '测试买家',
+      phone: '123456789',
+      region: '测试省 测试市',
+      detail: '测试地址',
+      isDefault: true,
+    }])),
+  )
+}
 
 test('匿名买家可浏览商品，一口价详情不再提交旧意向且没有口令入口', async ({ page }) => {
   await page.route('**/api/categories/tree', (route) =>
@@ -849,13 +862,14 @@ test('HTTP环境缺少randomUUID时仍可确认并提交订单', async ({ page }
     localStorage.setItem('customer_token', 'customer-token')
     Object.defineProperty(Crypto.prototype, 'randomUUID', { configurable: true, value: undefined })
   })
+  await mockDefaultAddress(page)
 
   const cartItem = {
     cartItemId: '21', productId: '11', productName: '键盘', unitPrice: '10.00', mainImageUrl: null,
     quantity: '2', stock: '5', online: true, invalidLabel: null, defaultCheckoutSelected: true,
     canCheckoutSelect: true, canFavoriteSelect: true, updatedAt: '2026-11-16T10:00:00',
   }
-  let orderRequest: { confirmationToken: string; key?: string } | undefined
+  let orderRequest: { confirmationToken: string; addressId: string; key?: string } | undefined
   let confirmationRequests = 0
   await page.route('**/api/me/cart', (route) =>
     route.fulfill(apiResponse({ items: orderRequest ? [] : [cartItem] })),
@@ -875,6 +889,7 @@ test('HTTP环境缺少randomUUID时仍可确认并提交订单', async ({ page }
   await page.route('**/api/me/orders', async (route) => {
     orderRequest = {
       confirmationToken: route.request().postDataJSON().confirmationToken,
+      addressId: route.request().postDataJSON().addressId,
       key: route.request().headers()['idempotency-key'],
     }
     await route.fulfill({
@@ -900,6 +915,7 @@ test('HTTP环境缺少randomUUID时仍可确认并提交订单', async ({ page }
   await page.getByRole('button', { name: '确认下单' }).click()
   await expect(page.getByRole('dialog', { name: '下单成功' })).toContainText('OX-904')
   expect(orderRequest?.confirmationToken).toBe('b6f90dc4-e989-4cd7-97d8-6f754dd40d1a')
+  expect(orderRequest?.addressId).toBe('address-1')
   expect(orderRequest?.key).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i)
 })
 
@@ -1035,6 +1051,7 @@ test('购物车下单与转收藏使用各自的默认选择规则', async ({ pa
 
 test('下单确认失败时保留勾选和未提交数量', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  await mockDefaultAddress(page)
   await page.route('**/api/me/cart', (route) =>
     route.fulfill(apiResponse({
       items: [{
@@ -1077,6 +1094,7 @@ test('下单确认失败时保留勾选和未提交数量', async ({ page }) => 
 
 test('40913 后重新生成确认并使用新的幂等键', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  await mockDefaultAddress(page)
   let confirmationRequests = 0
   const submitted: Array<{ token: string; key?: string }> = []
   await page.route('**/api/me/cart', (route) =>
@@ -1147,6 +1165,7 @@ test('40913 后重新生成确认并使用新的幂等键', async ({ page }) => 
 
 test('重复下单响应可跳转订单历史查找原单', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  await mockDefaultAddress(page)
   await page.route('**/api/me/cart', (route) =>
     route.fulfill(apiResponse({
       items: [{
