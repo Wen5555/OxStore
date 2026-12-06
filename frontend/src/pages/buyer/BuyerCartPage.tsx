@@ -12,6 +12,8 @@ import {
   setCartItemQuantity,
   submitMyOrder,
 } from '../../api/challengeB'
+import { getMyAddresses } from '../../api/challengeC'
+import type { Address } from '../../types/challengeC'
 import type { Cart, CartItem, CheckoutConfirmation, Order } from '../../types/challengeB'
 
 function moneyCents(value: string) {
@@ -43,6 +45,9 @@ export default function BuyerCartPage() {
   const [checkoutModalOpen, setCheckoutModalOpen] = useState(false)
   const [checkoutSubmitting, setCheckoutSubmitting] = useState(false)
   const [checkoutSubmitKey, setCheckoutSubmitKey] = useState('')
+  const [addresses, setAddresses] = useState<Address[]>([])
+  const [checkoutAddressId, setCheckoutAddressId] = useState('')
+  const [changingAddress, setChangingAddress] = useState(false)
   const [successOrder, setSuccessOrder] = useState<Order>()
   const [favoriteMoveOpen, setFavoriteMoveOpen] = useState(false)
   const [favoriteMoveSubmitting, setFavoriteMoveSubmitting] = useState(false)
@@ -212,7 +217,15 @@ export default function BuyerCartPage() {
       return
     }
     try {
+      const savedAddresses = await getMyAddresses()
+      if (savedAddresses.length === 0) {
+        message.error('请先添加收货地址')
+        navigate('/me/addresses')
+        return
+      }
       const confirmation = await createCheckoutConfirmation([...checkoutSelectedIds])
+      setAddresses(savedAddresses)
+      setCheckoutAddressId(savedAddresses.find((address) => address.isDefault)?.addressId ?? '')
       setCheckoutConfirmation(confirmation)
       setCheckoutSubmitKey(createIdempotencyKey())
       setCheckoutModalOpen(true)
@@ -224,11 +237,30 @@ export default function BuyerCartPage() {
     }
   }
 
+  const changeCheckoutAddress = async (addressId: string) => {
+    if (addressId === checkoutAddressId) return
+    setChangingAddress(true)
+    try {
+      const confirmation = await createCheckoutConfirmation([...checkoutSelectedIds])
+      setCheckoutAddressId(addressId)
+      setCheckoutConfirmation(confirmation)
+      setCheckoutSubmitKey(createIdempotencyKey())
+    } catch (error) {
+      console.error('切换结算地址失败:', error)
+    } finally {
+      setChangingAddress(false)
+    }
+  }
+
   const submitOrder = async () => {
     if (!checkoutConfirmation) return
+    if (!checkoutAddressId) {
+      message.error('请选择收货地址')
+      return
+    }
     setCheckoutSubmitting(true)
     try {
-      const result = await submitMyOrder(checkoutConfirmation.confirmationToken, checkoutSubmitKey)
+      const result = await submitMyOrder(checkoutConfirmation.confirmationToken, checkoutAddressId, checkoutSubmitKey)
       setCheckoutModalOpen(false)
       setCheckoutConfirmation(undefined)
       setSuccessOrder(result.data)
@@ -375,10 +407,33 @@ export default function BuyerCartPage() {
         okText="确认下单"
         cancelText="返回购物车"
         confirmLoading={checkoutSubmitting}
+        okButtonProps={{ disabled: !checkoutAddressId || changingAddress }}
         width={700}
       >
         {checkoutConfirmation && (
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+            <div>
+              <Typography.Text strong>收货地址</Typography.Text>
+              <Link to="/me/addresses" style={{ marginLeft: 12 }}>管理收货地址</Link>
+              <Radio.Group
+                value={checkoutAddressId}
+                onChange={(event) => void changeCheckoutAddress(event.target.value)}
+                disabled={changingAddress || checkoutSubmitting}
+                style={{ display: 'block', marginTop: 8 }}
+              >
+                <Space direction="vertical">
+                  {addresses.map((address) => (
+                    <Radio key={address.addressId} value={address.addressId}>
+                      {address.recipient} {address.phone} {address.region} {address.detail}
+                      {address.isDefault && <Tag color="blue" style={{ marginLeft: 8 }}>默认</Tag>}
+                    </Radio>
+                  ))}
+                </Space>
+              </Radio.Group>
+              {!checkoutAddressId && (
+                <Alert type="warning" showIcon message="请选择收货地址" style={{ marginTop: 8 }} />
+              )}
+            </div>
             {checkoutConfirmation.items.map((item) => (
               <Space key={item.cartItemId} style={{ width: '100%', justifyContent: 'space-between' }}>
                 <Typography.Text>{item.productName}</Typography.Text>
@@ -410,7 +465,8 @@ export default function BuyerCartPage() {
         open={Boolean(successOrder)}
         footer={
           <Space>
-            {successOrder && <Link to="/me/order-history">查看订单详情</Link>}
+            {successOrder && <Link to={`/me/orders/${encodeURIComponent(successOrder.orderId)}/pay`}>去支付</Link>}
+            {successOrder && <Link to="/me/order-history">查看订单历史</Link>}
             <Button type="primary" onClick={() => setSuccessOrder(undefined)}>关闭</Button>
           </Space>
         }

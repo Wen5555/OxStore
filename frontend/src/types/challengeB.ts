@@ -1,4 +1,5 @@
 import type { Page } from './common'
+import type { DeliveryAddress, Logistics, PaymentInfo, Refund } from './challengeC'
 
 export type BusinessId = string
 export type PositiveIntegerString = string
@@ -7,6 +8,8 @@ export type MoneyString = string
 
 export type OrderStatus =
   | 'PLACED'
+  | 'PENDING_PAYMENT'
+  | 'PAID'
   | 'CONFIRMED'
   | 'PREPARED'
   | 'SHIPPED'
@@ -14,7 +17,14 @@ export type OrderStatus =
   | 'CANCELLED'
 
 export type OrderAction = 'CONFIRM' | 'PREPARE' | 'SHIP' | 'COMPLETE'
-export type OrderAllowedAction = OrderAction | 'CANCEL'
+export type OrderAllowedAction =
+  | OrderAction
+  | 'CANCEL'
+  | 'PAY'
+  | 'CONFIRM_RECEIPT'
+  | 'VIEW_LOGISTICS'
+  | 'APPLY_AFTER_SALE'
+  | 'CORRECT_TRACKING'
 export type CartItemErrorReason =
   | 'OFFLINE'
   | 'NOT_FOUND'
@@ -76,6 +86,8 @@ export interface FavoriteWrite {
 }
 
 export interface OrderItem {
+  orderItemId?: BusinessId
+  afterSaleId?: BusinessId | null
   productId: BusinessId
   productName: string
   unitPrice: MoneyString
@@ -95,6 +107,12 @@ export interface Order {
   cancelledAt: string | null
   cancelReason: string | null
   allowedActions: OrderAllowedAction[]
+  contractVersion?: string
+  deliveryAddress?: DeliveryAddress
+  payment?: PaymentInfo
+  refunds?: Refund[]
+  hasAfterSale?: boolean
+  logistics?: Logistics | null
 }
 
 export interface ConfirmationItem extends OrderItem {
