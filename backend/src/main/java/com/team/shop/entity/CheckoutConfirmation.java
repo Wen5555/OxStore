@@ -28,7 +28,8 @@ import java.util.List;
  */
 @Entity
 @Table(name = "checkout_confirmation", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_confirmation_token", columnNames = "token")})
+        @UniqueConstraint(name = "uk_confirmation_token", columnNames = "token"),
+        @UniqueConstraint(name = "uk_confirmation_consumed_order", columnNames = "consumed_order_id")})
 public class CheckoutConfirmation {
 
     @Id
@@ -51,6 +52,17 @@ public class CheckoutConfirmation {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    /**
+     * 挑战 C：确认单已被消费的时间/订单。在客户行锁内、与建单同一事务写入；已消费的 token 对任何新键或新地址
+     * 组合一律拒绝（保留原 40909 与原订单引用）。consumed_order_id 唯一，一张订单只对应一个 token。
+     */
+    @Column(name = "consumed_at")
+    private LocalDateTime consumedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consumed_order_id")
+    private ShopOrder consumedOrder;
 
     @OneToMany(mappedBy = "confirmation", cascade = CascadeType.ALL)
     @OrderBy("id ASC")
@@ -81,5 +93,15 @@ public class CheckoutConfirmation {
     public BigDecimal getTotalAmount() { return totalAmount; }
     public String getDigest() { return digest; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+
+    /** 标记已消费，须与建单在同一事务内调用。 */
+    public void markConsumed(ShopOrder order, LocalDateTime at) {
+        this.consumedOrder = order;
+        this.consumedAt = at;
+    }
+
+    public boolean isConsumed() { return consumedAt != null; }
+    public LocalDateTime getConsumedAt() { return consumedAt; }
+    public ShopOrder getConsumedOrder() { return consumedOrder; }
     public List<CheckoutConfirmationItem> getItems() { return items; }
 }

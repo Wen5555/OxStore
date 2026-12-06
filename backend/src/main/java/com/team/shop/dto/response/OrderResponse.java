@@ -44,7 +44,11 @@ public record OrderResponse(
         if (!sellerView) {
             return status == OrderStatus.SHIPPED ? List.of() : List.of("CANCEL");
         }
+        // PENDING_PAYMENT/PAID 只出现在挑战 C 订单上（C-000 §2）；此处仅让枚举完整，客户侧 PAY 等新动作和
+        // 售后/物流相关裁剪由 R1 按 C-000 §3.1 的 allowedActions 实现。
         return switch (status) {
+            case PENDING_PAYMENT -> List.of("CANCEL");
+            case PAID -> List.of("CONFIRM", "CANCEL");
             case PLACED -> List.of("CONFIRM", "CANCEL");
             case CONFIRMED -> List.of("PREPARE", "CANCEL");
             case PREPARED -> List.of("SHIP", "CANCEL");
