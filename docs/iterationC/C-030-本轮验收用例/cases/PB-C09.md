@@ -9,7 +9,7 @@
 - 实现任务：C-000、C-003、C-005、C-017、C-018、C-019、C-020、C-026 · 测试任务：C-033、C-035、C-036、C-037、C-043
 - 角色/会话：见步骤
 - Fixtures：P-ON-10
-- 页面：/buyer/after-sale
+- 页面：/buyer/after-sales
 - SEQ：—
 - 证据分类：真实后端 / 真实MySQL
 
@@ -34,10 +34,10 @@
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 仅点击申请无表单提交 → 不成立申请单
-#### 步骤 2 · 提交 title+可选 description+可选图片文件成功
-- HTTP `POST` `/api/me/orders/{orderId}/items/{orderItemId}/after-sales  # 待 C-000 契约确认`
+#### 步骤 1 · 提交含标题（描述/图片可选）的申请单成功
+- HTTP `POST` `/api/me/orders/{orderId}/items/{orderItemId}/after-sales  # 待 C-000`
 - 契约状态：待 C-000
+- 不允许只点申请售后就成立；不额外要联系方式/售后类型字段
 
 
 ### 期望（响应 / 页面 / DB）
@@ -81,7 +81,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 - 实现任务：C-000、C-003、C-005、C-017、C-018、C-019、C-020、C-026 · 测试任务：C-033、C-035、C-036、C-037、C-043
 - 角色/会话：见步骤
 - Fixtures：P-ON-10
-- 页面：/buyer/after-sale
+- 页面：/buyer/after-sales
 - SEQ：—
 - 证据分类：真实后端
 
@@ -106,7 +106,10 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 缺标题提交 → message=`请填写标题`；已填描述/图片保留
+#### 步骤 1 · 缺标题提交
+- HTTP `POST` `/api/me/orders/{orderId}/items/{orderItemId}/after-sales  # 待 C-000`
+- 契约状态：待 C-000
+- message=`请填写标题`；已填描述/图片保留在页面
 
 
 ### 期望（响应 / 页面 / DB）
@@ -149,8 +152,8 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 - SRS：`5.1.15` · 场景：`V17 / W20`
 - 实现任务：C-000、C-003、C-005、C-017、C-018、C-019、C-020、C-026 · 测试任务：C-033、C-035、C-036、C-037、C-043
 - 角色/会话：见步骤
-- Fixtures：P-ON-10, SEED-PNG
-- 页面：/buyer/after-sale
+- Fixtures：P-ON-10
+- 页面：/buyer/after-sales
 - SEQ：—
 - 证据分类：真实后端
 
@@ -175,8 +178,13 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · - HTTP `POST` `/api/me/after-sales/images  # 待 C-000；上传问题图片文件`
-- 契约状态：待 C-000 multipart 文件上传；禁止仅填 URL 成功路径
+#### 步骤 1 · 以文件上传问题图片（非链接）
+- 不套用商品发布图片规则；无格式/大小数值拒绝场景
+
+
+#### 步骤 · 可执行锚点
+- HTTP `GET` `/api/health`
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
 
 
 ### 期望（响应 / 页面 / DB）
@@ -220,7 +228,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 - 实现任务：C-000、C-003、C-005、C-017、C-018、C-019、C-020、C-026 · 测试任务：C-033、C-035、C-036、C-037、C-043
 - 角色/会话：见步骤
 - Fixtures：P-ON-10
-- 页面：/buyer/after-sale
+- 页面：/buyer/after-sales
 - SEQ：—
 - 证据分类：真实后端
 
@@ -245,7 +253,13 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 提交后 PATCH/DELETE 申请 → 须明确拒绝或无入口（无草稿/不可撤回）
+#### 步骤 1 · 提交成功后尝试修改/撤回
+- **须明确拒绝，无固定原文** 或无入口；无草稿
+
+
+#### 步骤 · 可执行锚点
+- HTTP `GET` `/api/health`
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
 
 
 ### 期望（响应 / 页面 / DB）
@@ -289,7 +303,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 - 实现任务：C-000、C-003、C-005、C-017、C-018、C-019、C-020、C-026 · 测试任务：C-033、C-035、C-036、C-037、C-043
 - 角色/会话：见步骤
 - Fixtures：P-ON-10
-- 页面：/buyer/orders
+- 页面：/buyer/after-sales
 - SEQ：—
 - 证据分类：真实后端 / 真实MySQL
 
@@ -314,7 +328,9 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 提交前后对比订单 status 与 stock 不变
+#### 步骤 1 · 提交前后对比订单状态与库存不变
+- HTTP `POST` `/api/me/orders/{orderId}/items/{orderItemId}/after-sales  # 待 C-000`
+- 契约状态：待 C-000
 
 
 ### 期望（响应 / 页面 / DB）

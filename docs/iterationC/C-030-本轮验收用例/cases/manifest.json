@@ -1,6 +1,6 @@
 {
   "ac_count": 56,
-  "case_count": 61,
+  "case_count": 101,
   "status": "待执行",
   "cases": [
     {
@@ -251,8 +251,92 @@
       "fixtures": [
         "P-ON-10"
       ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-007",
+        "C-008",
+        "C-014",
+        "C-020",
+        "C-023"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C01-AC4-NEG",
+      "ac_id": "PB-C01-AC4",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
       "required_messages": [
         "支付失败，请重试"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-007",
+        "C-008",
+        "C-014",
+        "C-020",
+        "C-023"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C01-AC5-NEG",
+      "ac_id": "PB-C01-AC5",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [
+        "订单已支付，请勿重复支付"
       ],
       "forbidden": [
         "支付已取消",
@@ -295,8 +379,50 @@
         "P-ON-10"
       ],
       "required_messages": [
-        "订单已支付，请勿重复支付",
         "支付处理中"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-007",
+        "C-008",
+        "C-014",
+        "C-020",
+        "C-023"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C01-AC5-POS2",
+      "ac_id": "PB-C01-AC5",
+      "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [
+        "订单已支付，请勿重复支付"
       ],
       "forbidden": [
         "支付已取消",
@@ -338,6 +464,48 @@
       "fixtures": [
         "P-ON-10"
       ],
+      "required_messages": [
+        "支付失败，请重试"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-007",
+        "C-008",
+        "C-014",
+        "C-020",
+        "C-023"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C01-AC6-CON",
+      "ac_id": "PB-C01-AC6",
+      "kind": "CON",
+      "seq": "SEQ-C04",
+      "fixtures": [
+        "P-ON-10"
+      ],
       "required_messages": [],
       "forbidden": [
         "支付已取消",
@@ -349,6 +517,46 @@
       "status": "待执行",
       "evidence": [
         "Mock",
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-007",
+        "C-008",
+        "C-014",
+        "C-020",
+        "C-023"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C01-AC6-NEG",
+      "ac_id": "PB-C01-AC6",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
         "真实后端",
         "真实MySQL"
       ],
@@ -415,12 +623,54 @@
       ]
     },
     {
+      "case_id": "PB-C01-AC7-CON2",
+      "ac_id": "PB-C01-AC7",
+      "kind": "CON",
+      "seq": "SEQ-C01",
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-007",
+        "C-008",
+        "C-014",
+        "C-020",
+        "C-023"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C02-AC1-POS",
       "ac_id": "PB-C02-AC1",
       "kind": "POS",
       "seq": null,
       "fixtures": [
-        "P-ON-10"
+        "P-ON-10",
+        "ADDR-A-DEFAULT"
       ],
       "required_messages": [
         "下单成功"
@@ -459,9 +709,92 @@
       ]
     },
     {
+      "case_id": "PB-C02-AC1-NEG",
+      "ac_id": "PB-C02-AC1",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-006",
+        "C-008",
+        "C-011",
+        "C-014",
+        "C-020",
+        "C-022",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C02-AC2-POS",
       "ac_id": "PB-C02-AC2",
       "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-006",
+        "C-008",
+        "C-011",
+        "C-014",
+        "C-020",
+        "C-022",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C02-AC2-NEG",
+      "ac_id": "PB-C02-AC2",
+      "kind": "NEG",
       "seq": null,
       "fixtures": [
         "P-ON-10"
@@ -480,6 +813,47 @@
       "evidence": [
         "真实后端",
         "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-006",
+        "C-008",
+        "C-011",
+        "C-014",
+        "C-020",
+        "C-022",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C02-AC2-NEG2",
+      "ac_id": "PB-C02-AC2",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
       ],
       "impl_tasks": [
         "C-000",
@@ -545,9 +919,95 @@
       ]
     },
     {
+      "case_id": "PB-C02-AC3-NEG",
+      "ac_id": "PB-C02-AC3",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-006",
+        "C-008",
+        "C-011",
+        "C-014",
+        "C-020",
+        "C-022",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C02-AC4-POS",
       "ac_id": "PB-C02-AC4",
       "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10",
+        "ADDR-A-DEFAULT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-006",
+        "C-008",
+        "C-011",
+        "C-014",
+        "C-020",
+        "C-022",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C02-AC4-NEG",
+      "ac_id": "PB-C02-AC4",
+      "kind": "NEG",
       "seq": null,
       "fixtures": [
         "P-ON-10"
@@ -565,6 +1025,47 @@
         "Mock",
         "真实后端",
         "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-006",
+        "C-008",
+        "C-011",
+        "C-014",
+        "C-020",
+        "C-022",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C02-AC4-NEG2",
+      "ac_id": "PB-C02-AC4",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
       ],
       "impl_tasks": [
         "C-000",
@@ -708,9 +1209,9 @@
       ]
     },
     {
-      "case_id": "PB-C03-AC2-POS",
+      "case_id": "PB-C03-AC2-BND",
       "ac_id": "PB-C03-AC2",
-      "kind": "POS",
+      "kind": "BND",
       "seq": "SEQ-C03",
       "fixtures": [
         "P-ON-10"
@@ -750,6 +1251,45 @@
       "case_id": "PB-C03-AC3-POS",
       "ac_id": "PB-C03-AC3",
       "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-006",
+        "C-008",
+        "C-009",
+        "C-010"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C03-AC3-BND",
+      "ac_id": "PB-C03-AC3",
+      "kind": "BND",
       "seq": "SEQ-C03",
       "fixtures": [
         "P-ON-10"
@@ -828,9 +1368,95 @@
       ]
     },
     {
+      "case_id": "PB-C04-AC1-NEG",
+      "ac_id": "PB-C04-AC1",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10",
+        "P-ON-5"
+      ],
+      "required_messages": [
+        "不支持部分取消"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-008",
+        "C-009",
+        "C-012",
+        "C-014",
+        "C-018",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C04-AC2-POS",
       "ac_id": "PB-C04-AC2",
       "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-008",
+        "C-009",
+        "C-012",
+        "C-014",
+        "C-018",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C04-AC2-NEG",
+      "ac_id": "PB-C04-AC2",
+      "kind": "NEG",
       "seq": null,
       "fixtures": [
         "P-ON-10"
@@ -872,9 +1498,92 @@
       ]
     },
     {
+      "case_id": "PB-C04-AC2-NEG2",
+      "ac_id": "PB-C04-AC2",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-008",
+        "C-009",
+        "C-012",
+        "C-014",
+        "C-018",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C04-AC3-POS",
       "ac_id": "PB-C04-AC3",
       "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-008",
+        "C-009",
+        "C-012",
+        "C-014",
+        "C-018",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C04-AC3-NEG",
+      "ac_id": "PB-C04-AC3",
+      "kind": "NEG",
       "seq": null,
       "fixtures": [
         "P-ON-10"
@@ -958,10 +1667,96 @@
       ]
     },
     {
+      "case_id": "PB-C04-AC4-POS2",
+      "ac_id": "PB-C04-AC4",
+      "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-008",
+        "C-009",
+        "C-012",
+        "C-014",
+        "C-018",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C04-AC4-CON",
+      "ac_id": "PB-C04-AC4",
+      "kind": "CON",
+      "seq": "SEQ-C05",
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [
+        "订单已取消"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-005",
+        "C-008",
+        "C-009",
+        "C-012",
+        "C-014",
+        "C-018",
+        "C-024"
+      ],
+      "test_tasks": [
+        "C-031",
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C04-AC5-POS",
       "ac_id": "PB-C04-AC5",
       "kind": "POS",
-      "seq": "SEQ-C02",
+      "seq": null,
       "fixtures": [
         "P-ON-10"
       ],
@@ -1094,7 +1889,8 @@
       "kind": "POS",
       "seq": null,
       "fixtures": [
-        "P-ON-10"
+        "P-ON-10",
+        "ADDR-A-DEFAULT"
       ],
       "required_messages": [],
       "forbidden": [
@@ -1131,6 +1927,45 @@
       "case_id": "PB-C05-AC2-POS",
       "ac_id": "PB-C05-AC2",
       "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10",
+        "P-ON-5"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-011",
+        "C-014",
+        "C-015",
+        "C-016",
+        "C-027"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C05-AC2-NEG",
+      "ac_id": "PB-C05-AC2",
+      "kind": "NEG",
       "seq": null,
       "fixtures": [
         "P-ON-10",
@@ -1208,9 +2043,166 @@
       ]
     },
     {
+      "case_id": "PB-C05-AC3-NEG2",
+      "ac_id": "PB-C05-AC3",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-011",
+        "C-014",
+        "C-015",
+        "C-016",
+        "C-027"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C05-AC3-NEG3",
+      "ac_id": "PB-C05-AC3",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-011",
+        "C-014",
+        "C-015",
+        "C-016",
+        "C-027"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C05-AC3-NEG4",
+      "ac_id": "PB-C05-AC3",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [
+        "订单已取消，不可发货"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-011",
+        "C-014",
+        "C-015",
+        "C-016",
+        "C-027"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C05-AC4-POS",
       "ac_id": "PB-C05-AC4",
       "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10",
+        "ADDR-A-DEFAULT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-011",
+        "C-014",
+        "C-015",
+        "C-016",
+        "C-027"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C05-AC4-NEG",
+      "ac_id": "PB-C05-AC4",
+      "kind": "NEG",
       "seq": null,
       "fixtures": [
         "P-ON-10"
@@ -1288,6 +2280,44 @@
       ]
     },
     {
+      "case_id": "PB-C05-AC5-NEG",
+      "ac_id": "PB-C05-AC5",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-001",
+        "C-011",
+        "C-014",
+        "C-015",
+        "C-016",
+        "C-027"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C05-AC6-POS",
       "ac_id": "PB-C05-AC6",
       "kind": "POS",
@@ -1334,7 +2364,49 @@
       "ac_id": "PB-C06-AC1",
       "kind": "POS",
       "seq": null,
-      "fixtures": [],
+      "fixtures": [
+        "ADDR-A-DEFAULT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-002",
+        "C-005",
+        "C-006",
+        "C-013",
+        "C-020",
+        "C-021",
+        "C-022"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C06-AC1-POS2",
+      "ac_id": "PB-C06-AC1",
+      "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "ADDR-A-DEFAULT"
+      ],
       "required_messages": [],
       "forbidden": [
         "支付已取消",
@@ -1372,7 +2444,48 @@
       "ac_id": "PB-C06-AC2",
       "kind": "POS",
       "seq": null,
-      "fixtures": [],
+      "fixtures": [
+        "ADDR-A-DEFAULT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-002",
+        "C-005",
+        "C-006",
+        "C-013",
+        "C-020",
+        "C-021",
+        "C-022"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C06-AC2-NEG",
+      "ac_id": "PB-C06-AC2",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "ADDR-A-DEFAULT"
+      ],
       "required_messages": [],
       "forbidden": [
         "支付已取消",
@@ -1409,7 +2522,9 @@
       "ac_id": "PB-C06-AC3",
       "kind": "NEG",
       "seq": null,
-      "fixtures": [],
+      "fixtures": [
+        "ADDR-A-DEFAULT"
+      ],
       "required_messages": [
         "无权操作"
       ],
@@ -1422,8 +2537,46 @@
       ],
       "status": "待执行",
       "evidence": [
-        "真实后端",
-        "真实MySQL"
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-002",
+        "C-005",
+        "C-006",
+        "C-013",
+        "C-020",
+        "C-021",
+        "C-022"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C06-AC3-NEG2",
+      "ac_id": "PB-C06-AC3",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "ADDR-A-DEFAULT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
       ],
       "impl_tasks": [
         "C-000",
@@ -1449,7 +2602,9 @@
       "ac_id": "PB-C06-AC4",
       "kind": "POS",
       "seq": null,
-      "fixtures": [],
+      "fixtures": [
+        "ADDR-A-DEFAULT"
+      ],
       "required_messages": [],
       "forbidden": [
         "支付已取消",
@@ -1488,10 +2643,10 @@
       "kind": "POS",
       "seq": null,
       "fixtures": [
-        "P-ON-10"
+        "ADDR-A-DEFAULT",
+        "ADDR-A-2"
       ],
       "required_messages": [
-        "请选择收货地址",
         "下单成功"
       ],
       "forbidden": [
@@ -1526,12 +2681,53 @@
       ]
     },
     {
+      "case_id": "PB-C06-AC5-NEG",
+      "ac_id": "PB-C06-AC5",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "ADDR-A-DEFAULT"
+      ],
+      "required_messages": [
+        "请选择收货地址"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-002",
+        "C-005",
+        "C-006",
+        "C-013",
+        "C-020",
+        "C-021",
+        "C-022"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C06-AC6-POS",
       "ac_id": "PB-C06-AC6",
       "kind": "POS",
       "seq": null,
       "fixtures": [
-        "P-ON-10"
+        "ADDR-A-DEFAULT"
       ],
       "required_messages": [],
       "forbidden": [
@@ -1545,6 +2741,45 @@
       "evidence": [
         "真实后端",
         "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-002",
+        "C-005",
+        "C-006",
+        "C-013",
+        "C-020",
+        "C-021",
+        "C-022"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C06-AC6-NEG",
+      "ac_id": "PB-C06-AC6",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "ADDR-A-DEFAULT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
       ],
       "impl_tasks": [
         "C-000",
@@ -1611,8 +2846,81 @@
       "fixtures": [
         "P-ON-10"
       ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-014",
+        "C-015",
+        "C-016",
+        "C-025",
+        "C-027"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C07-AC2-NEG",
+      "ac_id": "PB-C07-AC2",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
       "required_messages": [
-        "订单尚未发货，暂无物流信息",
+        "订单尚未发货，暂无物流信息"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-014",
+        "C-015",
+        "C-016",
+        "C-025",
+        "C-027"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C07-AC2-NEG2",
+      "ac_id": "PB-C07-AC2",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [
         "订单已取消"
       ],
       "forbidden": [
@@ -1726,9 +3034,7 @@
       "fixtures": [
         "P-ON-10"
       ],
-      "required_messages": [
-        "无权操作"
-      ],
+      "required_messages": [],
       "forbidden": [
         "支付已取消",
         "订单已有售后记录，不可取消",
@@ -1741,6 +3047,44 @@
         "Mock",
         "真实后端",
         "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-014",
+        "C-015",
+        "C-016",
+        "C-025",
+        "C-027"
+      ],
+      "test_tasks": [
+        "C-032",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C07-AC5-NEG",
+      "ac_id": "PB-C07-AC5",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [
+        "无权操作"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
       ],
       "impl_tasks": [
         "C-000",
@@ -1807,6 +3151,45 @@
       "fixtures": [
         "P-ON-10"
       ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-003",
+        "C-005",
+        "C-017",
+        "C-018",
+        "C-019",
+        "C-020",
+        "C-026"
+      ],
+      "test_tasks": [
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C08-AC2-NEG",
+      "ac_id": "PB-C08-AC2",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
       "required_messages": [
         "当前订单状态不可申请售后"
       ],
@@ -1848,6 +3231,46 @@
       "fixtures": [
         "P-ON-10",
         "P-ON-5"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-003",
+        "C-005",
+        "C-017",
+        "C-018",
+        "C-019",
+        "C-020",
+        "C-026"
+      ],
+      "test_tasks": [
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C08-AC3-NEG",
+      "ac_id": "PB-C08-AC3",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
       ],
       "required_messages": [
         "该商品已申请过售后"
@@ -1923,6 +3346,45 @@
       ]
     },
     {
+      "case_id": "PB-C08-AC4-NEG",
+      "ac_id": "PB-C08-AC4",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-003",
+        "C-005",
+        "C-017",
+        "C-018",
+        "C-019",
+        "C-020",
+        "C-026"
+      ],
+      "test_tasks": [
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C08-AC5-NEG",
       "ac_id": "PB-C08-AC5",
       "kind": "NEG",
@@ -1931,7 +3393,47 @@
         "P-ON-10"
       ],
       "required_messages": [
-        "请先登录",
+        "请先登录"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-003",
+        "C-005",
+        "C-017",
+        "C-018",
+        "C-019",
+        "C-020",
+        "C-026"
+      ],
+      "test_tasks": [
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C08-AC5-NEG2",
+      "ac_id": "PB-C08-AC5",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [
         "无权操作"
       ],
       "forbidden": [
@@ -2273,6 +3775,43 @@
       ]
     },
     {
+      "case_id": "PB-C10-AC2-NEG",
+      "ac_id": "PB-C10-AC2",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-003",
+        "C-012",
+        "C-018",
+        "C-019",
+        "C-028"
+      ],
+      "test_tasks": [
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C10-AC3-POS",
       "ac_id": "PB-C10-AC3",
       "kind": "POS",
@@ -2318,9 +3857,7 @@
       "fixtures": [
         "P-ON-10"
       ],
-      "required_messages": [
-        "售后结果已登记"
-      ],
+      "required_messages": [],
       "forbidden": [
         "支付已取消",
         "订单已有售后记录，不可取消",
@@ -2351,7 +3888,84 @@
       ]
     },
     {
+      "case_id": "PB-C10-AC4-NEG",
+      "ac_id": "PB-C10-AC4",
+      "kind": "NEG",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [
+        "售后结果已登记"
+      ],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-003",
+        "C-012",
+        "C-018",
+        "C-019",
+        "C-028"
+      ],
+      "test_tasks": [
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
       "case_id": "PB-C10-AC5-POS",
+      "ac_id": "PB-C10-AC5",
+      "kind": "POS",
+      "seq": null,
+      "fixtures": [
+        "P-ON-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实后端",
+        "真实MySQL"
+      ],
+      "impl_tasks": [
+        "C-000",
+        "C-003",
+        "C-012",
+        "C-018",
+        "C-019",
+        "C-028"
+      ],
+      "test_tasks": [
+        "C-033",
+        "C-034",
+        "C-035",
+        "C-036",
+        "C-037",
+        "C-043"
+      ]
+    },
+    {
+      "case_id": "PB-C10-AC5-POS2",
       "ac_id": "PB-C10-AC5",
       "kind": "POS",
       "seq": null,

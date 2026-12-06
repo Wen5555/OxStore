@@ -16,7 +16,7 @@ python3 scripts/prepare_fixtures.py && source scripts/env_from_fixtures.sh
 
 | 项 | 内容 |
 |---|---|
-| 映射用例 | `PB-C01-AC7-CON` |
+| 映射用例 | `PB-C01-AC7-CON`、`PB-C01-AC7-CON2` |
 | Fixtures | 待支付单；A=取消，B=支付+simulate SUCCESS |
 | 模式 | `simultaneous` / `a_first` / `b_first` |
 | A 命令意图 | `POST /api/me/orders/{id}/cancel`（已有 B 路径） |
@@ -38,7 +38,7 @@ python3 scripts/prepare_fixtures.py && source scripts/env_from_fixtures.sh
 
 | 项 | 内容 |
 |---|---|
-| 映射 | `PB-C03-AC1-BND`、`PB-C03-AC2-POS`、`PB-C03-AC3-POS` |
+| 映射 | `PB-C03-AC1-BND`、`PB-C03-AC2-BND`、`PB-C03-AC3-BND`（及 `PB-C03-AC3-POS`） |
 | 注入 | `POST /api/test/clock` 或测试 TimeProvider（待 C-000/C-010）；**禁止**改正式 24h 配置、**禁止**页面改 created_at 充当官方计时 |
 | 步骤 | 1) now=placedAt+23:59:59 扫描→仍待支付 2) now=placedAt+24h 扫描→已取消回补一次无退款 3) 支付成功后再 +25h→不取消 |
 | 断言 | deadline 起点=下单成功瞬间；回补一次；已支付不受该次超时取消 |
@@ -47,7 +47,7 @@ python3 scripts/prepare_fixtures.py && source scripts/env_from_fixtures.sh
 
 | 项 | 内容 |
 |---|---|
-| 映射 | `PB-C01-AC6-POS` |
+| 映射 | `PB-C01-AC6-CON` |
 | 模式 | 同 paymentId 连续两次 SUCCESS 通知 |
 | 合法结果 | 只一笔已支付；库存/车不变 |
 
@@ -55,7 +55,7 @@ python3 scripts/prepare_fixtures.py && source scripts/env_from_fixtures.sh
 
 | 项 | 内容 |
 |---|---|
-| 映射 | `PB-C04-AC4` |
+| 映射 | `PB-C04-AC4-CON` |
 | A/B | 客户 cancel vs 商家 cancel（状态在双方均允许取消的窗口） |
 | 合法结果 | 先成功已取消+已退款+回补一次；后到「订单已取消」；不双倍回补/退款 |
 

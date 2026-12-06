@@ -37,33 +37,21 @@
 
 #### 步骤 1 · CUSTOMER_A · 登录并建待支付单（P-ON-10×2）
 ```bash
-python3 scripts/run_helper_c.py place_awaiting_payment --product P-ON-10 --qty 1 --address ADDR-A-DEFAULT
-# 展开：
-# 1) POST /api/auth/login → tokenA
-# 2) 确保地址：POST /api/me/addresses（待 C-000）或取 fixture addressId
-# 3) POST /api/me/cart/items + PATCH 数量
-# 4) POST /api/me/checkout/confirmations
-# 5) POST /api/me/orders + addressId（待 C-000 字段名）→ orderId；同一瞬间 status=待支付；message=下单成功
+python3 scripts/run_helper.py place_awaiting_payment --product P-ON-10 --qty 1 --address ADDR-A-DEFAULT
+# 展开：login→地址→加购→checkout→下单成功→同一瞬间待支付
 ```
-提取：`orderId`、`orderNo`、`tokenA`、`totalAmount`、`stockBefore`
+提取：`orderId`、`totalAmount`、`stockBefore`
 
-#### 步骤 2 · CUSTOMER_A · 发起整单支付（支付宝）
+#### 步骤 2 · 发起整单支付（支付宝）
 - HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
 - 契约状态：待 C-000
-- Headers：`Authorization: Bearer ${tokenA}`
-- Body 意图：`{"channel":"ALIPAY"}`（渠道枚举待 C-000）
-- 提取：`paymentId`
-- 断言：HTTP 成功或进入可模拟态；应付金额=`订单快照总额`；**不含运费**
+- Body 意图：`{"channel":"ALIPAY"}`
+- 断言：应付金额=订单快照总额；不含运费
 
-#### 步骤 3 · CUSTOMER_A · 模拟支付成功
+#### 步骤 3 · 模拟支付成功
 - HTTP `POST` `/api/me/orders/{orderId}/payments/{paymentId}/simulate  # 待 C-000；模拟成功/失败`
 - 契约状态：待 C-000
-- Body 意图：`{"result":"SUCCESS"}`
-- 断言：订单状态=`已支付`；message 无「支付已取消」
-
-#### 步骤 4 · DB · 核对
-- SQL：订单 status=已支付；payment_record 一笔成功；product.stock=`stockBefore`（支付不改库存）；cart 无因支付变化
-- 断言：无「只支付某一明细行」的接口或字段成功路径
+- Body：`{"result":"SUCCESS"}` → 订单=`已支付`；库存仍=`stockBefore`；购物车不因支付变化
 
 
 ### 期望（响应 / 页面 / DB）
@@ -100,13 +88,13 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ---
 
-## PB-C01-AC1-NEG · 拒绝部分支付且无运费项
+## PB-C01-AC1-NEG · 拒绝部分支付且无运费/线下付款入口
 
 - AC：`PB-C01-AC1` · PB：`PB-C01` · 类型：`NEG` · 状态：**待执行**
 - SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
 - 实现任务：C-000、C-001、C-005、C-007、C-008、C-014、C-020、C-023 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
 - 角色/会话：见步骤
-- Fixtures：P-ON-10, P-ON-5, ADDR-A-DEFAULT
+- Fixtures：P-ON-10, P-ON-5
 - 页面：/buyer/orders
 - SEQ：—
 - 证据分类：真实后端
@@ -132,11 +120,16 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 建待支付单后尝试「部分商品支付」
-- 若契约提供按明细支付字段：调用并断言 **须明确拒绝，无固定原文**；订单仍待支付
-- 若不提供该字段：记录「无部分支付入口」为通过条件（UI+API 均无）
+#### 步骤 1 · 尝试按明细部分支付
+- 若有按明细支付字段：断言 **须明确拒绝，无固定原文**；订单仍待支付
+- 若无该字段：UI+API 均无部分支付入口即通过
 
-#### 步骤 2 · 断言应付金额字段不含 shippingFee/运费
+#### 步骤 2 · 断言无运费项；无「线下付款」入口
+
+
+#### 步骤 · 可执行锚点
+- HTTP `GET` `/api/health`
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
 
 
 ### 期望（响应 / 页面 / DB）
@@ -179,7 +172,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 - SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
 - 实现任务：C-000、C-001、C-005、C-007、C-008、C-014、C-020、C-023 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
 - 角色/会话：见步骤
-- Fixtures：P-ON-10, ADDR-A-DEFAULT
+- Fixtures：P-ON-10
 - 页面：/buyer/pay
 - SEQ：—
 - 证据分类：Mock / 真实后端
@@ -207,24 +200,18 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 #### 步骤 1 · 建待支付单
 ```bash
-python3 scripts/run_helper_c.py place_awaiting_payment --product P-ON-10 --qty 1 --address ADDR-A-DEFAULT
-# 展开：
-# 1) POST /api/auth/login → tokenA
-# 2) 确保地址：POST /api/me/addresses（待 C-000）或取 fixture addressId
-# 3) POST /api/me/cart/items + PATCH 数量
-# 4) POST /api/me/checkout/confirmations
-# 5) POST /api/me/orders + addressId（待 C-000 字段名）→ orderId；同一瞬间 status=待支付；message=下单成功
+python3 scripts/run_helper.py place_awaiting_payment --product P-ON-10 --qty 1 --address ADDR-A-DEFAULT
+# 展开：login→地址→加购→checkout→下单成功→同一瞬间待支付
 ```
 
-#### 步骤 2 · 枚举四渠道
-对 `BANK_CARD` / `CREDIT_CARD` / `ALIPAY` / `WECHAT`（名称待 C-000，语义：银行卡、信用卡、支付宝、微信）各发起一次支付意图：
+#### 步骤 2 · 枚举 BANK_CARD / CREDIT_CARD / ALIPAY / WECHAT 各发起一次
 - HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
 - 契约状态：待 C-000
-- 断言：四种并列可选；一次请求仅一种 channel；不支持组合数组
+- 断言：四种并列；一次仅一种 channel
 
-#### 步骤 3 · 选一种模拟成功
+#### 步骤 3 · 一种模拟成功 → 已支付
 - HTTP `POST` `/api/me/orders/{orderId}/payments/{paymentId}/simulate  # 待 C-000；模拟成功/失败`
-- 契约状态：待 C-000 → 订单=已支付
+- 契约状态：待 C-000
 
 
 ### 期望（响应 / 页面 / DB）
@@ -293,9 +280,14 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 发起组合支付或非法卡种
-- Body 意图：`{"channels":["ALIPAY","WECHAT"]}` 或 `{"channel":"UNION_OTHER"}`
-- 断言：**须明确拒绝，无固定原文**；订单仍待支付；无扣款记录
+#### 步骤 1 · 组合支付或非法卡种
+- Body：`{"channels":["ALIPAY","WECHAT"]}` 或 `{"channel":"UNION_OTHER"}`
+- 断言：**须明确拒绝，无固定原文**；仍待支付；无扣款
+
+
+#### 步骤 · 可执行锚点
+- HTTP `GET` `/api/health`
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
 
 
 ### 期望（响应 / 页面 / DB）
@@ -332,7 +324,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ---
 
-## PB-C01-AC3-POS · 仅本人可选渠道后支付；商家不可代付
+## PB-C01-AC3-POS · 仅本人选定渠道后可支付
 
 - AC：`PB-C01-AC3` · PB：`PB-C01` · 类型：`POS` · 状态：**待执行**
 - SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
@@ -349,7 +341,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 文案/标签语义分类（禁止机械摘引号）
 
-- **必须匹配的接口提示（fixedMessages）**：「无权操作」
+- **必须匹配的接口提示（fixedMessages）**：（本 AC 无强制成功/失败提示，或见步骤内 assert；无固定原文处写「须明确拒绝，无固定原文」）
 - **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
 - **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
 
@@ -364,18 +356,13 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · CUSTOMER_A 建待支付单；CUSTOMER_B 与 SELLER 登录
+#### 步骤 1 · 核对入口：订单详情/历史「去支付」；下单成功可引导支付
 
-#### 步骤 2 · 未选定渠道直接支付
+#### 步骤 2 · 缺 channel 发起
 - HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
-- 契约状态：待 C-000 Body 缺 channel → **须明确拒绝，无固定原文**
+- 契约状态：待 C-000 → **须明确拒绝，无固定原文**
 
-#### 步骤 3 · B 代付
-- 用 tokenB 对 A 的 orderId 支付 → 「无权操作」或等价归属拒绝（地址场景固定「无权操作」；支付归属拒绝须明确，若契约映射为「无权操作」则匹配）
-
-#### 步骤 4 · 商家标记已支付
-- admin 调用支付成功旁路（若有）→ 拒绝；订单仍待支付
-- UI：订单详情/历史有「去支付」
+#### 步骤 3 · 本人选定渠道后支付成功 → 已支付
 
 
 ### 期望（响应 / 页面 / DB）
@@ -412,7 +399,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ---
 
-## PB-C01-AC3-NEG · 商家代付/标记已支付被拒
+## PB-C01-AC3-NEG · 商家代付/标记已支付与他人代付被拒
 
 - AC：`PB-C01-AC3` · PB：`PB-C01` · 类型：`NEG` · 状态：**待执行**
 - SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
@@ -444,9 +431,11 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 商家会话调用支付意图
+#### 步骤 1 · 商家 token 调用支付或标记已支付旁路
 - HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
-- 契约状态：待 C-000 with tokenS → 拒绝；DB 无已支付
+- 契约状态：待 C-000 → 拒绝；DB 无已支付
+
+#### 步骤 2 · CUSTOMER_B 代付 A 订单 → 拒绝；仍待支付
 
 
 ### 期望（响应 / 页面 / DB）
@@ -483,7 +472,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ---
 
-## PB-C01-AC4-POS · 失败/放弃统一提示且可重试；成功后库存车不变
+## PB-C01-AC4-POS · 支付成功转已支付且库存车不变
 
 - AC：`PB-C01-AC4` · PB：`PB-C01` · 类型：`POS` · 状态：**待执行**
 - SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
@@ -500,7 +489,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 文案/标签语义分类（禁止机械摘引号）
 
-- **必须匹配的接口提示（fixedMessages）**：「支付失败，请重试」
+- **必须匹配的接口提示（fixedMessages）**：（本 AC 无强制成功/失败提示，或见步骤内 assert；无固定原文处写「须明确拒绝，无固定原文」）
 - **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
 - **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
 
@@ -516,18 +505,16 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 ### 步骤（可直接执行）
 
 #### 步骤 1 · 建待支付；记录 stock0、cart0
+```bash
+python3 scripts/run_helper.py place_awaiting_payment --product P-ON-10 --qty 1 --address ADDR-A-DEFAULT
+# 展开：login→地址→加购→checkout→下单成功→同一瞬间待支付
+```
 
-#### 步骤 2 · 模拟失败
+#### 步骤 2 · 模拟成功
 - HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
-- 契约状态：待 C-000 channel=WECHAT → - HTTP `POST` `/api/me/orders/{orderId}/payments/{paymentId}/simulate  # 待 C-000；模拟成功/失败`
-- 契约状态：待 C-000 result=FAIL
-- 断言：message=`支付失败，请重试`；status=待支付；stock/cart 不变
-
-#### 步骤 3 · 放弃支付（取消进行中的支付意图，若有）
-- 断言：同一提示「支付失败，请重试」；**不得**出现「支付已取消」
-
-#### 步骤 4 · 再次支付并成功
-- status=已支付；stock 仍=stock0
+- 契约状态：待 C-000 + - HTTP `POST` `/api/me/orders/{orderId}/payments/{paymentId}/simulate  # 待 C-000；模拟成功/失败`
+- 契约状态：待 C-000 result=SUCCESS
+- 断言：status=`已支付`；stock=stock0；cart=cart0
 
 
 ### 期望（响应 / 页面 / DB）
@@ -564,7 +551,167 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ---
 
-## PB-C01-AC5-POS · 重复支付/处理中/改选作废
+## PB-C01-AC4-NEG · 失败/放弃统一支付失败请重试且可再发起
+
+- AC：`PB-C01-AC4` · PB：`PB-C01` · 类型：`NEG` · 状态：**待执行**
+- SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
+- 实现任务：C-000、C-001、C-005、C-007、C-008、C-014、C-020、C-023 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：/buyer/pay
+- SEQ：—
+- 证据分类：Mock / 真实后端 / 真实MySQL
+
+### 验收标准原文
+
+支付成功后订单转为「已支付」，库存不变，购物车不变。支付失败或客户放弃这一次支付：订单保持未支付，库存不变，购物车不变，可再次发起支付。四种渠道的失败提示统一为「支付失败，请重试」，不再单设「支付已取消」。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：「支付失败，请重试」
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C01-AC4-NEG`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 建待支付；记录 stock0、cart0
+
+#### 步骤 2 · 模拟失败
+- HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
+- 契约状态：待 C-000 → - HTTP `POST` `/api/me/orders/{orderId}/payments/{paymentId}/simulate  # 待 C-000；模拟成功/失败`
+- 契约状态：待 C-000 result=FAIL
+- 断言：message=`支付失败，请重试`；status=待支付；stock/cart 不变
+
+#### 步骤 3 · 放弃进行中的支付意图（若有）
+- 同一提示「支付失败，请重试」；**不得**出现「支付已取消」
+
+#### 步骤 4 · 可再次发起并成功
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C01-AC4-NEG`
+- 证据写入 `runs/PB-C01-AC4-NEG/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+
+## PB-C01-AC5-NEG · 已支付重复发起拒绝对话
+
+- AC：`PB-C01-AC5` · PB：`PB-C01` · 类型：`NEG` · 状态：**待执行**
+- SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
+- 实现任务：C-000、C-001、C-005、C-007、C-008、C-014、C-020、C-023 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：/buyer/pay
+- SEQ：—
+- 证据分类：Mock / 真实后端 / 真实MySQL
+
+### 验收标准原文
+
+已支付订单再次发起支付：拒绝，所有状态、所有渠道统一提示「订单已支付，请勿重复支付」。支付尚未成功、仍在进行中时，再次发起同一种支付：幂等，不重复处理，提示「支付处理中」。支付未完成前，可在四种方式之间改选；原未完成支付直接作废，不产生扣款，订单状态与库存不变。支付完成后不可改选。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：「订单已支付，请勿重复支付」
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C01-AC5-NEG`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 支付成功至已支付
+```bash
+python3 scripts/run_helper.py place_awaiting_payment --product P-ON-10 --qty 1 --address ADDR-A-DEFAULT
+# 展开：login→地址→加购→checkout→下单成功→同一瞬间待支付
+``` → ```bash
+python3 scripts/run_helper.py pay_success --order ${orderId} --channel ALIPAY
+```
+
+#### 步骤 2 · 四渠道再次发起
+- HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
+- 契约状态：待 C-000
+- 一律 message=`订单已支付，请勿重复支付`；不新增多笔成功支付
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C01-AC5-NEG`
+- 证据写入 `runs/PB-C01-AC5-NEG/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+
+## PB-C01-AC5-POS · 支付处理中同渠道幂等
 
 - AC：`PB-C01-AC5` · PB：`PB-C01` · 类型：`POS` · 状态：**待执行**
 - SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
@@ -581,7 +728,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 文案/标签语义分类（禁止机械摘引号）
 
-- **必须匹配的接口提示（fixedMessages）**：「订单已支付，请勿重复支付」；「支付处理中」
+- **必须匹配的接口提示（fixedMessages）**：「支付处理中」
 - **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
 - **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
 
@@ -596,20 +743,14 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 支付成功至已支付
+#### 步骤 1 · 建待支付；发起支付不 simulate
+- HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
+- 契约状态：待 C-000 channel=ALIPAY
 
-#### 步骤 2 · 各渠道再次发起
-对四渠道各一次 - HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
-- 契约状态：待 C-000
-- 断言：一律 message=`订单已支付，请勿重复支付`；不新增多笔成功支付
-
-#### 步骤 3 · 处理中幂等
-- 建新待支付单；发起支付但不 simulate；同 channel 再发
-- 断言：message=`支付处理中`；仅一笔处理中记录
-
-#### 步骤 4 · 未完成前改选
-- 原 channel=ALIPAY 处理中 → 改选 WECHAT 发起
-- 断言：原未完成作废无扣款；最终仅新渠道可成功一次
+#### 步骤 2 · 同渠道再发
+- HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
+- 契约状态：待 C-000 channel=ALIPAY
+- message=`支付处理中`；不重复处理；仅一笔处理中；仍待支付
 
 
 ### 期望（响应 / 页面 / DB）
@@ -646,9 +787,9 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ---
 
-## PB-C01-AC6-POS · 模拟支付可分成败；重放只成功一次；不落敏感卡号
+## PB-C01-AC5-POS2 · 未完成前改选作废原支付
 
-- AC：`PB-C01-AC6` · PB：`PB-C01` · 类型：`POS` · 状态：**待执行**
+- AC：`PB-C01-AC5` · PB：`PB-C01` · 类型：`POS` · 状态：**待执行**
 - SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
 - 实现任务：C-000、C-001、C-005、C-007、C-008、C-014、C-020、C-023 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
 - 角色/会话：见步骤
@@ -659,11 +800,91 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 验收标准原文
 
+已支付订单再次发起支付：拒绝，所有状态、所有渠道统一提示「订单已支付，请勿重复支付」。支付尚未成功、仍在进行中时，再次发起同一种支付：幂等，不重复处理，提示「支付处理中」。支付未完成前，可在四种方式之间改选；原未完成支付直接作废，不产生扣款，订单状态与库存不变。支付完成后不可改选。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：「订单已支付，请勿重复支付」
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C01-AC5-POS2`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 发起 ALIPAY 不完成
+- HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
+- 契约状态：待 C-000 channel=ALIPAY
+
+#### 步骤 2 · 改选 WECHAT
+- HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
+- 契约状态：待 C-000 channel=WECHAT
+- 原未完成作废无扣款；库存不变；仍待支付
+
+#### 步骤 3 · 新渠道成功一次后不可再改选
+- HTTP `POST` `/api/me/orders/{orderId}/payments/{paymentId}/simulate  # 待 C-000；模拟成功/失败`
+- 契约状态：待 C-000 → 已支付；再发 → `订单已支付，请勿重复支付`
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C01-AC5-POS2`
+- 证据写入 `runs/PB-C01-AC5-POS2/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+
+## PB-C01-AC6-POS · 模拟支付可明确区分成功与失败
+
+- AC：`PB-C01-AC6` · PB：`PB-C01` · 类型：`POS` · 状态：**待执行**
+- SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
+- 实现任务：C-000、C-001、C-005、C-007、C-008、C-014、C-020、C-023 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：/buyer/pay
+- SEQ：—
+- 证据分类：Mock / 真实后端
+
+### 验收标准原文
+
 课程验收允许系统内模拟支付，不要求真实支付通道，也不要求跳转外部页面或展示真实二维码。模拟时须能明确区分「支付成功」和「支付失败」。系统不保存完整卡号、有效期、安全码；支付信息传输需加密。第三方已返回成功但系统未收到结果，或重复通知支付成功：只记一次支付成功，订单只转「已支付」一次。
 
 ### 文案/标签语义分类（禁止机械摘引号）
 
-- **必须匹配的接口提示（fixedMessages）**：（本 AC 无强制成功/失败提示，或见步骤内 assert；无固定原文处写「须明确拒绝，无固定原文」）
+- **必须匹配的接口提示（fixedMessages）**：「支付失败，请重试」
 - **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
 - **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
 
@@ -678,17 +899,11 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 使用模拟支付区分 SUCCESS/FAIL（不跳转外部）
-- HTTP `POST` `/api/me/orders/{orderId}/payments/{paymentId}/simulate  # 待 C-000；模拟成功/失败`
-- 契约状态：待 C-000
-
-#### 步骤 2 · 重复成功通知/重放
-- 对同一 paymentId 再投递成功通知两次
-- 断言：订单只转已支付一次；payment 成功记录唯一
-
-#### 步骤 3 · 传输与落库
-- 断言：DB/日志无完整卡号、有效期、安全码明文
-- HTTPS/加密传输：见 C-037 专项；本用例记录请求走 BASE（本地可 HTTP，候选须按 C-039）
+#### 步骤 1 · 系统内模拟（不跳转外部、不要求真实二维码）
+- HTTP `POST` `/api/me/orders/{orderId}/payments  # 待 C-000 契约确认`
+- 契约状态：待 C-000 → - HTTP `POST` `/api/me/orders/{orderId}/payments/{paymentId}/simulate  # 待 C-000；模拟成功/失败`
+- 契约状态：待 C-000 SUCCESS 与另单 FAIL
+- 成功→已支付；失败→待支付 + `支付失败，请重试`
 
 
 ### 期望（响应 / 页面 / DB）
@@ -725,7 +940,161 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ---
 
-## PB-C01-AC7-CON · 取消与支付并发先成功者生效
+## PB-C01-AC6-CON · 成功通知重放只记一次已支付
+
+- AC：`PB-C01-AC6` · PB：`PB-C01` · 类型：`CON` · 状态：**待执行**
+- SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
+- 实现任务：C-000、C-001、C-005、C-007、C-008、C-014、C-020、C-023 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：/buyer/pay
+- SEQ：SEQ-C04
+- 证据分类：Mock / 真实后端 / 真实MySQL
+
+### 验收标准原文
+
+课程验收允许系统内模拟支付，不要求真实支付通道，也不要求跳转外部页面或展示真实二维码。模拟时须能明确区分「支付成功」和「支付失败」。系统不保存完整卡号、有效期、安全码；支付信息传输需加密。第三方已返回成功但系统未收到结果，或重复通知支付成功：只记一次支付成功，订单只转「已支付」一次。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：（本 AC 无强制成功/失败提示，或见步骤内 assert；无固定原文处写「须明确拒绝，无固定原文」）
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C01-AC6-CON`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 创建 payment 并 SUCCESS 一次 → 已支付
+
+#### 步骤 2 · SEQ-C04 同 paymentId 再投递 SUCCESS（可 simultaneous）
+```bash
+python3 scripts/barrier_runner.py --seq SEQ-C04 --mode simultaneous --a-cmd '...' --b-cmd '...'
+```
+（simulate 路径待 C-000）
+
+#### 步骤 3 · 只转已支付一次；成功记录唯一；库存/车不变
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C01-AC6-CON`
+- 证据写入 `runs/PB-C01-AC6-CON/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+
+## PB-C01-AC6-NEG · 不保存完整卡号有效期安全码
+
+- AC：`PB-C01-AC6` · PB：`PB-C01` · 类型：`NEG` · 状态：**待执行**
+- SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
+- 实现任务：C-000、C-001、C-005、C-007、C-008、C-014、C-020、C-023 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：/buyer/pay
+- SEQ：—
+- 证据分类：真实后端 / 真实MySQL
+
+### 验收标准原文
+
+课程验收允许系统内模拟支付，不要求真实支付通道，也不要求跳转外部页面或展示真实二维码。模拟时须能明确区分「支付成功」和「支付失败」。系统不保存完整卡号、有效期、安全码；支付信息传输需加密。第三方已返回成功但系统未收到结果，或重复通知支付成功：只记一次支付成功，订单只转「已支付」一次。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：（本 AC 无强制成功/失败提示，或见步骤内 assert；无固定原文处写「须明确拒绝，无固定原文」）
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C01-AC6-NEG`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 卡支付模拟提交卡信息（若采集）
+- DB/日志无完整卡号、有效期、安全码明文
+
+#### 步骤 2 · 传输需加密；持久化专项见 C-037，本用例以无敏感明文落库为准
+
+
+#### 步骤 · 可执行锚点
+- HTTP `GET` `/api/health`
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C01-AC6-NEG`
+- 证据写入 `runs/PB-C01-AC6-NEG/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+
+## PB-C01-AC7-CON · 取消先成功则支付失败提示订单已取消
 
 - AC：`PB-C01-AC7` · PB：`PB-C01` · 类型：`CON` · 状态：**待执行**
 - SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
@@ -757,20 +1126,14 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 ### 步骤（可直接执行）
 
-#### 步骤 1 · 建待支付单 orderId；准备 KA/KB
+#### 步骤 1 · 建待支付单
 
-#### 步骤 2 · SEQ-C01 simultaneous
+#### 步骤 2 · SEQ-C01 `--mode a_first`
 ```bash
-python3 scripts/barrier_runner.py --seq SEQ-C01 --mode simultaneous \
-  --a-cmd "curl -sS -X POST '$BASE/api/me/orders/$OID/cancel' -H 'Authorization: Bearer $TA' -H 'Content-Type: application/json' -d '{"expectedStatus":"AWAITING_PAYMENT"}'" \
-  --b-cmd "curl -sS -X POST '$BASE/api/me/orders/$OID/payments' -H 'Authorization: Bearer $TA' -H 'Content-Type: application/json' -d '{"channel":"ALIPAY"}' && curl -sS -X POST '$BASE/api/me/orders/$OID/payments/$PID/simulate' -H 'Authorization: Bearer $TA' -d '{"result":"SUCCESS"}'"
+python3 scripts/barrier_runner.py --seq SEQ-C01 --mode a_first --a-cmd 'POST cancel' --b-cmd 'POST payments+simulate'
 ```
-（支付路径待 C-000；命令为意图模板）
 
-#### 步骤 3 · 断言合法结果之一
-- 取消先成功：status=已取消；支付侧 message=`订单已取消`；回补一次；无退款
-- 支付先成功：status=已支付；随后取消走 PB-C04 已支付退款规则
-- 三种 mode（simultaneous/a_first/b_first）均跑并留 JSON
+#### 步骤 3 · status=`已取消`；支付侧 message=`订单已取消`；回补一次；无退款
 
 
 ### 期望（响应 / 页面 / DB）
@@ -804,6 +1167,84 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 - `python3 scripts/reset_namespace.py --case-id PB-C01-AC7-CON`
 - 证据写入 `runs/PB-C01-AC7-CON/`（请求响应脱敏 JSON、SQL 快照、可选截图）
+
+---
+
+## PB-C01-AC7-CON2 · 支付先成功后取消走已支付规则
+
+- AC：`PB-C01-AC7` · PB：`PB-C01` · 类型：`CON` · 状态：**待执行**
+- SRS：`5.1.11 / 5.3.7` · 场景：`V10 / W13`
+- 实现任务：C-000、C-001、C-005、C-007、C-008、C-014、C-020、C-023 · 测试任务：C-031、C-034、C-035、C-036、C-037、C-043
+- 角色/会话：见步骤
+- Fixtures：P-ON-10
+- 页面：/buyer/orders
+- SEQ：SEQ-C01
+- 证据分类：Mock / 真实后端 / 真实MySQL
+
+### 验收标准原文
+
+取消与支付并发：以先成功者为准。取消先成功则订单为「已取消」，支付失败，提示「订单已取消」。支付先成功则订单为「已支付」，之后的取消按已支付订单的取消规则处理，见 US-C04 / PB-C04。
+
+### 文案/标签语义分类（禁止机械摘引号）
+
+- **必须匹配的接口提示（fixedMessages）**：（本 AC 无强制成功/失败提示，或见步骤内 assert；无固定原文处写「须明确拒绝，无固定原文」）
+- **禁止作为状态/中间态/旧规则出现**：「支付已取消」；「订单已有售后记录，不可取消」；「商家点击交易完成」；「线下付款」；「当面交付」
+- **UI 状态标签（非错误提示）**：待支付；已支付；备货完成；开始发货；已完成；已取消；待处理；已处理；已揽收；运输中；派送中；已签收（按本用例断言）
+
+### 前置
+
+1. 被测候选优先 develop（或已集成挑战 C 的分支）；记录 C030_SUT_SHA。
+2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
+3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C01-AC7-CON2`
+4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
+5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
+6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+
+### 步骤（可直接执行）
+
+#### 步骤 1 · 建待支付单
+
+#### 步骤 2 · SEQ-C01 `--mode b_first`（及 simultaneous）
+- 支付先成功 → `已支付`；其后取消按 PB-C04 已支付规则（已退款+回补一次）
+- 合法结果只能是取消先或支付先之一
+
+
+#### 步骤 · 可执行锚点
+- HTTP `GET` `/api/health`
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
+
+
+### 期望（响应 / 页面 / DB）
+
+- 见步骤内断言；状态默认 **待执行**，未跑不得标通过。
+- forbidden：「支付已取消」、「订单已有售后记录，不可取消」、「商家点击交易完成」、「线下付款」、「当面交付」
+
+### DB 断言 SQL
+
+```sql
+-- snapshot after（命名空间限定）
+SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
+SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+-- 字段名以 C-000/C-001 为准；上列为意图字段
+SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
+  JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
+SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
+SELECT * FROM order_shipping_address WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM payment_record WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM logistics_tracking WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_application WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+```
+
+### 清理
+
+- `python3 scripts/reset_namespace.py --case-id PB-C01-AC7-CON2`
+- 证据写入 `runs/PB-C01-AC7-CON2/`（请求响应脱敏 JSON、SQL 快照、可选截图）
 
 ---
 

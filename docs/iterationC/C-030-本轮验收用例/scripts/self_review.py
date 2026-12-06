@@ -87,7 +87,7 @@ def main() -> int:
                 errors.append(f"{f.relative_to(ROOT)}: raw JWT must be redacted")
 
     # scan markdown for placeholders
-    for md in (ROOT / "cases").glob("PB-B*.md"):
+    for md in (ROOT / "cases").glob("PB-C*.md"):
         text = md.read_text(encoding="utf-8")
         for p in PLACEHOLDERS:
             if p in text:
