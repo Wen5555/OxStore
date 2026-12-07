@@ -17,6 +17,9 @@ public interface OrderLogisticsRepository extends JpaRepository<OrderLogistics, 
     @Query("select l from OrderLogistics l join fetch l.carrier where l.order.id = :orderId")
     Optional<OrderLogistics> findByOrderIdWithCarrier(@Param("orderId") Long orderId);
 
+    @Query("select l from OrderLogistics l join fetch l.carrier where l.order.id in :orderIds")
+    List<OrderLogistics> findByOrderIdInWithCarrier(@Param("orderIds") List<Long> orderIds);
+
     /** 更正运单号：订单行锁之后再锁物流行。 */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select l from OrderLogistics l where l.order.id = :orderId")
@@ -29,4 +32,7 @@ public interface OrderLogisticsRepository extends JpaRepository<OrderLogistics, 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select l from OrderLogistics l where l.id = :id")
     Optional<OrderLogistics> findByIdForUpdate(@Param("id") Long id);
+
+    @Query("select l.order.id from OrderLogistics l where l.id = :id")
+    Optional<Long> findOrderIdById(@Param("id") Long id);
 }

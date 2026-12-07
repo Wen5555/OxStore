@@ -1,4 +1,4 @@
-import { BellOutlined, HeartOutlined, HistoryOutlined, IdcardOutlined, LogoutOutlined, ShoppingCartOutlined, ShoppingOutlined, UnorderedListOutlined, UserOutlined } from '@ant-design/icons'
+import { BellOutlined, HeartOutlined, HistoryOutlined, HomeOutlined, IdcardOutlined, LogoutOutlined, ShoppingCartOutlined, ShoppingOutlined, UnorderedListOutlined, UserOutlined } from '@ant-design/icons'
 import { Button, Card, Descriptions, Space, Tag, Typography } from 'antd'
 import { useNavigate } from 'react-router-dom'
 
@@ -41,6 +41,9 @@ export default function BuyerAccountPage() {
           <Space wrap>
             <Button type="primary" icon={<UnorderedListOutlined />} onClick={() => navigate('/me/order-history')}>
               订单历史
+            </Button>
+            <Button icon={<HomeOutlined />} onClick={() => navigate('/me/addresses')}>
+              收货地址
             </Button>
             <Button icon={<BellOutlined />} onClick={() => navigate('/me/auction-notifications')}>
               拍卖提醒

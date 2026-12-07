@@ -21,12 +21,14 @@ spring:
       mode: never
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 46MB
+      max-file-size: -1B
+      max-request-size: -1B
 
 # 应用自定义配置
 shop:
   upload-dir: uploads
+  after-sale:
+    orphan-retention: ${AFTER_SALE_ORPHAN_RETENTION:PT24H}
   admin:
     initial-password: ${ADMIN_INITIAL_PASSWORD:}
   jwt:

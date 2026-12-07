@@ -5,7 +5,6 @@ import com.team.shop.dto.ApiResponse;
 import com.team.shop.dto.request.ChallengeBRequestParser;
 import com.team.shop.exception.ApiBusinessException;
 import com.team.shop.service.*;
-import com.team.shop.security.UserIdentity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
@@ -14,8 +13,8 @@ public class ChallengeCCommandController {
  @org.springframework.beans.factory.annotation.Autowired jakarta.servlet.http.HttpServletRequest request;
  @org.springframework.beans.factory.annotation.Value("${payment.require-https:true}") boolean requireHttps;
  private void secure(){if(requireHttps&&!request.isSecure())throw new ApiBusinessException(400,40002,"请通过HTTPS支付",null);}
- private final PaymentService payment;private final OrderCommandService orders;private final AfterSaleResultService results;
- public ChallengeCCommandController(PaymentService payment,OrderCommandService orders,AfterSaleResultService results){this.payment=payment;this.orders=orders;this.results=results;}
+ private final PaymentService payment;private final OrderCommandService orders;
+ public ChallengeCCommandController(PaymentService payment,OrderCommandService orders){this.payment=payment;this.orders=orders;}
  @PostMapping("/api/me/orders/{id}/payments")
  public ResponseEntity<?> pay(@PathVariable Long id,@RequestBody JsonNode body,@RequestHeader(value="Idempotency-Key",required=false)String key){
   secure();ChallengeBRequestParser.requireObjectWithFields(body,"method");PaymentMethod method;
@@ -30,9 +29,4 @@ public class ChallengeCCommandController {
   return ApiResponse.ok(payment.accept(payment.record(id,attemptId,outcome)));
  }
  @PostMapping("/api/me/orders/{id}/confirm-receipt") public Object receive(@PathVariable Long id,@RequestBody JsonNode body){return ApiResponse.ok(orders.receive(id,body));}
- @PostMapping("/api/admin/after-sales/{id}/result") public Object result(@PathVariable Long id,@RequestBody JsonNode body,@AuthenticationPrincipal UserIdentity who){
-  ChallengeBRequestParser.requireObjectWithFields(body,"result");AfterSaleResult result;
-  try{result=AfterSaleResult.valueOf(ChallengeBRequestParser.requireTextField(body,"result"));}catch(IllegalArgumentException e){throw new ApiBusinessException(400,40002,"售后结果无效",null);}
-  return ApiResponse.ok(results.register(id,result,who));
- }
 }

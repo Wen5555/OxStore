@@ -1,14 +1,15 @@
 
 import { request, requestWithMessage } from './request'
 import type { Order, OrderAction, OrderStatus, OrderPage } from '../types/challengeB'
+import type { ChallengeCOrder, ChallengeCOrderPage } from '../types/challengeC'
 
 // 买家订单 API
 export function getMyOrders(page: number, size: number) {
-  return request<OrderPage>({ url: '/me/orders', method: 'GET', params: { page, size } })
+  return request<ChallengeCOrderPage>({ url: '/me/orders', method: 'GET', params: { page, size } })
 }
 
 export function getMyOrder(orderId: string) {
-  return request<Order>({ url: `/me/orders/${encodeURIComponent(orderId)}`, method: 'GET' })
+  return request<ChallengeCOrder>({ url: `/me/orders/${encodeURIComponent(orderId)}`, method: 'GET' })
 }
 
 export function cancelMyOrder(orderId: string, expectedStatus: OrderStatus, reason?: string) {
@@ -28,11 +29,16 @@ export function getAdminOrder(orderId: string) {
   return request<Order>({ url: `/admin/orders/${encodeURIComponent(orderId)}`, method: 'GET' })
 }
 
-export function advanceAdminOrder(orderId: string, action: OrderAction, expectedStatus: OrderStatus) {
+export function advanceAdminOrder(
+  orderId: string,
+  action: OrderAction,
+  expectedStatus: OrderStatus,
+  shipment?: { carrierCode: string; trackingNo: string },
+) {
   return request<Order>({
     url: `/admin/orders/${encodeURIComponent(orderId)}/actions`,
     method: 'POST',
-    data: { action, expectedStatus },
+    data: { action, expectedStatus, ...(shipment ?? {}) },
   })
 }
 

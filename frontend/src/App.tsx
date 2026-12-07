@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
+import AdminAfterSalesPage from './pages/admin/AdminAfterSalesPage'
 import AdminAuctionsPage from './pages/admin/AdminAuctionsPage'
 import AdminLegacyIntentPage from './pages/admin/AdminLegacyIntentPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
@@ -13,8 +14,10 @@ import ProductIntentQueuePage from './pages/admin/ProductIntentQueuePage'
 import PublishProductPage from './pages/admin/PublishProductPage'
 import SellerAuctionNotificationsPage from './pages/admin/SellerAuctionNotificationsPage'
 import BuyerAccountPage from './pages/buyer/BuyerAccountPage'
+import BuyerAddressesPage from './pages/buyer/BuyerAddressesPage'
 import BuyerAuthPage from './pages/buyer/BuyerAuthPage'
 import BuyerHistoryPage from './pages/buyer/BuyerHistoryPage'
+import BuyerPaymentPage from './pages/buyer/BuyerPaymentPage'
 import BuyerAuctionNotificationsPage from './pages/buyer/BuyerAuctionNotificationsPage'
 import BuyerCartPage from './pages/buyer/BuyerCartPage'
 import BuyerFavoritesPage from './pages/buyer/BuyerFavoritesPage'
@@ -46,7 +49,9 @@ export default function App() {
       <Route path="/login" element={<BuyerAuthPage />} />
       <Route path="/register" element={<BuyerAuthPage registration />} />
       <Route path="/me/account" element={<RequireCustomer><BuyerAccountPage /></RequireCustomer>} />
+      <Route path="/me/addresses" element={<RequireCustomer><BuyerAddressesPage /></RequireCustomer>} />
       <Route path="/me/order-history" element={<RequireCustomer><BuyerHistoryPage /></RequireCustomer>} />
+      <Route path="/me/orders/:orderId/pay" element={<RequireCustomer><BuyerPaymentPage /></RequireCustomer>} />
       <Route path="/me/legacy-intents" element={<RequireCustomer><BuyerLegacyIntentPage /></RequireCustomer>} />
       <Route path="/me/favorites" element={<RequireCustomer><BuyerFavoritesPage /></RequireCustomer>} />
       <Route path="/me/cart" element={<RequireCustomer><BuyerCartPage /></RequireCustomer>} />
@@ -64,6 +69,7 @@ export default function App() {
         <Route path="customers/:customerId/order-history" element={<CustomerHistoryPage />} />
         <Route path="legacy-intents" element={<AdminLegacyIntentPage />} />
         <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="after-sales" element={<AdminAfterSalesPage />} />
         <Route path="password" element={<ChangePasswordPage />} />
         <Route path="auction-notifications" element={<SellerAuctionNotificationsPage />} />
       </Route>

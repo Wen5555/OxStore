@@ -1,12 +1,12 @@
 # OxStore 测试用例设计及清单
 
-更新日期：2026-11-09。本文档以当前接口、测试源码和自动化测试资产为依据，按需求和验证入口说明覆盖范围。测试条数不等同于需求覆盖率；执行结果以对应的测试报告和退出码为准。命令与环境准备见[自动化测试执行手册](automation_runbook.md)。
+更新日期：2026-12-07。本文档以当前接口、测试源码和自动化测试资产为依据，按需求和验证入口说明覆盖范围。测试条数不等同于需求覆盖率；执行结果以对应的测试报告和退出码为准。命令与环境准备见[自动化测试执行手册](automation_runbook.md)。
 
 ## 1. 范围与判定
 
 测试资产分为后端 JUnit、真实容器/API 验证、数据库专项验证、前端模拟 API 交互、真实浏览器 Selenium 冒烟及 JMeter 性能/并发验证。
 
-- 后端当前有 12 个测试类、38 个 JUnit 测试方法；以当前源码的 `@Test` 方法统计，执行结果须以 Surefire XML 为准。
+- 后端当前有 23 个测试类、148 个 JUnit 测试方法；执行结果须以本次 Surefire XML 和 Maven 退出码为准。
 - `scripts/verify_docker_release.py` 通过 Nginx 调用真实 Java/MySQL 服务，执行容器和 API 场景；覆盖计数以该次运行输出为准。
 - `scripts/verify_database.py` 使用隔离数据库验证表结构、约束、迁移、交易记录和持久化。
 - `frontend/e2e/buyer-seller-flows.spec.ts` 使用模拟 API 验证前端交互，不等同于真实服务端到端验证。
@@ -76,21 +76,32 @@ UI-001 运行真实 Chrome 和真实前后端，不模拟 API。每次运行必�
 
 | 测试类 | 测试数 | 主要内容 |
 | --- | ---: | --- |
-| controller/admin/AdminProductControllerTest | 3 | 多图数量与 multipart 契约 |
+| ChallengeBCheckoutIntegrationTest | 19 | 挑战 B 结账及 HTTP 集成 |
+| ChallengeBCheckoutPublicApiConcurrencyTest | 2 | 公开结账 API 并发 |
+| ChallengeBInventoryIntegrationTest | 4 | 挑战 B 库存集成 |
+| ChallengeBMoveConcurrencyIntegrationTest | 20 | 库存移动并发 |
+| ChallengeBR4CartFavoriteIntegrationTest | 10 | 购物车、收藏及 R4 回归 |
+| ChallengeCR1IntegrationTest | 11 | 挑战 C R1 订单与支付集成 |
+| ChallengeCR4IntegrationTest | 3 | R4 地址、售后附件/结果、发货与物流集成 |
+| controller/admin/AdminProductControllerTest | 4 | 多图数量与 multipart 契约 |
 | domain/ProductStateMachineTest | 3 | 商品状态迁移、库存与交易约束 |
 | domain/IntentStateMachineTest | 1 | 意向状态迁移约束 |
 | dto/PhoneAndTradeRequestTest | 2 | 顾客注册字段、交易失败动作 |
 | entity/AuctionSessionTest | 6 | 出价边界、领先者变化、结拍及提醒 |
+| entity/ChallengeBInventoryTest | 5 | 挑战 B 库存规则 |
 | entity/TradeHistoryTest | 3 | 重排保留凭证/首次时间、终态清空、结果不可覆盖 |
-| Iteration2ApiIntegrationTest | 6 | H2 HTTP 流程、一口价回归、拍卖结拍及 SSE |
+| Iteration2ApiIntegrationTest | 12 | H2 HTTP 流程、一口价回归、拍卖结拍及 SSE |
 | repository/AuctionRepositoryTest | 5 | 拍卖/出价持久化、幂等与截止扫描 |
+| repository/ChallengeBRepositoryTest | 10 | 挑战 B 数据访问 |
+| repository/ChallengeCRepositoryTest | 16 | 挑战 C 数据访问 |
+| security/ChallengeBSecurityIntegrationTest | 4 | 挑战 B 安全集成 |
 | security/JwtUtilTest | 2 | 密钥约束与 JWT 验证 |
 | service/ImageStorageServiceTest | 1 | 有效图片、伪造或类型不符拒绝 |
-| service/TradeServiceImplTest | 5 | 交易库存递补、终态与拍卖失败分支 |
+| service/TradeServiceImplTest | 4 | 交易库存递补、终态与拍卖失败分支 |
 | exception/GlobalExceptionHandlerBugFixTest | 1 | 错误 HTTP 方法返回 405 |
-| **合计** | **38** | JUnit 不等同于真实 MySQL、完整 UI 或全接口验收 |
+| **合计** | **148** | JUnit 不等同于真实 MySQL、完整 UI 或全接口验收 |
 
-测试方法数依据当前源码中的 12 个测试类和 `@Test` 方法统计。2026-11-09 的 `mvn -B -ntp -f backend/pom.xml clean verify` 为 38 项全通过；每次新增或删除测试，应同步本表并核对 Surefire XML 和 Maven 退出码。
+测试数来自 2026-12-07 生成的 23 份 Surefire XML；`mvn -B -ntp -f backend/pom.xml clean verify` 在 Java 17 上为 148 项全通过。每次新增或删除测试，应同步本表并核对 Surefire XML 和 Maven 退出码。
 
 ## 5. 重点边界
 
@@ -105,7 +116,7 @@ UI-001 运行真实 Chrome 和真实前后端，不模拟 API。每次运行必�
 ## 6. 结果与待补
 
 - 容器/API、数据库专项及 JUnit 结果以[验收核对报告](acceptance-2026-10-18.md)、[数据库验证报告](db-validation.md)及各自本次生成的报告为准。
-- JUnit 当前源码清单为 50 个测试方法；实际通过与否必须以本次 Surefire XML 和退出码判定。
+- JUnit 当前源码清单为 148 个测试方法；实际通过与否必须以本次 Surefire XML 和退出码判定。
 - Selenium UI-001 主流程已通过；全量页面真实浏览器覆盖、独立 UI 失败路径仍待补。
 - JMeter 性能及并发测试报告保留在 `outputs/`，结果仅适用于报告记录的环境和负载，不构成生产容量保证。
 - 本次人工录屏及教师意见由实际交付证据填写；不得以截图、JSON 或旧视频替代。
@@ -138,3 +149,32 @@ UI-001 运行真实 Chrome 和真实前后端，不模拟 API。每次运行必�
 | 补测 | 真实全栈无人出价流拍（定时结拍、无中标意向、卖家流拍展示与提醒、重复扫描幂等） | `scripts/run_auction_fullstack_e2e.py --scenario unsold` + `frontend/e2e/auction-r2-fullstack-unsold.spec.ts` | 隔离 Docker MySQL + JAR + 无头浏览器；证据与教师报告在 `evidence/r2-personalized/fullstack-unsold/`，不与旧轮 131/129/2 混算。2026-11-10 实际执行：结拍/库表/卖家列表与提醒/幂等通过；公开详情流拍文案失败（OFFLINE 商品买家接口 404），未修业务 |
 
 长报告不入库。Wiki 正文由本轮 artifact 提供，仓库只保留用例、脚本和本轮证据。
+
+## 9. 挑战需求 C Sprint 4（R4 / C-038）
+
+### 9.1 R4 自动化覆盖
+
+| 需求 | 当前自动化证据 | 范围边界 |
+| --- | --- | --- |
+| C-013 地址及默认地址规则 | `addressDefaultsArePerCustomerAndForeignAddressesAreForbidden` 覆盖 CRUD/归属；`concurrentAddressCreationAndDefaultChangesKeepExactlyOneDefault` 覆盖并发首条地址及默认切换 | H2 HTTP 并发集成通过；未替代真实 MySQL 并发验收 |
+| C-014 订单查询 DTO | `ChallengeCR4IntegrationTest.attachmentsAfterSaleIdempotencyQueriesAndResultAreConsistent`；校验订单售后标记、明细关联、支付事实 | R3/R1 的完整列表和历史页面流程仍须以最终端到端验收为准 |
+| C-015、C-016 发货与物流 | `ChallengeCR4IntegrationTest.shippingTrackingCorrectionAndLogisticsSimulationUseOrderLifecycle`；校验发货、运单更正、模拟物流推进和买家越权拒绝 | H2 HTTP 集成；未验证真实部署定时运行 |
+| C-017 售后附件 | `attachmentsAfterSaleIdempotencyQueriesAndResultAreConsistent` 覆盖大于 5 MiB 任意类型、绑定与越权；`attachmentFailureLeavesNoApplicationAndStoredFileSurvivesStorageRecreation` 覆盖失败不留空申请及新存储实例读取文件 | H2/本机文件系统通过；新实例读取不等同于进程重启后 MySQL 元数据与持久化卷验收 |
+| C-018 申请与取消互斥 | `sellerCancellationAndAfterSaleSubmissionSerializeOnTheSameOrder` 并发提交售后和商家取消，断言恰有一项成功 | H2 竞争集成通过；真实 MySQL 锁行为仍需环境验收 |
+| C-019 售后查询 | `attachmentsAfterSaleIdempotencyQueriesAndResultAreConsistent` 覆盖商家列表、买家越权、重复结果拒绝 | H2 HTTP 集成通过；买家本人详情等边界仍需完整验收 |
+| C-021～C-026（R3 实现、R4 复核） | 既有 `buyer-seller-flows.spec.ts` 27/27 通过；后端 R4 集成测试覆盖部分地址/订单/物流/售后服务契约 | Playwright 使用模拟 API，未覆盖本轮买家页面的真实服务端流程；仍需按 R4 复核职责和 R2 场景验收 |
+| C-027、C-028 商家订单履约及售后页面 | `admin-orders.spec.ts` 与 `admin-challenge-c-r4.spec.ts` 的浏览器交互测试共 3/3 通过；全套 Playwright 39/39 通过 | 页面测试使用模拟 API；真实 API 联调仍未执行 |
+| C-045（R3 实现、R4 复核） | 买家流程 Playwright 27/27 通过 | 使用模拟 API，不能证明“移除 mock 后主链路可走”；R4 复核与真实联调仍待完成 |
+
+### 9.2 C-038 候选构建记录
+
+| 项目 | 实际结果 |
+| --- | --- |
+| 后端 | 2026-12-07，Java 17.0.20.1，`mvn -B -ntp -f backend/pom.xml clean verify`：23 个测试类、151 项通过，0 失败、0 错误、0 跳过，`BUILD SUCCESS`；其中 `ChallengeCR4IntegrationTest` 为 6/6 通过 |
+| 前端 | 2026-12-07，Node.js 24.16.0，`npm.cmd --prefix frontend run build`：TypeScript 检查及 Vite 生产构建成功；存在既有的大 chunk 提示，构建退出成功 |
+| 前端交互 | `npm.cmd --prefix frontend test -- --workers=4`：39/39 通过；16 workers 初跑有 1 个提示用例失败，单测重跑通过，4 workers 全量复跑通过 |
+| 版本与候选输入 | `backend/pom.xml` 和 `frontend/package.json` 版本均为 `0.1.0`；候选数据库迁移含 R5 的 `V9__challenge_c_order_payment_address_aftersale.sql`；运行配置含 multipart 与售后附件保留期设置 |
+| 源码状态 | fetch 后 `origin/develop` 为 `32d71dd`；本地集成分支 HEAD 为 `744b5df`，另有未提交的 R4 代码和文档变更。构建针对该工作区执行，尚无包含全部 R4 改动的最终提交 |
+| 未执行项 | Docker Linux Engine 当前不可用；本机 MySQL80 服务在运行，但未获准操作任何现有库。本次未执行 MySQL V9 实库升级、进程重启/持久卷验收、真实 API 联调或 R2 最终复验；R5 部署也尚未与 R4 改动落在同一最终提交 |
+
+当前证据证明本地后端并发/失败路径、卖家页面模拟 API 浏览器交互和完整自动化套件通过；C-017 的真实进程重启/持久卷、C-045 的无 mock 主链路、R4 对上游任务的复核留痕及 R2 最终验收仍需完成。若要执行真实 MySQL 验收，需先指定可清空的隔离测试库；不要把现有个人库交给测试脚本。本次未创建提交或 PR。
