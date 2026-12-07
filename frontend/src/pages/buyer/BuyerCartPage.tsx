@@ -219,7 +219,7 @@ export default function BuyerCartPage() {
     try {
       const savedAddresses = await getMyAddresses()
       if (savedAddresses.length === 0) {
-        message.error('请先添加收货地址')
+        message.error('请选择收货地址')
         navigate('/me/addresses')
         return
       }

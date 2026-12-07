@@ -78,6 +78,7 @@ export default function BuyerAddressesPage() {
     } catch (error) {
       if (typeof error === 'object' && error !== null && 'errorFields' in error) return
       console.error('保存收货地址失败:', error)
+      await load()
     } finally {
       setSaving(false)
     }
@@ -91,6 +92,7 @@ export default function BuyerAddressesPage() {
       await load()
     } catch (error) {
       console.error('设置默认收货地址失败:', error)
+      await load()
     } finally {
       setBusyId(undefined)
     }
@@ -111,6 +113,7 @@ export default function BuyerAddressesPage() {
           await load()
         } catch (error) {
           console.error('删除收货地址失败:', error)
+          await load()
         } finally {
           setBusyId(undefined)
         }
