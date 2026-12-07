@@ -268,7 +268,7 @@ class ChallengeBR4CartFavoriteIntegrationTest {
         Customer buyer = customers.findByUsername("r4-order-query-" + suffix).orElseThrow();
         Customer otherBuyer = customers.findByUsername("r4-order-query-other-" + suffix).orElseThrow();
         Product product = fixedProduct("订单查询商品-" + suffix, 2);
-        ShopOrder ownOrder = order(buyer, product, BigInteger.ONE, OrderStatus.PLACED);
+        ShopOrder ownOrder = order(buyer, product, BigInteger.ONE, OrderStatus.PENDING_PAYMENT);
         ShopOrder otherOrder = order(otherBuyer, product, BigInteger.ONE, OrderStatus.SHIPPED);
 
         JsonNode buyerPage = exchange(HttpMethod.GET, "/api/me/orders?page=1&size=100",
@@ -350,17 +350,17 @@ class ChallengeBR4CartFavoriteIntegrationTest {
         Product product = fixedProduct("取消回补商品-" + suffix, 1);
         product.deductForOrder(BigInteger.ONE, BusinessTime.now());
         products.saveAndFlush(product);
-        ShopOrder order = order(customer, product, BigInteger.ONE, OrderStatus.PLACED);
+        ShopOrder order = order(customer, product, BigInteger.ONE, OrderStatus.PENDING_PAYMENT);
         String orderPath = "/api/me/orders/" + order.getId() + "/cancel";
 
         assertEquals(0, product.getStock().intValue());
         JsonNode partial = exchange(HttpMethod.POST, orderPath,
-                Map.of("expectedStatus", "PLACED", "itemIds", java.util.List.of("1")), buyerToken, null);
+                Map.of("expectedStatus", "PENDING_PAYMENT", "itemIds", java.util.List.of("1")), buyerToken, null);
         assertEquals(40004, partial.path("code").asInt());
         assertEquals(0, products.findById(product.getId()).orElseThrow().getStock().intValue());
 
         ResponseEntity<JsonNode> cancelled = request(HttpMethod.POST, orderPath,
-                Map.of("expectedStatus", "PLACED", "reason", "客户取消"), buyerToken, null);
+                Map.of("expectedStatus", "PENDING_PAYMENT", "reason", "客户取消"), buyerToken, null);
         assertEquals(200, cancelled.getStatusCode().value());
         assertEquals("CANCELLED", cancelled.getBody().path("data").path("status").asText());
         assertEquals("CUSTOMER", cancelled.getBody().path("data").path("cancelledBy").asText());
@@ -417,7 +417,7 @@ class ChallengeBR4CartFavoriteIntegrationTest {
         Product product = fixedProduct("并发取消商品-" + suffix, 1);
         product.deductForOrder(BigInteger.ONE, BusinessTime.now());
         products.saveAndFlush(product);
-        ShopOrder order = order(customer, product, BigInteger.ONE, OrderStatus.PLACED);
+        ShopOrder order = order(customer, product, BigInteger.ONE, OrderStatus.PENDING_PAYMENT);
         String path = "/api/me/orders/" + order.getId() + "/cancel";
 
         ExecutorService workers = Executors.newFixedThreadPool(2);
@@ -427,12 +427,12 @@ class ChallengeBR4CartFavoriteIntegrationTest {
             Future<ResponseEntity<JsonNode>> first = workers.submit(() -> {
                 ready.countDown();
                 if (!start.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("cancel start timed out");
-                return request(HttpMethod.POST, path, Map.of("expectedStatus", "PLACED"), buyerToken, null);
+                return request(HttpMethod.POST, path, Map.of("expectedStatus", "PENDING_PAYMENT"), buyerToken, null);
             });
             Future<ResponseEntity<JsonNode>> second = workers.submit(() -> {
                 ready.countDown();
                 if (!start.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("cancel start timed out");
-                return request(HttpMethod.POST, path, Map.of("expectedStatus", "PLACED"), buyerToken, null);
+                return request(HttpMethod.POST, path, Map.of("expectedStatus", "PENDING_PAYMENT"), buyerToken, null);
             });
             assertTrue(ready.await(5, TimeUnit.SECONDS));
             start.countDown();
@@ -456,8 +456,9 @@ class ChallengeBR4CartFavoriteIntegrationTest {
 
     private ShopOrder order(Customer customer, Product product, BigInteger quantity, OrderStatus status) {
         BigDecimal lineAmount = product.getPrice().multiply(new BigDecimal(quantity));
-        ShopOrder order = new ShopOrder(UUID.randomUUID().toString(), customer, lineAmount, BusinessTime.now());
+        ShopOrder order = ShopOrder.createChallengeC(UUID.randomUUID().toString(), customer, lineAmount, BusinessTime.now(), new com.team.shop.entity.OrderDeliveryAddress("收货人","1",null,"地址"));
         order.addItem(product, product.getName(), product.getPrice(), quantity, lineAmount);
+        if(status==OrderStatus.SHIPPED)order.recordPaidAt(BusinessTime.now());
         order.applyStatus(status);
         return orders.saveAndFlush(order);
     }
