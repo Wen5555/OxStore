@@ -29,11 +29,16 @@ export function getAdminOrder(orderId: string) {
   return request<Order>({ url: `/admin/orders/${encodeURIComponent(orderId)}`, method: 'GET' })
 }
 
-export function advanceAdminOrder(orderId: string, action: OrderAction, expectedStatus: OrderStatus) {
+export function advanceAdminOrder(
+  orderId: string,
+  action: OrderAction,
+  expectedStatus: OrderStatus,
+  shipment?: { carrierCode: string; trackingNo: string },
+) {
   return request<Order>({
     url: `/admin/orders/${encodeURIComponent(orderId)}/actions`,
     method: 'POST',
-    data: { action, expectedStatus },
+    data: { action, expectedStatus, ...(shipment ?? {}) },
   })
 }
 

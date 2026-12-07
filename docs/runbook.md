@@ -29,14 +29,14 @@ docker compose up -d --build
 docker compose ps
 ```
 
-前台地址为 `http://localhost/`，MySQL 默认映射宿主机 3306 端口，前端映射 80 端口；后端由 Nginx 在容器网络内代理。`mysql_data` 保存数据库，`uploads` 保存图片。正常停止会保留数据卷。
+前台地址为 `http://localhost/`，MySQL 默认映射宿主机 3306 端口，前端映射 80 端口；后端由 Nginx 在容器网络内代理。`mysql_data` 保存数据库，`uploads` 保存商品图片和售后附件。正常停止会保留数据卷。
 
 ```powershell
 docker compose logs --tail 100 backend
 docker compose down
 ```
 
-空数据库卷首次启动会导入 schema；已有卷再次启动不会自动更新结构。Nginx 上传上限为 46 MiB，以支持最多 9 张、每张不超过 5 MiB 的商品图片。
+空数据库卷首次启动会导入 schema；已有卷再次启动不会自动更新结构。商品图片仍由应用校验 JPG/PNG、单张 5 MiB 和每次最多 9 张；售后附件单独存放在 `uploads/after-sale`，不继承商品图片限制。Spring multipart 和 Nginx 不设固定请求体大小上限，以遵循售后附件约定。生产部署应通过存储卷配额、代理/WAF 和请求速率策略保护资源，不要在售后业务中增加固定张数、格式或大小上限。未绑定附件按 `AFTER_SALE_ORPHAN_RETENTION` 定期清理，默认保留 24 小时。
 
 ## 本地开发
 

@@ -1,9 +1,11 @@
 import { request, requestFile, requestWithMessage } from './request'
+import type { Page } from '../types/common'
 import type { ChallengeCOrder } from '../types/challengeC'
 import type {
   Address,
   AddressInput,
   AfterSale,
+  AfterSaleResult,
   Attachment,
   Logistics,
   LogisticsCarrier,
@@ -89,6 +91,40 @@ export function getLogisticsCarriers() {
   return request<LogisticsCarrier[]>({ url: '/logistics/carriers', method: 'GET' })
 }
 
+export function getAdminLogistics(orderId: string) {
+  return request<Logistics>({
+    url: `/admin/orders/${encodeURIComponent(orderId)}/logistics`,
+    method: 'GET',
+  })
+}
+
+export function correctAdminTrackingNumber(orderId: string, trackingNo: string) {
+  return requestWithMessage<Logistics>({
+    url: `/admin/orders/${encodeURIComponent(orderId)}/tracking-number`,
+    method: 'PUT',
+    data: { trackingNo },
+  })
+}
+
+export function getAdminAfterSales(page: number, size: number) {
+  return request<Page<AfterSale>>({ url: '/admin/after-sales', method: 'GET', params: { page, size } })
+}
+
+export function getAdminAfterSale(afterSaleId: string) {
+  return request<AfterSale>({
+    url: `/admin/after-sales/${encodeURIComponent(afterSaleId)}`,
+    method: 'GET',
+  })
+}
+
+export function registerAdminAfterSaleResult(afterSaleId: string, result: AfterSaleResult) {
+  return requestWithMessage<AfterSale>({
+    url: `/admin/after-sales/${encodeURIComponent(afterSaleId)}/result`,
+    method: 'POST',
+    data: { result },
+  })
+}
+
 export function uploadAfterSaleAttachment(file: File) {
   const data = new FormData()
   data.append('file', file)
@@ -120,6 +156,9 @@ export function getMyAfterSale(afterSaleId: string) {
   })
 }
 
-export function getAfterSaleAttachment(attachmentId: string) {
-  return requestFile(`/after-sale-attachments/${encodeURIComponent(attachmentId)}/content`)
+export function getAfterSaleAttachment(attachmentId: string, sellerRequest = false) {
+  return requestFile(
+    `/after-sale-attachments/${encodeURIComponent(attachmentId)}/content`,
+    sellerRequest,
+  )
 }

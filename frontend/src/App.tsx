@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
+import AdminAfterSalesPage from './pages/admin/AdminAfterSalesPage'
 import AdminAuctionsPage from './pages/admin/AdminAuctionsPage'
 import AdminLegacyIntentPage from './pages/admin/AdminLegacyIntentPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="customers/:customerId/order-history" element={<CustomerHistoryPage />} />
         <Route path="legacy-intents" element={<AdminLegacyIntentPage />} />
         <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="after-sales" element={<AdminAfterSalesPage />} />
         <Route path="password" element={<ChangePasswordPage />} />
         <Route path="auction-notifications" element={<SellerAuctionNotificationsPage />} />
       </Route>

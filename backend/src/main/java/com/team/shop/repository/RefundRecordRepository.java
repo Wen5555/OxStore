@@ -16,4 +16,6 @@ public interface RefundRecordRepository extends JpaRepository<RefundRecord, Long
 
     /** 重复取消/重复登记结果时按来源读回已有退款，不二次记账（唯一键兜底）。 */
     Optional<RefundRecord> findBySourceTypeAndSourceId(RefundSourceType sourceType, Long sourceId);
+
+    List<RefundRecord> findBySourceTypeAndSourceIdIn(RefundSourceType sourceType, Collection<Long> sourceIds);
 }

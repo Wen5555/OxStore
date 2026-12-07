@@ -27,6 +27,10 @@ public interface AfterSaleAttachmentRepository extends JpaRepository<AfterSaleAt
     @Query("select f from AfterSaleAttachment f where f.id in :ids order by f.id asc")
     List<AfterSaleAttachment> findAllByIdInForUpdate(@Param("ids") Collection<Long> ids);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select f from AfterSaleAttachment f where f.id = :id")
+    Optional<AfterSaleAttachment> findByIdForUpdate(@Param("id") Long id);
+
     /** 读取内容：上传者本人、或关联申请所属订单的商家（权限由调用方判定）。 */
     @Query("select f from AfterSaleAttachment f left join fetch f.application where f.id = :id")
     Optional<AfterSaleAttachment> findByIdWithApplication(@Param("id") Long id);

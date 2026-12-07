@@ -3,6 +3,12 @@ import { message } from 'antd'
 import type { CartItemError } from '../types/challengeB'
 import type { ApiResponse } from '../types/common'
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    sellerRequest?: boolean
+  }
+}
+
 const cartItemErrorReasons = new Set<string>([
   'OFFLINE',
   'NOT_FOUND',
@@ -107,9 +113,10 @@ function createApiError(
   traceId: string | undefined,
   url: string | undefined,
   status?: number,
+  sellerRequestOverride?: boolean,
 ) {
   const itemErrors = getCartItemErrors(data)
-  const isSellerRequest = url?.startsWith('/admin/') ?? false
+  const isSellerRequest = sellerRequestOverride ?? (url?.startsWith('/admin/') ?? false)
   const hasToken = Boolean(localStorage.getItem(isSellerRequest ? 'seller_token' : 'customer_token'))
   const fallbackMessage = status === 401
     ? isSellerRequest ? '请先登录后台' : hasToken ? '请重新登录' : '请先登录'
@@ -154,9 +161,9 @@ instance.interceptors.request.use((config) => {
 })
 
 fileInstance.interceptors.request.use((config) => {
-  const isSellerRequest = config.url?.startsWith('/admin/') ?? false
+  const isSellerRequest = config.sellerRequest ?? (config.url?.startsWith('/admin/') ?? false)
   const token = localStorage.getItem(isSellerRequest ? 'seller_token' : 'customer_token')
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
@@ -203,9 +210,12 @@ export async function request<T>(config: AxiosRequestConfig): Promise<T> {
   return result.data
 }
 
-export async function requestFile(url: string): Promise<Blob> {
+export async function requestFile(url: string, sellerRequest = false): Promise<Blob> {
   try {
-    const response = await fileInstance.get<Blob>(url, { responseType: 'blob' })
+    const response = await fileInstance.get<Blob>(url, {
+      responseType: 'blob',
+      sellerRequest,
+    })
     return response.data
   } catch (error) {
     const axiosError = error as AxiosError<Blob>
@@ -225,6 +235,7 @@ export async function requestFile(url: string): Promise<Blob> {
       body?.traceId,
       axiosError.config?.url,
       axiosError.response?.status,
+      sellerRequest,
     ))
   }
 }

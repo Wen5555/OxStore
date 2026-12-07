@@ -40,14 +40,17 @@ public class CheckoutService {
     private final OperationReceiptRepository receipts;
     private final ObjectMapper json;
     private final EntityManager entityManager;
+    private final OrderResponseMapper responseMapper;
 
     public CheckoutService(CustomerAccess access, CustomerRepository customers, ProductRepository products,
                            CartItemRepository cart, CartItemTombstoneRepository tombstones,
                            CheckoutConfirmationRepository confirmations, ShopOrderRepository orders,
-                           OperationReceiptRepository receipts, ObjectMapper json, EntityManager entityManager) {
+                           OperationReceiptRepository receipts, ObjectMapper json, EntityManager entityManager,
+                           OrderResponseMapper responseMapper) {
         this.access = access; this.customers = customers; this.products = products; this.cart = cart;
         this.tombstones = tombstones; this.confirmations = confirmations; this.orders = orders;
         this.receipts = receipts; this.json = json; this.entityManager = entityManager;
+        this.responseMapper = responseMapper;
     }
 
     @Transactional
@@ -129,7 +132,7 @@ public class CheckoutService {
         entityManager.flush();
         receipts.saveAndFlush(new OperationReceipt(customer, ReceiptOperationType.CHECKOUT, key, requestHash,
                 encode(Map.of("orderId", order.getId().toString(), "orderNo", order.getOrderNo())), now));
-        return OrderResponse.from(order, false);
+        return responseMapper.mapOne(order, false, true);
     }
 
     private List<Long> selectedIds(JsonNode value) {
