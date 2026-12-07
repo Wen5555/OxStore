@@ -28,6 +28,15 @@ services:
       JWT_SECRET: ${JWT_SECRET:?请配置 JWT_SECRET}
       ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
       TZ: Asia/Shanghai
+      # C-039 挑战 C 运行参数。当前只有课程“模拟”支付/物流，不连接任何真实资金或物流通道。
+      # require-https=true 时支付写入口只接受 HTTPS 入口（见 compose.https.yml）；仅本机开发可显式改 false。
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-simulated}
+      PAYMENT_REQUIRE_HTTPS: ${PAYMENT_REQUIRE_HTTPS:-true}
+      # 支付重放/24 小时到期补扫、物流模拟的扫描周期（毫秒）。这是技术参数，不是产品时限；
+      # 24 小时到期阈值写在代码里，演示超时不要靠改它，见 docs/iterationC/C-046。
+      SHOP_CHALLENGE_C_JOBS_DELAY_MS: ${C_JOBS_DELAY_MS:-30000}
+      SHOP_CHALLENGE_C_LOGISTICS_SIMULATOR_DELAY_MS: ${C_LOGISTICS_DELAY_MS:-30000}
+      AFTER_SALE_ORPHAN_RETENTION: ${AFTER_SALE_ORPHAN_RETENTION:-PT24H}
     depends_on:
       mysql:
         condition: service_healthy

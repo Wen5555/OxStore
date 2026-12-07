@@ -1,0 +1,340 @@
+{
+  "run_at": "2026-12-07T23:14:14.118200+08:00",
+  "version": "c039-dev",
+  "project": "oxstore-c039-aceedfd0",
+  "checks": [
+    {
+      "id": "H00",
+      "description": "mysql, backend and frontend are up and healthy",
+      "status": "PASS",
+      "detail": {
+        "backend": [
+          "running",
+          "healthy"
+        ],
+        "frontend": [
+          "running",
+          "healthy"
+        ],
+        "mysql": [
+          "running",
+          "healthy"
+        ]
+      }
+    },
+    {
+      "id": "H01",
+      "description": "only the frontend publishes host ports (80 and 443); backend and database have none",
+      "status": "PASS",
+      "detail": {
+        "backend": [],
+        "frontend": [
+          [
+            7365,
+            80
+          ],
+          [
+            7366,
+            443
+          ]
+        ],
+        "mysql": []
+      }
+    },
+    {
+      "id": "H02",
+      "description": "SPA is served over HTTP and over verified TLS",
+      "status": "PASS"
+    },
+    {
+      "id": "H03",
+      "description": "registration and login work through both ports (only payment writes are HTTPS-gated)",
+      "status": "PASS"
+    },
+    {
+      "id": "H04-payment start",
+      "description": "payment start over plain HTTP is refused with the fixed text",
+      "status": "PASS",
+      "detail": "400/40002/请通过HTTPS支付"
+    },
+    {
+      "id": "H05-payment start",
+      "description": "payment start over plain HTTP with a forged X-Forwarded-Proto: https is still refused",
+      "status": "PASS",
+      "detail": "400/40002/请通过HTTPS支付"
+    },
+    {
+      "id": "H06-payment start",
+      "description": "payment start over HTTPS passes the HTTPS gate and reaches the business layer (order not found)",
+      "status": "PASS",
+      "detail": "404/40405/订单不存在"
+    },
+    {
+      "id": "H07-payment start",
+      "description": "payment start over HTTPS is not downgraded by a client-sent X-Forwarded-Proto: http",
+      "status": "PASS",
+      "detail": "404/40405/订单不存在"
+    },
+    {
+      "id": "H04-simulate-result",
+      "description": "simulate-result over plain HTTP is refused with the fixed text",
+      "status": "PASS",
+      "detail": "400/40002/请通过HTTPS支付"
+    },
+    {
+      "id": "H05-simulate-result",
+      "description": "simulate-result over plain HTTP with a forged X-Forwarded-Proto: https is still refused",
+      "status": "PASS",
+      "detail": "400/40002/请通过HTTPS支付"
+    },
+    {
+      "id": "H06-simulate-result",
+      "description": "simulate-result over HTTPS passes the HTTPS gate and reaches the business layer (order not found)",
+      "status": "PASS",
+      "detail": "404/40405/订单不存在"
+    },
+    {
+      "id": "H07-simulate-result",
+      "description": "simulate-result over HTTPS is not downgraded by a client-sent X-Forwarded-Proto: http",
+      "status": "PASS",
+      "detail": "404/40405/订单不存在"
+    },
+    {
+      "id": "U01-12MiB-https",
+      "description": "after-sale upload of 12 MiB non-image data is accepted (no 5MB/JPG/PNG product rule)",
+      "status": "PASS",
+      "detail": "201/0/ok"
+    },
+    {
+      "id": "U01-12MiB-http",
+      "description": "after-sale upload of 12 MiB non-image data is accepted (no 5MB/JPG/PNG product rule)",
+      "status": "PASS",
+      "detail": "201/0/ok"
+    },
+    {
+      "id": "U01-40MiB-https",
+      "description": "after-sale upload of 40 MiB non-image data is accepted (no 5MB/JPG/PNG product rule)",
+      "status": "PASS",
+      "detail": "201/0/ok"
+    },
+    {
+      "id": "U02-12MiB-https",
+      "description": "stored file reads back byte-for-byte",
+      "status": "PASS",
+      "detail": 200
+    },
+    {
+      "id": "U02-12MiB-http",
+      "description": "stored file reads back byte-for-byte",
+      "status": "PASS",
+      "detail": 200
+    },
+    {
+      "id": "U02-40MiB-https",
+      "description": "stored file reads back byte-for-byte",
+      "status": "PASS",
+      "detail": 200
+    },
+    {
+      "id": "U03",
+      "description": "another customer cannot read the attachment",
+      "status": "PASS",
+      "detail": "403/40302/无权操作"
+    },
+    {
+      "id": "U04",
+      "description": "files are stored under /app/uploads/after-sale and the named uploads volume exists",
+      "status": "PASS",
+      "detail": {
+        "files": "3",
+        "volume": "oxstore-c039-aceedfd0_uploads"
+      }
+    },
+    {
+      "id": "U05",
+      "description": "all files are still readable and identical after a backend restart",
+      "status": "PASS",
+      "detail": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "id": "U06",
+      "description": "after removing and re-creating all containers (volumes kept) the files are still identical",
+      "status": "PASS",
+      "detail": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "id": "R00",
+      "description": "seed script refuses a non-test database name and a missing/incorrect --confirm-reset",
+      "status": "PASS"
+    },
+    {
+      "id": "R01",
+      "description": "dataset C046-v1 is loaded: 7 fixed orders in their seeded states",
+      "status": "PASS",
+      "detail": {
+        "C046v1 商品A": "95",
+        "C046v1 商品B": "45"
+      }
+    },
+    {
+      "id": "R02",
+      "description": "the boundary order (due in 45s) is NOT cancelled while younger than 24h",
+      "status": "PASS",
+      "detail": "PENDING_PAYMENT"
+    },
+    {
+      "id": "R03",
+      "description": "unpaid order older than 24h is cancelled by the system scan after startup (cancelled_by=SYSTEM)",
+      "status": "PASS",
+      "detail": {
+        "order_no": "00004601-0000-4000-8000-000000000001",
+        "contract": "C",
+        "status": "CANCELLED",
+        "cancelled_by": "SYSTEM",
+        "cancelled_at": "2026-12-07 23:15:49.923118",
+        "paid_at": "",
+        "logistics": "",
+        "logistics_at": "",
+        "event": "",
+        "event_processed": ""
+      }
+    },
+    {
+      "id": "R04",
+      "description": "payment event stored before the restart is replayed and the order becomes PAID",
+      "status": "PASS"
+    },
+    {
+      "id": "R05",
+      "description": "logistics simulator state survives a backend restart: monotonic, never back to NULL, ends DELIVERED",
+      "status": "PASS",
+      "detail": {
+        "trace": [
+          [
+            9.9,
+            null,
+            null
+          ],
+          [
+            13.4,
+            "COLLECTED",
+            "2026-12-07 23:15:54.869860"
+          ],
+          [
+            34.7,
+            "IN_TRANSIT",
+            "2026-12-07 23:16:15.747761"
+          ],
+          [
+            38.9,
+            "OUT_FOR_DELIVERY",
+            "2026-12-07 23:16:19.789151"
+          ],
+          [
+            43.1,
+            "DELIVERED",
+            "2026-12-07 23:16:23.819730"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "R06",
+      "description": "boundary order is cancelled only once 24h have passed (cancelled_at >= created_at + 24h), within seconds of the deadline",
+      "status": "PASS",
+      "detail": {
+        "seconds_after_deadline": "3"
+      }
+    },
+    {
+      "id": "R07",
+      "description": "control orders untouched: fresh unpaid stays PENDING_PAYMENT, legacy B stays PLACED (no 24h rule), paid and completed orders keep their status",
+      "status": "PASS",
+      "detail": {
+        "00004601-0000-4000-8000-000000000001": "CANCELLED",
+        "00004601-0000-4000-8000-000000000002": "CANCELLED",
+        "00004601-0000-4000-8000-000000000003": "PENDING_PAYMENT",
+        "00004601-0000-4000-8000-000000000004": "SHIPPED",
+        "00004601-0000-4000-8000-000000000005": "COMPLETED",
+        "00004601-0000-4000-8000-000000000006": "PLACED",
+        "00004601-0000-4000-8000-000000000007": "PAID",
+        "00004601-0000-4000-8000-000000000008": "PAID"
+      }
+    },
+    {
+      "id": "R08",
+      "description": "stock of product A went up by the cancelled quantity (2) and B by 1 for the boundary order",
+      "status": "PASS",
+      "detail": {
+        "before": {
+          "C046v1 商品A": "95",
+          "C046v1 商品B": "45"
+        },
+        "after": {
+          "C046v1 商品A": "97",
+          "C046v1 商品B": "45"
+        }
+      }
+    },
+    {
+      "id": "R09",
+      "description": "seeded customer logs in with the supplied password (BCrypt hash accepted by the application)",
+      "status": "PASS",
+      "detail": "200/0/ok"
+    },
+    {
+      "id": "R10",
+      "description": "buyer sees the seeded addresses through the API; the backend re-created the merchant account on the fresh database",
+      "status": "PASS",
+      "detail": {
+        "addresses": 200,
+        "admin": 200
+      }
+    }
+  ],
+  "dataset": {
+    "id": "C046-v1",
+    "manifest": "c046-dataset-manifest.json",
+    "seed_sql_sha256": "e30a4ee6c920bfef804615bba40ebdf010a304bfd15e44489446103c59154dd6"
+  },
+  "logistics_trace": [
+    [
+      9.9,
+      null,
+      null
+    ],
+    [
+      13.4,
+      "COLLECTED",
+      "2026-12-07 23:15:54.869860"
+    ],
+    [
+      34.7,
+      "IN_TRANSIT",
+      "2026-12-07 23:16:15.747761"
+    ],
+    [
+      38.9,
+      "OUT_FOR_DELIVERY",
+      "2026-12-07 23:16:19.789151"
+    ],
+    [
+      43.1,
+      "DELIVERED",
+      "2026-12-07 23:16:23.819730"
+    ]
+  ],
+  "result": "PASS",
+  "image_ids": {
+    "backend": "sha256:ffa97bbe2adbf69009b53e90fd88deffdc164ec5a0fd5bfdd168815758779051",
+    "frontend": "sha256:419a8d93ba1c49ca93e58dc4527c7ce4137ac10ec3372d2aa6e71f48512af0ac"
+  }
+}

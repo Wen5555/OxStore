@@ -40,7 +40,7 @@ docker compose up --no-build --pull never --wait --wait-timeout 240
 
 `down` 保留数据库和上传图片的数据卷；不要使用 `down -v` 删除真实业务数据。重建容器时保留相同 `COMPOSE_PROJECT_NAME`、数据卷和 `.env`；随意改变项目名称会连接到另一组新数据卷。
 
-后端使用非 root 用户运行。前端待后端健康后启动；后端健康检查会查询数据库。Nginx 请求上限为 46 MiB，以容纳最多 9 张、单张不超过 5 MiB 的商品图片及 multipart 开销。
+后端使用非 root 用户运行。前端待后端健康后启动；后端健康检查会查询数据库。Nginx 请求上限为 46 MiB，以容纳最多 9 张、单张不超过 5 MiB 的商品图片及 multipart 开销（挑战 C 起 Nginx 与后端 multipart 均不再设上限，售后附件不套用此规则，见第 6 节；商品图片的 5 MiB/格式规则仍由后端校验）。
 
 ## 4. 备份、升级与恢复
 
@@ -78,3 +78,22 @@ python scripts/verify_docker_release.py --bundle . --output evidence/retest
 运行时在掩码提示中输入该测试实例当前管理员密码。程序不使用模拟 API，视频与截图保存至指定输出目录。
 
 实际执行结果、录屏和限制见 `evidence/verification.md`。本包证明该版本已验证的容器场景，不代表所有课程功能、正式服务器或全部性能指标均已验收。
+
+## 6. 挑战 C：HTTPS 入口、运行参数与模拟器（C-039）
+
+挑战 C 的支付写入口（发起支付、模拟支付结果）默认只接受 HTTPS，明文 HTTP 会得到“请通过HTTPS支付”。因此挑战 C 验收必须通过 HTTPS 入口访问，使用叠加文件 `compose.https.yml`：
+
+```powershell
+./init-tls.ps1
+docker compose -f compose.yml -f compose.https.yml up --no-build --pull never --wait --wait-timeout 240
+```
+
+Linux 将第一行换为 `sh ./init-tls.sh`。证书是自签的（CN=localhost，SAN 含 127.0.0.1，365 天），只用于课程演示与验收，浏览器需手动信任；私钥生成在 `certs/`，不入库、不打包。入口：`https://127.0.0.1:8443/`（`.env` 中 `APP_HTTPS_PORT` 可改）；`http://127.0.0.1:8088/` 仍可访问页面，但支付会被拒绝。
+
+要点：
+
+- TLS 在前端容器的 Nginx 终止，Nginx 对 `X-Forwarded-Proto` 按实际入口协议无条件覆盖；后端仅信任来自内网段的该请求头（Tomcat `internal-proxies`），其他来源的同名请求头被忽略。**后端和数据库容器不得发布宿主机端口**，更换反向代理时必须保持“覆盖而非透传该请求头”。
+- 运行参数（均在 `compose.yml` 的 backend 环境变量中，`.env` 可覆盖）：`PAYMENT_PROVIDER`（当前只有 `simulated`，不连接任何真实资金或物流通道）、`PAYMENT_REQUIRE_HTTPS`（验收必须为 `true`）、`C_JOBS_DELAY_MS` / `C_LOGISTICS_DELAY_MS`（扫描周期，毫秒，不是产品时限）、`AFTER_SALE_ORPHAN_RETENTION`（未绑定附件保留时长）。24 小时到期阈值写在代码里，不可配置。
+- 售后附件与商品图片共用 `uploads` 数据卷（附件在 `/app/uploads/after-sale/`），`down` 不会删除；Nginx 与后端对售后附件不设大小上限。
+- 完整说明、故障现象与排查、证据位置见源码 `docs/iterationC/C-039-配置HTTPS图片卷与模拟器运行交接.md`。
+
