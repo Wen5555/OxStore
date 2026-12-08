@@ -2,6 +2,8 @@
 
 本包用于软件工程实践课程的容器交付和本机演示，包含 Linux/amd64 的前端、后端和 MySQL 镜像。Windows 使用 Docker Desktop 的 Linux 容器模式；Linux 使用 Docker Engine。ARM 主机、正式公网部署及长期运行未在本轮验收。
 
+当前 Compose 默认镜像 tag 为 `c039-dev`，用于 C-039 开发验证；它不是已发布的 C 候选版本。既有 B 离线包仍使用 `0.1.0-iteration3-challenge-b.1`，使用该包时在 `.env` 中显式设置 `OXSTORE_VERSION` 为对应 tag。C 候选包版本和完整文件清单由 R5 后续交付。
+
 ## 1. 文件
 
 - `images.tar.gz`：三服务完整镜像，离线导入后无需 Maven、Node.js 或联网拉取镜像。

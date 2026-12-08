@@ -1,12 +1,12 @@
 # OxStore 测试用例设计及清单
 
-更新日期：2026-12-07。本文档以当前接口、测试源码和自动化测试资产为依据，按需求和验证入口说明覆盖范围。测试条数不等同于需求覆盖率；执行结果以对应的测试报告和退出码为准。命令与环境准备见[自动化测试执行手册](automation_runbook.md)。
+更新日期：2026-12-08。本文档以当前接口、测试源码和自动化测试资产为依据，按需求和验证入口说明覆盖范围。测试条数不等同于需求覆盖率；执行结果以对应的测试报告和退出码为准。命令与环境准备见[自动化测试执行手册](automation_runbook.md)。
 
 ## 1. 范围与判定
 
 测试资产分为后端 JUnit、真实容器/API 验证、数据库专项验证、前端模拟 API 交互、真实浏览器 Selenium 冒烟及 JMeter 性能/并发验证。
 
-- 后端当前有 23 个测试类、148 个 JUnit 测试方法；执行结果须以本次 Surefire XML 和 Maven 退出码为准。
+- 后端当前有 23 个测试类、151 个 JUnit 测试方法；执行结果须以本次 Surefire XML 和 Maven 退出码为准。
 - `scripts/verify_docker_release.py` 通过 Nginx 调用真实 Java/MySQL 服务，执行容器和 API 场景；覆盖计数以该次运行输出为准。
 - `scripts/verify_database.py` 使用隔离数据库验证表结构、约束、迁移、交易记录和持久化。
 - `frontend/e2e/buyer-seller-flows.spec.ts` 使用模拟 API 验证前端交互，不等同于真实服务端到端验证。
@@ -82,7 +82,7 @@ UI-001 运行真实 Chrome 和真实前后端，不模拟 API。每次运行必�
 | ChallengeBMoveConcurrencyIntegrationTest | 20 | 库存移动并发 |
 | ChallengeBR4CartFavoriteIntegrationTest | 10 | 购物车、收藏及 R4 回归 |
 | ChallengeCR1IntegrationTest | 11 | 挑战 C R1 订单与支付集成 |
-| ChallengeCR4IntegrationTest | 3 | R4 地址、售后附件/结果、发货与物流集成 |
+| ChallengeCR4IntegrationTest | 6 | R4 地址并发、订单查询、售后附件/结果、发货与物流及取消竞争集成 |
 | controller/admin/AdminProductControllerTest | 4 | 多图数量与 multipart 契约 |
 | domain/ProductStateMachineTest | 3 | 商品状态迁移、库存与交易约束 |
 | domain/IntentStateMachineTest | 1 | 意向状态迁移约束 |
@@ -99,9 +99,9 @@ UI-001 运行真实 Chrome 和真实前后端，不模拟 API。每次运行必�
 | service/ImageStorageServiceTest | 1 | 有效图片、伪造或类型不符拒绝 |
 | service/TradeServiceImplTest | 4 | 交易库存递补、终态与拍卖失败分支 |
 | exception/GlobalExceptionHandlerBugFixTest | 1 | 错误 HTTP 方法返回 405 |
-| **合计** | **148** | JUnit 不等同于真实 MySQL、完整 UI 或全接口验收 |
+| **合计** | **151** | JUnit 不等同于真实 MySQL、完整 UI 或全接口验收 |
 
-测试数来自 2026-12-07 生成的 23 份 Surefire XML；`mvn -B -ntp -f backend/pom.xml clean verify` 在 Java 17 上为 148 项全通过。每次新增或删除测试，应同步本表并核对 Surefire XML 和 Maven 退出码。
+测试数来自 2026-12-08 生成的 23 份 Surefire XML；`mvn -B -ntp -f backend/pom.xml clean verify` 在 Java 17 上为 151 项全通过。每次新增或删除测试，应同步本表并核对 Surefire XML 和 Maven 退出码。
 
 ## 5. 重点边界
 
@@ -116,7 +116,7 @@ UI-001 运行真实 Chrome 和真实前后端，不模拟 API。每次运行必�
 ## 6. 结果与待补
 
 - 容器/API、数据库专项及 JUnit 结果以[验收核对报告](acceptance-2026-10-18.md)、[数据库验证报告](db-validation.md)及各自本次生成的报告为准。
-- JUnit 当前源码清单为 148 个测试方法；实际通过与否必须以本次 Surefire XML 和退出码判定。
+- JUnit 当前源码清单为 151 个测试方法；实际通过与否必须以本次 Surefire XML 和退出码判定。
 - Selenium UI-001 主流程已通过；全量页面真实浏览器覆盖、独立 UI 失败路径仍待补。
 - JMeter 性能及并发测试报告保留在 `outputs/`，结果仅适用于报告记录的环境和负载，不构成生产容量保证。
 - 本次人工录屏及教师意见由实际交付证据填写；不得以截图、JSON 或旧视频替代。
@@ -170,11 +170,12 @@ UI-001 运行真实 Chrome 和真实前后端，不模拟 API。每次运行必�
 
 | 项目 | 实际结果 |
 | --- | --- |
-| 后端 | 2026-12-07，Java 17.0.20.1，`mvn -B -ntp -f backend/pom.xml clean verify`：23 个测试类、151 项通过，0 失败、0 错误、0 跳过，`BUILD SUCCESS`；其中 `ChallengeCR4IntegrationTest` 为 6/6 通过 |
-| 前端 | 2026-12-07，Node.js 24.16.0，`npm.cmd --prefix frontend run build`：TypeScript 检查及 Vite 生产构建成功；存在既有的大 chunk 提示，构建退出成功 |
-| 前端交互 | `npm.cmd --prefix frontend test -- --workers=4`：39/39 通过；16 workers 初跑有 1 个提示用例失败，单测重跑通过，4 workers 全量复跑通过 |
-| 版本与候选输入 | `backend/pom.xml` 和 `frontend/package.json` 版本均为 `0.1.0`；候选数据库迁移含 R5 的 `V9__challenge_c_order_payment_address_aftersale.sql`；运行配置含 multipart 与售后附件保留期设置 |
-| 源码状态 | fetch 后 `origin/develop` 为 `32d71dd`；本地集成分支 HEAD 为 `744b5df`，另有未提交的 R4 代码和文档变更。构建针对该工作区执行，尚无包含全部 R4 改动的最终提交 |
-| 未执行项 | Docker Linux Engine 当前不可用；本机 MySQL80 服务在运行，但未获准操作任何现有库。本次未执行 MySQL V9 实库升级、进程重启/持久卷验收、真实 API 联调或 R2 最终复验；R5 部署也尚未与 R4 改动落在同一最终提交 |
+| 后端 | 2026-12-08，Temurin Java 17.0.20.1、Maven 3.9.16，`mvn -B -ntp -f backend/pom.xml clean verify`：23 个测试类、151 项通过，0 失败、0 错误、0 跳过，`BUILD SUCCESS`；其中 `ChallengeCR4IntegrationTest` 为 6/6 通过 |
+| 前端 | 2026-12-08，Node.js 24.16.0、npm 11.13.0，`npm.cmd --prefix frontend run build`：TypeScript 检查及 Vite 生产构建成功（3127 modules）；有 chunk 大于 500 kB 的警告，不影响构建退出状态 |
+| 前端交互 | `npm.cmd --prefix frontend test -- --workers=4`：39/39 通过。该 suite 使用模拟 API；不能作为 C-045 无 mock 联调或 R2 独立验收证据 |
+| 候选源码 | 当前 R4 分支 `topic/r4-challenge-c`，提交 `bbd018588db7322ad1217c4d17174082398af8bf`；本记录的构建和测试均针对该提交。分支工作区在验证前干净 |
+| 版本与候选输入 | `backend/pom.xml` 与 `frontend/package.json` 版本均为 `0.1.0`。源码含 `backend/src/main/resources/db/schema.sql` 及 V2～V9 增量迁移；V9 为 `V9__challenge_c_order_payment_address_aftersale.sql`。运行配置在 `application.yml`。各输入 SHA-256 及实际结果见 [C-038 R4 预集成证据](evidence/c038-r4-preintegration-20261208.md) |
+| 部署配置边界 | 本地 Compose 默认 tag 为 R5 C-039 验证使用的 `c039-dev`；Docker Hub 认证不可达时已通过镜像源取得基础镜像，本地预集成栈验证通过。Compose 所需 `deploy/docker/database/schema.sql` 已从后端权威 schema 补齐并校验哈希一致。该 tag 不代表正式 C 候选版本；Docker 打包脚本仍为 B 期清单，完整 C 候选打包仍由 R5 后续交付 |
+| 未执行/阻塞 | 本地 `c039-dev` 运行镜像的构建和 Compose 启动已验证；原始 Dockerfile 的完整联网依赖构建仍受 Docker/Maven/npm 容器网络限制，故不能据此宣称可在干净网络环境复现镜像构建。未运行旧数据卷 V9 升级演练。C-045 无 mock 测试及 R2 的 C-031～C-037 最终复验不在本次 39 项 Mock suite 之内；R5 部署同一最终候选提交、C 候选打包配置和 R2 最终验收仍须按分工完成 |
 
-当前证据证明本地后端并发/失败路径、卖家页面模拟 API 浏览器交互和完整自动化套件通过；C-017 的真实进程重启/持久卷、C-045 的无 mock 主链路、R4 对上游任务的复核留痕及 R2 最终验收仍需完成。若要执行真实 MySQL 验收，需先指定可清空的隔离测试库；不要把现有个人库交给测试脚本。本次未创建提交或 PR。
+本次完成的是 R4 分支上的候选源码构建、可运行自动化测试和结果归档；**C-038 整体尚不能标为完成**。阻塞点为 Docker 部署/数据库验收、C-045 与 R2 独立最终复验，以及 R5 的同一候选版本打包/部署。依照用户要求，本次没有把最新 R3/R5 变更整合到 R4 候选分支，也没有改动其他分支。没有创建提交或 PR。
