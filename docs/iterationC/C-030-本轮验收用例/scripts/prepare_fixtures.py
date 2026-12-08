@@ -217,6 +217,65 @@ def create_product(env: dict, seller_token: str, category2_id: str, spec: dict) 
     return pid
 
 
+
+def ensure_addresses(env: dict, tokens: dict[str, str]) -> dict[str, str]:
+    """Create address fixtures via POST /api/me/addresses (C-000 recipient)."""
+    out: dict[str, str] = {}
+    for code, spec in (CATALOG.get("addresses") or {}).items():
+        owner = spec.get("owner") or "CUSTOMER_A"
+        token = tokens.get(owner)
+        if not token:
+            raise RuntimeError(f"address {code}: no token for {owner}")
+        body = {
+            "recipient": spec.get("recipient") or spec.get("receiver"),
+            "phone": spec["phone"],
+            "detail": spec["detail"],
+        }
+        if "region" in spec:
+            body["region"] = spec.get("region") or ""
+        if spec.get("is_default"):
+            body["isDefault"] = True
+        code_http, resp = http_json(
+            "POST",
+            f"{base_url(env)}/api/me/addresses",
+            body,
+            auth_headers(token),
+        )
+        if code_http not in (200, 201) or not isinstance(resp, dict) or resp.get("code") not in (0, None, 200):
+            # Idempotent-ish: list and match by detail+phone
+            list_code, list_body = http_json(
+                "GET",
+                f"{base_url(env)}/api/me/addresses",
+                headers=auth_headers(token),
+            )
+            if list_code != 200:
+                raise RuntimeError(f"create address {code} failed HTTP {code_http}: {resp}; list={list_code}")
+            matched = None
+            for row in (list_body or {}).get("data") or []:
+                if row.get("detail") == spec["detail"] and row.get("phone") == spec["phone"]:
+                    matched = row
+                    break
+            if not matched:
+                raise RuntimeError(f"create address {code} failed HTTP {code_http}: {resp}")
+            aid = str(matched.get("addressId") or matched.get("id"))
+        else:
+            data = resp.get("data") or {}
+            aid = str(data.get("addressId") or data.get("id") or "")
+        if not aid:
+            raise RuntimeError(f"address {code}: no addressId in response {resp}")
+        # Ensure default when catalog says so
+        if spec.get("is_default"):
+            http_json(
+                "PUT",
+                f"{base_url(env)}/api/me/addresses/{aid}/default",
+                {},
+                auth_headers(token),
+            )
+        out[code] = aid
+        print(f"address {code} -> {aid}")
+    return out
+
+
 def verify_api_db_binding(env: dict) -> dict:
     """Write a canary via API-visible path and confirm it lands in configured DB."""
     # Insert canary product name marker check: count C030 products in configured DB
@@ -319,6 +378,10 @@ def main() -> int:
             if row["stock"] != spec["stock"]:
                 raise RuntimeError(f"{spec['name']} stock want {spec['stock']} got {row['stock']}")
 
+        addresses = ensure_addresses(env, tokens)
+        if not addresses.get("ADDR-A-DEFAULT"):
+            raise RuntimeError("ADDR-A-DEFAULT missing after ensure_addresses")
+
         out = {
             "ready": True,
             "db": db,
@@ -328,6 +391,7 @@ def main() -> int:
             "category2Id": category2_id,
             "accounts_ready": list(tokens.keys()),
             "products": products,
+            "addresses": addresses,
         }
         _write(out)
         print("PASS prepare ready=true")
@@ -348,6 +412,3 @@ def _write(obj: dict) -> None:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-
-# C-030: address fixtures are declared in catalog.json; creation awaits C-000.
-# When address API exists, extend main() to POST /api/me/addresses and write fixture-ids.addresses.

@@ -3,8 +3,8 @@
 
 Examples:
   python3 scripts/run_helper.py place_order --product P-ON-10 --qty 2
-  python3 scripts/run_helper.py dual_confirm --product P-ON-1
-  python3 scripts/run_helper.py cart_qty --product P-ON-10 --qty 5
+  python3 scripts/run_helper.py pay_success --order-id <id> --method ALIPAY
+  python3 scripts/run_helper.py place_awaiting_payment --address ADDR-A-DEFAULT
 """
 from __future__ import annotations
 
@@ -19,25 +19,39 @@ from helpers_lib import HELPERS, load_fixtures  # noqa: E402
 from redact import redact_obj  # noqa: E402
 
 
-EXTRA = {
-    'place_awaiting_payment': lambda: None,
-}
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("helper", choices=sorted(HELPERS.keys()))
     ap.add_argument("--product", default="P-ON-10")
     ap.add_argument("--qty", default="1")
     ap.add_argument("--order-id", default="")
+    ap.add_argument("--order", default="", help="alias of --order-id")
     ap.add_argument("--status", default="PLACED")
     ap.add_argument("--cart-item-id", default="")
     ap.add_argument("--confirmation-token", default="")
     ap.add_argument("--as-seller", action="store_true")
     ap.add_argument("--account", default="CUSTOMER_A")
+    ap.add_argument("--address", default="ADDR-A-DEFAULT")
+    ap.add_argument("--method", default="ALIPAY")
+    ap.add_argument("--channel", default="", help=argparse.SUPPRESS)
+    ap.add_argument("--carrier-code", default="SF")
+    ap.add_argument("--tracking-no", default="SF1234567890")
+    ap.add_argument("--carrier", default="", help=argparse.SUPPRESS)
+    ap.add_argument("--waybill", default="", help=argparse.SUPPRESS)
+    ap.add_argument("--now", default="")
+    ap.add_argument("--file", default="")
     args = ap.parse_args()
     env = load_env()
-    load_fixtures()  # ensure ready
+    if args.helper not in (
+        "run_unpaid_timeout_scan",
+        "set_test_clock",
+    ):
+        load_fixtures()  # ensure ready (clock helpers may run without fixtures)
     fn = HELPERS[args.helper]
+    order_id = args.order_id or args.order
+    method = args.method or args.channel or "ALIPAY"
+    carrier = args.carrier_code or args.carrier or "SF"
+    tracking = args.tracking_no or args.waybill or "SF1234567890"
     try:
         if args.helper == "place_order":
             out = fn(env, product=args.product, qty=args.qty, account=args.account)
@@ -55,15 +69,15 @@ def main() -> int:
         elif args.helper == "dual_confirm":
             out = fn(env, product=args.product, qty=args.qty)
         elif args.helper == "advance_to":
-            if not args.order_id:
+            if not order_id:
                 raise SystemExit("--order-id required")
-            out = fn(env, args.order_id, args.status)
+            out = fn(env, order_id, args.status)
         elif args.helper == "order_in_status":
             out = fn(env, status=args.status, product=args.product, qty=args.qty)
         elif args.helper == "cancel":
-            if not args.order_id:
+            if not order_id:
                 raise SystemExit("--order-id required")
-            out = fn(env, args.order_id, args.status, as_seller=args.as_seller)
+            out = fn(env, order_id, args.status, as_seller=args.as_seller)
         elif args.helper == "confirm":
             token = login_customer(env, args.account)
             out = fn(env, token, args.cart_item_id)
@@ -76,6 +90,34 @@ def main() -> int:
             out = fn(env, product=args.product)
         elif args.helper == "favorite_then_offline":
             out = fn(env, product=args.product)
+        elif args.helper == "place_awaiting_payment":
+            out = fn(env, product=args.product, qty=args.qty, address_code=args.address)
+        elif args.helper == "pay_success":
+            if not order_id:
+                raise SystemExit("--order / --order-id required")
+            out = fn(env, order_id, method)
+        elif args.helper == "advance_to_shipped":
+            if not order_id:
+                raise SystemExit("--order / --order-id required")
+            out = fn(env, order_id, carrier, tracking)
+        elif args.helper == "run_unpaid_timeout_scan":
+            out = fn(env)
+        elif args.helper == "set_test_clock":
+            out = fn(env, args.now)
+        elif args.helper == "get_payment":
+            if not order_id:
+                raise SystemExit("--order / --order-id required")
+            out = fn(env, order_id)
+        elif args.helper == "list_carriers":
+            out = fn(env)
+        elif args.helper == "correct_tracking_number":
+            if not order_id:
+                raise SystemExit("--order / --order-id required")
+            out = fn(env, order_id, tracking)
+        elif args.helper == "upload_after_sale_attachment":
+            if not args.file:
+                raise SystemExit("--file required")
+            out = fn(env, args.file)
         else:
             out = fn(env)
     except Exception as e:
@@ -87,5 +129,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-# C-030 extra commands registered in helpers_lib: place_awaiting_payment, pay_success, advance_to_shipped, run_unpaid_timeout_scan, set_test_clock

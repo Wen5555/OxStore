@@ -141,21 +141,21 @@
     "ADDR-A-DEFAULT": {
       "code": "ADDR-A-DEFAULT",
       "owner": "CUSTOMER_A",
-      "receiver": "测买家A",
       "phone": "13803001001",
       "region": "浙江省杭州市拱墅区",
       "detail": "C030默认地址1号",
       "is_default": true,
-      "note": "创建 API 待 C-000；prepare 脚本写入 fixture-ids.addresses"
+      "note": "由 prepare_fixtures.py 调 POST /api/me/addresses 写入 fixture-ids.addresses（C-000 §3 recipient）",
+      "recipient": "测买家A"
     },
     "ADDR-A-2": {
       "code": "ADDR-A-2",
       "owner": "CUSTOMER_A",
-      "receiver": "测买家A2",
       "phone": "13803001003",
       "region": "",
       "detail": "C030第二地址无省市区",
-      "is_default": false
+      "is_default": false,
+      "recipient": "测买家A2"
     }
   },
   "carriers": {
@@ -176,7 +176,7 @@
   "clock": {
     "official_timer_start": "下单成功瞬间（转入待支付同一瞬间）",
     "duration": "24h",
-    "injection": "测试时钟 / TimeProvider（C-000/C-010）；禁止改正式超时常量；禁止页面改 created_at 充当官方计时",
+    "injection": "C-000 未定义 HTTP 测试时钟；用 C-046 add-boundary-order --due-in-seconds N + 后台扫描；禁止改正式超时常量；禁止页面改 created_at 充当官方计时",
     "boundary_cases": [
       "placedAt+23:59:59 不取消",
       "placedAt+24h 取消",
@@ -197,15 +197,26 @@
       "POST /api/admin/orders/{id}/cancel",
       "POST /api/admin/orders/{id}/actions"
     ],
-    "pending_C000": [
-      "payments / simulate",
-      "confirm-receipt",
-      "addresses CRUD",
-      "logistics query/simulate",
-      "waybill correct",
-      "after-sales",
-      "test clock",
-      "unpaid timeout job"
+    "aligned_C000": [
+      "POST /api/me/orders/{orderId}/payments (method + Idempotency-Key)",
+      "GET /api/me/orders/{orderId}/payment",
+      "POST /api/me/orders/{orderId}/payments/{attemptId}/simulate-result (outcome)",
+      "POST /api/me/orders/{orderId}/confirm-receipt",
+      "POST|PUT|DELETE /api/me/addresses…；PUT …/default (recipient)",
+      "GET /api/logistics/carriers",
+      "PUT /api/admin/orders/{orderId}/tracking-number",
+      "GET /api/me|admin/orders/{orderId}/logistics",
+      "POST /api/me/after-sale-attachments；GET /api/after-sale-attachments/{id}/content",
+      "POST /api/me/orders/{orderId}/items/{orderItemId}/after-sales",
+      "SHIP actions body: carrierCode + trackingNo"
+    ],
+    "nonexistent_do_not_invent": [
+      "POST /api/test/clock",
+      "POST /api/admin/jobs/unpaid-timeout/run"
+    ],
+    "workaround": [
+      "C-046 add-boundary-order + job scan / write-command due-time兜底",
+      "数据重置优先 scripts/seed_challenge_c_demo.py reset-seed（整库重建）"
     ]
   }
 }
