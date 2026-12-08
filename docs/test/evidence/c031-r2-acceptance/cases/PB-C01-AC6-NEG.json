@@ -1,0 +1,54 @@
+{
+  "first": {
+    "create": [
+      201,
+      {
+        "code": 0,
+        "message": "支付处理中",
+        "data": {
+          "attemptId": "58",
+          "orderId": "75",
+          "method": "ALIPAY",
+          "status": "PROCESSING",
+          "createdAt": "2026-12-08T23:10:55.446608",
+          "finishedAt": null
+        }
+      }
+    ],
+    "simulate": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "attemptId": "58",
+          "orderId": "75",
+          "method": "ALIPAY",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-08T23:10:55.446608",
+          "finishedAt": "2026-12-08T23:10:55.471823"
+        }
+      }
+    ],
+    "attemptId": "58"
+  },
+  "downgrade": [
+    409,
+    {
+      "code": 41013,
+      "message": "同一请求键不能用于不同请求",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 75,
+    "order_no": "07bf5808-d4b3-4dd2-9c09-0eac45621ae6",
+    "status": "PAID",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:10:55.471823",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 58,
+    "contract_version": "C"
+  }
+}

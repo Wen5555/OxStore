@@ -1,0 +1,60 @@
+{
+  "cancel": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "109",
+        "orderNo": "0c48d7cf-f156-4316-91db-ce2fe6fa29e1",
+        "customerId": "1",
+        "status": "CANCELLED",
+        "items": [
+          {
+            "orderItemId": "109",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-08T23:16:51.836830",
+        "cancelledBy": "CUSTOMER",
+        "cancelledAt": "2026-12-08T23:16:52.128883",
+        "cancelReason": "C031",
+        "allowedActions": [],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": null,
+        "payment": {
+          "status": "UNPAID",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    }
+  ],
+  "order": {
+    "id": 109,
+    "order_no": "0c48d7cf-f156-4316-91db-ce2fe6fa29e1",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": "2026-12-08 23:16:52.128883",
+    "cancelled_by": "CUSTOMER",
+    "active_payment_attempt_id": null,
+    "contract_version": "C"
+  }
+}

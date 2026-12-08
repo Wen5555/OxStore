@@ -1,0 +1,333 @@
+{
+  "evidence_dir": "runs/c031/20261208-231040",
+  "counts": {
+    "PASS": 45,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "results": [
+    {
+      "case_id": "PB-C01-AC1-NEG",
+      "status": "PASS",
+      "detail": "offline_http=400 msg=支付方式无效",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC1-NEG.json",
+      "ts": "2026-12-08T23:10:41+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC1-POS",
+      "status": "PASS",
+      "detail": "status=PAID stock_same=True",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC1-POS.json",
+      "ts": "2026-12-08T23:10:40+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC2-NEG",
+      "status": "PASS",
+      "detail": "visa_http=400",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC2-NEG.json",
+      "ts": "2026-12-08T23:10:46+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC2-POS",
+      "status": "PASS",
+      "detail": "creates_ok=True final=PAID",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC2-POS.json",
+      "ts": "2026-12-08T23:10:45+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC3-NEG",
+      "status": "PASS",
+      "detail": "seller=403 b=403 status=PENDING_PAYMENT",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC3-NEG.json",
+      "ts": "2026-12-08T23:10:48+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC3-POS",
+      "status": "PASS",
+      "detail": "missing_http=400 status=PAID",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC3-POS.json",
+      "ts": "2026-12-08T23:10:47+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC4-NEG",
+      "status": "PASS",
+      "detail": "msg='支付失败，请重试' final=PAID",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC4-NEG.json",
+      "ts": "2026-12-08T23:10:50+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC4-POS",
+      "status": "PASS",
+      "detail": "status=PAID stock_same=True",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC4-POS.json",
+      "ts": "2026-12-08T23:10:48+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC5-NEG",
+      "status": "PASS",
+      "detail": "http=409 msg=订单已取消",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC5-NEG.json",
+      "ts": "2026-12-08T23:10:52+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC5-POS",
+      "status": "PASS",
+      "detail": "http=409 msg=订单已支付，请勿重复支付",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC5-POS.json",
+      "ts": "2026-12-08T23:10:51+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC5-POS2",
+      "status": "PASS",
+      "detail": "get_payment=200",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC5-POS2.json",
+      "ts": "2026-12-08T23:10:53+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC6-CON",
+      "status": "PASS",
+      "detail": "success_rows=1 status=PAID",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC6-CON.json",
+      "ts": "2026-12-08T23:10:56+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC6-NEG",
+      "status": "PASS",
+      "detail": "status=PAID downgrade_http=409",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC6-NEG.json",
+      "ts": "2026-12-08T23:10:55+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC6-POS",
+      "status": "PASS",
+      "detail": "replay_http=200 status=PAID",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC6-POS.json",
+      "ts": "2026-12-08T23:10:54+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC7-CON",
+      "status": "PASS",
+      "detail": "final_status=CANCELLED",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC7-CON.json",
+      "ts": "2026-12-08T23:10:57+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC7-CON2",
+      "status": "PASS",
+      "detail": "final_status=CANCELLED",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C01-AC7-CON2.json",
+      "ts": "2026-12-08T23:10:58+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC1-NEG",
+      "status": "PASS",
+      "detail": "http=409 status=PAID",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC1-NEG.json",
+      "ts": "2026-12-08T23:11:01+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC1-POS",
+      "status": "PASS",
+      "detail": "actions_ok=True status=COMPLETED receipt_http=200",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC1-POS.json",
+      "ts": "2026-12-08T23:11:00+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC2-NEG",
+      "status": "PASS",
+      "detail": "http=409 msg=订单尚未支付，无法确认",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC2-NEG.json",
+      "ts": "2026-12-08T23:11:03+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC2-NEG2",
+      "status": "PASS",
+      "detail": "http=409",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC2-NEG2.json",
+      "ts": "2026-12-08T23:11:04+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC2-POS",
+      "status": "PASS",
+      "detail": "http=201",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC2-POS.json",
+      "ts": "2026-12-08T23:11:02+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC3-NEG",
+      "status": "PASS",
+      "detail": "http=409 msg=当前订单状态不可确认收货",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC3-NEG.json",
+      "ts": "2026-12-08T23:11:27+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC3-POS",
+      "status": "PASS",
+      "detail": "delivered=True receipt=200 status=COMPLETED",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC3-POS.json",
+      "ts": "2026-12-08T23:11:26+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC4-NEG",
+      "status": "PASS",
+      "detail": "http=409",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC4-NEG.json",
+      "ts": "2026-12-08T23:11:28+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC4-NEG2",
+      "status": "PASS",
+      "detail": "http=403",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC4-NEG2.json",
+      "ts": "2026-12-08T23:11:29+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC4-POS",
+      "status": "PASS",
+      "detail": "status=PENDING_PAYMENT",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC4-POS.json",
+      "ts": "2026-12-08T23:11:27+08:00"
+    },
+    {
+      "case_id": "PB-C02-AC5-POS",
+      "status": "PASS",
+      "detail": "http=200",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C02-AC5-POS.json",
+      "ts": "2026-12-08T23:11:30+08:00"
+    },
+    {
+      "case_id": "PB-C03-AC1-BND",
+      "status": "PASS",
+      "detail": "still_open=True system=SYSTEM secs=86403",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C03-AC1-BND.json",
+      "ts": "2026-12-08T23:12:29+08:00"
+    },
+    {
+      "case_id": "PB-C03-AC1-POS",
+      "status": "PASS",
+      "detail": "status=PENDING_PAYMENT",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C03-AC1-POS.json",
+      "ts": "2026-12-08T23:11:38+08:00"
+    },
+    {
+      "case_id": "PB-C03-AC2-BND",
+      "status": "PASS",
+      "detail": "still_open=True system=SYSTEM secs=86401",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C03-AC2-BND.json",
+      "ts": "2026-12-08T23:13:11+08:00"
+    },
+    {
+      "case_id": "PB-C03-AC3-BND",
+      "status": "PASS",
+      "detail": "still_open=True system=SYSTEM secs=86404",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C03-AC3-BND.json",
+      "ts": "2026-12-08T23:13:49+08:00"
+    },
+    {
+      "case_id": "PB-C03-AC3-POS",
+      "status": "PASS",
+      "detail": "status=PAID",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231040/PB-C03-AC3-POS.json",
+      "ts": "2026-12-08T23:11:47+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC1-NEG",
+      "status": "PASS",
+      "detail": "http=400 msg=不支持部分取消",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC1-NEG.json",
+      "ts": "2026-12-08T23:16:52+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC1-POS",
+      "status": "PASS",
+      "detail": "http=200 status=CANCELLED",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC1-POS.json",
+      "ts": "2026-12-08T23:16:52+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC2-NEG",
+      "status": "PASS",
+      "detail": "http=409 msg=订单已开始发货，不可取消",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC2-NEG.json",
+      "ts": "2026-12-08T23:16:55+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC2-NEG2",
+      "status": "PASS",
+      "detail": "http=409 msg=订单已完成，不可取消",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC2-NEG2.json",
+      "ts": "2026-12-08T23:17:17+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC2-POS",
+      "status": "PASS",
+      "detail": "http=200 status=CANCELLED",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC2-POS.json",
+      "ts": "2026-12-08T23:16:54+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC3-NEG",
+      "status": "PASS",
+      "detail": "http=409 msg=订单已完成，不可取消",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC3-NEG.json",
+      "ts": "2026-12-08T23:17:40+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC3-POS",
+      "status": "PASS",
+      "detail": "http=200 status=CANCELLED",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC3-POS.json",
+      "ts": "2026-12-08T23:17:19+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC4-CON",
+      "status": "PASS",
+      "detail": "refunds=1 stock 10->10",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC4-CON.json",
+      "ts": "2026-12-08T23:17:44+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC4-POS",
+      "status": "PASS",
+      "detail": "refunds=1 stock 10->10",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC4-POS.json",
+      "ts": "2026-12-08T23:17:41+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC4-POS2",
+      "status": "PASS",
+      "detail": "refunds=0 stock_restored=True",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC4-POS2.json",
+      "ts": "2026-12-08T23:17:42+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC5-CON",
+      "status": "PASS",
+      "detail": "as=201 cancel=409 status=SHIPPED",
+      "evidence": "runs/c031/20261208-231040/PB-C04-AC5-CON.json",
+      "ts": "2026-12-08T23:21:32+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC5-POS",
+      "status": "PASS",
+      "detail": "as=201 cancel=409 msg=订单已有售后申请，不可取消",
+      "evidence": "runs/c031/20261208-231040/PB-C04-AC5-POS.json",
+      "ts": "2026-12-08T23:21:30+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC6-POS",
+      "status": "PASS",
+      "detail": "http=200 after={'stock': '1', 'status': 'ONLINE', 'offline_reason': None}",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c031/20261208-231651/PB-C04-AC6-POS.json",
+      "ts": "2026-12-08T23:18:28+08:00"
+    }
+  ],
+  "sut": {
+    "sha": "64e7680bd2e5a5f48d3ca9460a9ca0b404625654",
+    "branch": "docs/c030-align-c000",
+    "base_url": "https://127.0.0.1:8443",
+    "image_tag": "c030-r2",
+    "compose_project": "oxstore-c030-r2"
+  },
+  "note": "C-031 independent API+MySQL acceptance on fork branch docs/c030-align-c000; PB-C04-AC5 verified on SHIPPED+aftersale"
+}

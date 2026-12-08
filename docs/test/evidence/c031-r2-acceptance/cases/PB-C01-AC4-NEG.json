@@ -1,0 +1,91 @@
+{
+  "fail": {
+    "create": [
+      201,
+      {
+        "code": 0,
+        "message": "支付处理中",
+        "data": {
+          "attemptId": "53",
+          "orderId": "70",
+          "method": "ALIPAY",
+          "status": "PROCESSING",
+          "createdAt": "2026-12-08T23:10:49.909201",
+          "finishedAt": null
+        }
+      }
+    ],
+    "simulate": [
+      409,
+      {
+        "code": 41001,
+        "message": "支付失败，请重试",
+        "data": {
+          "attemptId": "53",
+          "orderId": "70",
+          "method": "ALIPAY",
+          "status": "FAILED",
+          "createdAt": "2026-12-08T23:10:49.909201",
+          "finishedAt": "2026-12-08T23:10:49.950758"
+        }
+      }
+    ],
+    "attemptId": "53"
+  },
+  "retry": {
+    "create": [
+      201,
+      {
+        "code": 0,
+        "message": "支付处理中",
+        "data": {
+          "attemptId": "54",
+          "orderId": "70",
+          "method": "ALIPAY",
+          "status": "PROCESSING",
+          "createdAt": "2026-12-08T23:10:50.246301",
+          "finishedAt": null
+        }
+      }
+    ],
+    "simulate": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "attemptId": "54",
+          "orderId": "70",
+          "method": "ALIPAY",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-08T23:10:50.246301",
+          "finishedAt": "2026-12-08T23:10:50.273142"
+        }
+      }
+    ],
+    "attemptId": "54"
+  },
+  "msg": "支付失败，请重试",
+  "row0": {
+    "id": 70,
+    "order_no": "1563dda6-140d-4216-ae24-9ed9fbc22209",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 53,
+    "contract_version": "C"
+  },
+  "row1": {
+    "id": 70,
+    "order_no": "1563dda6-140d-4216-ae24-9ed9fbc22209",
+    "status": "PAID",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:10:50.273142",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 54,
+    "contract_version": "C"
+  }
+}

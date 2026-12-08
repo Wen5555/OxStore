@@ -1,0 +1,67 @@
+{
+  "place": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "下单成功",
+      "data": {
+        "orderId": "86",
+        "orderNo": "0e964546-961b-452b-819d-49aaafb504b9",
+        "customerId": "1",
+        "status": "PENDING_PAYMENT",
+        "items": [
+          {
+            "orderItemId": "86",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-08T23:11:27.570787",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "PAY",
+          "CANCEL"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": null,
+        "payment": {
+          "status": "UNPAID",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    },
+    "tokenA": "***JWT***",
+    "addressId": "1",
+    "orderId": "86",
+    "note": "status must be 待支付 same instant; C-000 addressId required"
+  },
+  "order": {
+    "id": 86,
+    "order_no": "0e964546-961b-452b-819d-49aaafb504b9",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": null,
+    "contract_version": "C"
+  }
+}

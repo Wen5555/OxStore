@@ -19,6 +19,7 @@ from c030_common import (
     login_customer,
     login_seller,
     new_idem_key,
+    urlopen as c030_urlopen,
 )
 
 FIXTURE_IDS = ROOT / "runs" / "fixture-ids.json"
@@ -444,7 +445,7 @@ def upload_after_sale_attachment(env: dict, file_path: str | Path, token: str | 
         method="POST",
     )
     try:
-        with urlrequest.urlopen(req, timeout=60) as resp:
+        with c030_urlopen(req, timeout=60) as resp:
             raw = resp.read().decode("utf-8")
             parsed = json.loads(raw) if raw else None
             return {"http": resp.status, "response": parsed}

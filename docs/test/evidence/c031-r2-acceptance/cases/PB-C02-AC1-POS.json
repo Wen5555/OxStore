@@ -1,0 +1,258 @@
+{
+  "steps": [
+    [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "orderId": "79",
+          "orderNo": "97271971-ff99-4d57-800f-619a97327440",
+          "customerId": "1",
+          "status": "CONFIRMED",
+          "items": [
+            {
+              "orderItemId": "79",
+              "productId": "1",
+              "productName": "C030-在售足库存-10",
+              "unitPrice": "12.50",
+              "quantity": "1",
+              "lineAmount": "12.50",
+              "afterSaleId": null
+            }
+          ],
+          "totalAmount": "12.50",
+          "createdAt": "2026-12-08T23:10:59.040673",
+          "cancelledBy": null,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "allowedActions": [
+            "PREPARE",
+            "CANCEL"
+          ],
+          "contractVersion": "C",
+          "deliveryAddress": {
+            "recipient": "测买家A",
+            "phone": "13803001001",
+            "region": "浙江省杭州市拱墅区",
+            "detail": "C030默认地址1号"
+          },
+          "paidAt": "2026-12-08T23:10:59.350096",
+          "payment": {
+            "status": "PAID",
+            "method": "ALIPAY",
+            "paidAt": "2026-12-08T23:10:59.350096",
+            "activeAttempt": {
+              "attemptId": "62",
+              "orderId": "79",
+              "method": "ALIPAY",
+              "status": "SUCCEEDED",
+              "createdAt": "2026-12-08T23:10:59.327215",
+              "finishedAt": "2026-12-08T23:10:59.350096"
+            }
+          },
+          "refunds": [],
+          "hasAfterSale": false,
+          "logistics": null
+        }
+      }
+    ],
+    [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "orderId": "79",
+          "orderNo": "97271971-ff99-4d57-800f-619a97327440",
+          "customerId": "1",
+          "status": "PREPARED",
+          "items": [
+            {
+              "orderItemId": "79",
+              "productId": "1",
+              "productName": "C030-在售足库存-10",
+              "unitPrice": "12.50",
+              "quantity": "1",
+              "lineAmount": "12.50",
+              "afterSaleId": null
+            }
+          ],
+          "totalAmount": "12.50",
+          "createdAt": "2026-12-08T23:10:59.040673",
+          "cancelledBy": null,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "allowedActions": [
+            "SHIP",
+            "CANCEL"
+          ],
+          "contractVersion": "C",
+          "deliveryAddress": {
+            "recipient": "测买家A",
+            "phone": "13803001001",
+            "region": "浙江省杭州市拱墅区",
+            "detail": "C030默认地址1号"
+          },
+          "paidAt": "2026-12-08T23:10:59.350096",
+          "payment": {
+            "status": "PAID",
+            "method": "ALIPAY",
+            "paidAt": "2026-12-08T23:10:59.350096",
+            "activeAttempt": {
+              "attemptId": "62",
+              "orderId": "79",
+              "method": "ALIPAY",
+              "status": "SUCCEEDED",
+              "createdAt": "2026-12-08T23:10:59.327215",
+              "finishedAt": "2026-12-08T23:10:59.350096"
+            }
+          },
+          "refunds": [],
+          "hasAfterSale": false,
+          "logistics": null
+        }
+      }
+    ],
+    [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "orderId": "79",
+          "orderNo": "97271971-ff99-4d57-800f-619a97327440",
+          "customerId": "1",
+          "status": "SHIPPED",
+          "items": [
+            {
+              "orderItemId": "79",
+              "productId": "1",
+              "productName": "C030-在售足库存-10",
+              "unitPrice": "12.50",
+              "quantity": "1",
+              "lineAmount": "12.50",
+              "afterSaleId": null
+            }
+          ],
+          "totalAmount": "12.50",
+          "createdAt": "2026-12-08T23:10:59.040673",
+          "cancelledBy": null,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "allowedActions": [
+            "VIEW_LOGISTICS",
+            "CORRECT_TRACKING",
+            "CANCEL"
+          ],
+          "contractVersion": "C",
+          "deliveryAddress": {
+            "recipient": "测买家A",
+            "phone": "13803001001",
+            "region": "浙江省杭州市拱墅区",
+            "detail": "C030默认地址1号"
+          },
+          "paidAt": "2026-12-08T23:10:59.350096",
+          "payment": {
+            "status": "PAID",
+            "method": "ALIPAY",
+            "paidAt": "2026-12-08T23:10:59.350096",
+            "activeAttempt": {
+              "attemptId": "62",
+              "orderId": "79",
+              "method": "ALIPAY",
+              "status": "SUCCEEDED",
+              "createdAt": "2026-12-08T23:10:59.327215",
+              "finishedAt": "2026-12-08T23:10:59.350096"
+            }
+          },
+          "refunds": [],
+          "hasAfterSale": false,
+          "logistics": {
+            "carrierCode": "SF",
+            "carrierName": "é¡ºä¸°",
+            "trackingNo": "SFC0310001",
+            "status": null,
+            "statusTime": null,
+            "exceptionMessage": null
+          }
+        }
+      }
+    ]
+  ],
+  "confirm_receipt": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "79",
+        "orderNo": "97271971-ff99-4d57-800f-619a97327440",
+        "customerId": "1",
+        "status": "COMPLETED",
+        "items": [
+          {
+            "orderItemId": "79",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-08T23:10:59.040673",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "VIEW_LOGISTICS",
+          "APPLY_AFTER_SALE"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": "2026-12-08T23:10:59.350096",
+        "payment": {
+          "status": "PAID",
+          "method": "ALIPAY",
+          "paidAt": "2026-12-08T23:10:59.350096",
+          "activeAttempt": {
+            "attemptId": "62",
+            "orderId": "79",
+            "method": "ALIPAY",
+            "status": "SUCCEEDED",
+            "createdAt": "2026-12-08T23:10:59.327215",
+            "finishedAt": "2026-12-08T23:10:59.350096"
+          }
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": {
+          "carrierCode": "SF",
+          "carrierName": "é¡ºä¸°",
+          "trackingNo": "SFC0310001",
+          "status": null,
+          "statusTime": null,
+          "exceptionMessage": null
+        }
+      }
+    }
+  ],
+  "order": {
+    "id": 79,
+    "order_no": "97271971-ff99-4d57-800f-619a97327440",
+    "status": "COMPLETED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:10:59.350096",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 62,
+    "contract_version": "C"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "cancel": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "114",
+        "orderNo": "8889bb74-9d8b-4baf-ba93-df29108abee8",
+        "customerId": "1",
+        "status": "CANCELLED",
+        "items": [
+          {
+            "orderItemId": "114",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-08T23:17:18.162295",
+        "cancelledBy": "SELLER",
+        "cancelledAt": "2026-12-08T23:17:19.077974",
+        "cancelReason": "C031",
+        "allowedActions": [],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": "2026-12-08T23:17:18.475723",
+        "payment": {
+          "status": "PAID",
+          "method": "ALIPAY",
+          "paidAt": "2026-12-08T23:17:18.475723",
+          "activeAttempt": {
+            "attemptId": "84",
+            "orderId": "114",
+            "method": "ALIPAY",
+            "status": "SUCCEEDED",
+            "createdAt": "2026-12-08T23:17:18.449415",
+            "finishedAt": "2026-12-08T23:17:18.475723"
+          }
+        },
+        "refunds": [
+          {
+            "refundId": "9",
+            "source": "CANCELLATION",
+            "sourceId": "114",
+            "amount": "12.50",
+            "status": "REFUNDED",
+            "refundedAt": "2026-12-08T23:17:19.077974",
+            "description": "原路退回"
+          }
+        ],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    }
+  ],
+  "order": {
+    "id": 114,
+    "order_no": "8889bb74-9d8b-4baf-ba93-df29108abee8",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:17:18.475723",
+    "cancelled_at": "2026-12-08 23:17:19.077974",
+    "cancelled_by": "SELLER",
+    "active_payment_attempt_id": 84,
+    "contract_version": "C"
+  }
+}

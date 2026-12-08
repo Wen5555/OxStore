@@ -27,6 +27,7 @@ from c030_common import (  # noqa: E402
     login_customer,
     login_seller,
     require_test_db,
+    urlopen as c030_urlopen,
 )
 
 SEED_PNG = ROOT / "fixtures" / "seed.png"
@@ -53,7 +54,7 @@ def multipart_post(url: str, fields: dict[str, str], files: list[tuple[str, Path
     hdrs = {**headers, "Content-Type": f"multipart/form-data; boundary={boundary}"}
     req = request.Request(url, data=bytes(body), headers=hdrs, method="POST")
     try:
-        with request.urlopen(req, timeout=60) as resp:
+        with c030_urlopen(req, timeout=60) as resp:
             raw = resp.read().decode("utf-8")
             return resp.status, json.loads(raw) if raw else None
     except error.HTTPError as e:

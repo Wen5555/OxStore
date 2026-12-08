@@ -1,0 +1,21 @@
+{
+  "bad_ship": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单不允许跳步、回退或重复推进",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 80,
+    "order_no": "9842b321-4e26-4e57-83b0-f6a7fc51df37",
+    "status": "PAID",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:11:01.330637",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 63,
+    "contract_version": "C"
+  }
+}

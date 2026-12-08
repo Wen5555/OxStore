@@ -1,0 +1,22 @@
+{
+  "cancel": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单已完成，不可取消",
+      "data": null
+    }
+  ],
+  "msg": "订单已完成，不可取消",
+  "order": {
+    "id": 113,
+    "order_no": "6e0a5b6d-f7be-4f68-a392-c59cafe4ef2f",
+    "status": "COMPLETED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:16:56.833517",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 83,
+    "contract_version": "C"
+  }
+}

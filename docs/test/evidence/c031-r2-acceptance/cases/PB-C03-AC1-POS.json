@@ -1,0 +1,13 @@
+{
+  "order": {
+    "id": 90,
+    "order_no": "55fb8e95-b6a0-4f7c-8693-515117be7efa",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": null,
+    "contract_version": "C"
+  }
+}

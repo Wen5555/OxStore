@@ -1,0 +1,30 @@
+{
+  "seller": [
+    403,
+    {
+      "code": 40301,
+      "message": "角色无权访问",
+      "data": null
+    }
+  ],
+  "buyerB": [
+    403,
+    {
+      "code": 40302,
+      "message": "无权操作该订单",
+      "data": null
+    }
+  ],
+  "b_err": null,
+  "order": {
+    "id": 68,
+    "order_no": "00b97633-2af3-4b29-9262-16cc71d75369",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": null,
+    "contract_version": "C"
+  }
+}

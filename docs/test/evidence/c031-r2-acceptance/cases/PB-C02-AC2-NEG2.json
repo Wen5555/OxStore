@@ -1,0 +1,21 @@
+{
+  "bad": [
+    409,
+    {
+      "code": 40904,
+      "message": "订单状态已变化，请刷新后重试",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 83,
+    "order_no": "419125a5-cdf3-4c6e-8820-af513c925725",
+    "status": "CONFIRMED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:11:04.087560",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 65,
+    "contract_version": "C"
+  }
+}
