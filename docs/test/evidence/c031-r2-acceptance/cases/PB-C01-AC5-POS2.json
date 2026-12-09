@@ -1,0 +1,33 @@
+{
+  "payment": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "status": "PAID",
+        "method": "ALIPAY",
+        "paidAt": "2026-12-08T23:10:53.260081",
+        "activeAttempt": {
+          "attemptId": "56",
+          "orderId": "73",
+          "method": "ALIPAY",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-08T23:10:53.233808",
+          "finishedAt": "2026-12-08T23:10:53.260081"
+        }
+      }
+    }
+  ],
+  "order": {
+    "id": 73,
+    "order_no": "a8d2188a-ef0e-4b56-b7df-caafa3733672",
+    "status": "PAID",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:10:53.260081",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 56,
+    "contract_version": "C"
+  }
+}

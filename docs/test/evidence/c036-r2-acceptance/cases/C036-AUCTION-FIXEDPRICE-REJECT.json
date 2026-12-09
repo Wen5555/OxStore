@@ -1,0 +1,18 @@
+{
+  "snapshot": [
+    409,
+    {
+      "code": 40908,
+      "message": "普通商品不支持拍卖快照",
+      "data": null
+    }
+  ],
+  "bid": [
+    409,
+    {
+      "code": 40908,
+      "message": "普通商品不能出价",
+      "data": null
+    }
+  ]
+}

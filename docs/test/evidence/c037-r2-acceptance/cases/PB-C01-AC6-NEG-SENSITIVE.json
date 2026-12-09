@@ -1,0 +1,18 @@
+{
+  "create": [
+    400,
+    {
+      "code": 40002,
+      "message": "请求包含未知字段",
+      "data": null
+    }
+  ],
+  "scan": {
+    "sentinel_hits": [],
+    "schema_card_cols": []
+  },
+  "attempts": [],
+  "successes": [],
+  "events": [],
+  "sentinel": "4111111111111111-C037-824f1aee"
+}

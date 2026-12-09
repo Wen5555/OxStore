@@ -1,0 +1,114 @@
+{
+  "task": "C-037",
+  "ts": "2026-12-09T14:49:17+08:00",
+  "zone": "Asia/Singapore",
+  "base_url": "https://127.0.0.1:8443",
+  "db": "oxstore_c030_local",
+  "sut_sha": "64e7680bd2e5a5f48d3ca9460a9ca0b404625654",
+  "evidence_run": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859",
+  "evidence_tracked": "/workspace/oxstore-c030/docs/test/evidence/c037-r2-acceptance",
+  "results": [
+    {
+      "case_id": "PB-C01-AC3-NEG",
+      "status": "PASS",
+      "detail": "seller=403:角色无权访问 other=403:无权操作该订单 status=PENDING_PAYMENT probes=[(400, '订单动作或状态格式不正确'), (500, '服务器内部错误'), (403, '角色无权访问')]",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/PB-C01-AC3-NEG.json",
+      "note": null,
+      "done_when": "商家不能代付/代申请/改地址",
+      "ts": "2026-12-09T14:49:00+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC5-NEG2",
+      "status": "PASS",
+      "detail": "other=403:无权操作 seller=403:无权操作",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/PB-C08-AC5-NEG2.json",
+      "note": null,
+      "done_when": "商家不能代付/代申请/改地址",
+      "ts": "2026-12-09T14:49:02+08:00"
+    },
+    {
+      "case_id": "PB-C06-AC3-NEG2",
+      "status": "PASS",
+      "detail": "put=403:无权操作 list=403:无权操作 unchanged=True",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/PB-C06-AC3-NEG2.json",
+      "note": null,
+      "done_when": "商家不能代付/代申请/改地址",
+      "ts": "2026-12-09T14:49:02+08:00"
+    },
+    {
+      "case_id": "C037-HTTPS-HANDSHAKE",
+      "status": "PASS",
+      "detail": "tls=TLSv1.3 sha256=d40c030f7bc01d5b591cbd8e315c0b63ede14412652ca534b62fbb845e311834 san_ok=True verify=Verify return code: 18 (self-signed certificate)",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/C037-HTTPS-HANDSHAKE.json",
+      "note": "self-signed expected; evidence is handshake+cert fingerprint+SAN text",
+      "done_when": "HTTPS证据可核验",
+      "ts": "2026-12-09T14:49:02+08:00"
+    },
+    {
+      "case_id": "C037-HTTPS-PAYMENT-ENFORCE",
+      "status": "PASS",
+      "detail": "http=400:请通过HTTPS支付 forged=400:请通过HTTPS支付 https_status=PAID",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/C037-HTTPS-PAYMENT-ENFORCE.json",
+      "note": null,
+      "done_when": "HTTPS证据可核验",
+      "ts": "2026-12-09T14:49:03+08:00"
+    },
+    {
+      "case_id": "PB-C01-AC6-NEG-SENSITIVE",
+      "status": "PASS",
+      "detail": "create=400:请求包含未知字段 sentinel_hits=0 schema_card_cols=0",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/PB-C01-AC6-NEG-SENSITIVE.json",
+      "note": "敏感字段不落库；传输加密由 HTTPS 项覆盖",
+      "done_when": "HTTPS证据可核验",
+      "ts": "2026-12-09T14:49:03+08:00"
+    },
+    {
+      "case_id": "C037-IMAGE-PERSIST-RESTART",
+      "status": "PASS",
+      "detail": "upload=201 as=201 before=200/f14cf7f4f09493341e753fa8c691ee11dd73c200aa47f66ca0b31d5a08d54c2d after=200/f14cf7f4f09493341e753fa8c691ee11dd73c200aa47f66ca0b31d5a08d54c2d equal=True healthy=True",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/C037-IMAGE-PERSIST-RESTART.json",
+      "note": "restarted backend container only; volume oxstore-c030-r2_uploads retained",
+      "done_when": "问题图片持久卷重启可读",
+      "ts": "2026-12-09T14:49:16+08:00"
+    },
+    {
+      "case_id": "C037-EXACT-MONEY",
+      "status": "PASS",
+      "detail": "api_total='37.50' db_total='37.50' ps='37.50' json_str=True/True/True fe_ok=True",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/C037-EXACT-MONEY.json",
+      "note": null,
+      "done_when": "精确金额未被JS/DB截断",
+      "ts": "2026-12-09T14:49:17+08:00"
+    },
+    {
+      "case_id": "C037-EXACT-MONEY-3.30",
+      "status": "PASS",
+      "detail": "api='3.30' db='3.30'",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/C037-EXACT-MONEY-3.30.json",
+      "note": null,
+      "done_when": "精确金额未被JS/DB截断",
+      "ts": "2026-12-09T14:49:17+08:00"
+    },
+    {
+      "case_id": "C037-NO-PERF-THRESHOLD",
+      "status": "PASS",
+      "detail": "hits=0 checked=['docs/iterationC/C-030-本轮验收用例/execution/C037.md', 'docs/iterationC/C-030-本轮验收用例/00-索引.md', 'docs/iterationC/C-030-本轮验收用例/fixed-messages.md', 'docs/iterationC/C-000-公共开发约定.md']",
+      "evidence": "/workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/c037/20261209-144859/C037-NO-PERF-THRESHOLD.json",
+      "note": "C-037 done-when forbids adding performance numeric gates; verified against C-037/C-030/C-000 texts",
+      "done_when": "不新增性能数值门槛",
+      "ts": "2026-12-09T14:49:17+08:00"
+    }
+  ],
+  "counts": {
+    "PASS": 10,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "done_when": {
+    "商家不能代付/代申请/改地址": "PASS",
+    "HTTPS证据可核验": "PASS",
+    "问题图片持久卷重启可读": "PASS",
+    "精确金额未被JS/DB截断": "PASS",
+    "不新增性能数值门槛": "PASS"
+  }
+}

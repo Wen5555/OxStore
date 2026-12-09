@@ -1,0 +1,35 @@
+{
+  "put_with_carrier": [
+    400,
+    {
+      "code": 40002,
+      "message": "请求包含未知字段",
+      "data": null
+    }
+  ],
+  "carrier_path": [
+    500,
+    {
+      "code": 50000,
+      "message": "服务器内部错误",
+      "data": null
+    }
+  ],
+  "reship": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单不允许跳步、回退或重复推进",
+      "data": null
+    }
+  ],
+  "logistics": {
+    "id": 139,
+    "order_id": 308,
+    "carrier_code": "SF",
+    "tracking_no": "T-KEEP",
+    "status": null,
+    "status_time": null,
+    "exception_message": null
+  }
+}

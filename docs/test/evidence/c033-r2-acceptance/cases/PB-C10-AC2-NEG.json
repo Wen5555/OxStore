@@ -1,0 +1,102 @@
+{
+  "create": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "63",
+        "orderId": "240",
+        "orderNo": "b21e74e5-62fd-4ccb-a00e-6155b8e0fb8a",
+        "orderItemId": "245",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "不可关闭",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:11:00.476021",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "245",
+    "afterSaleId": "63",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "245",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "probes": {
+    "DELETE /api/admin/after-sales/63": [
+      405,
+      {
+        "code": 405,
+        "message": "请求方法不支持：DELETE",
+        "data": null
+      }
+    ],
+    "POST /api/admin/after-sales/63/close": [
+      500,
+      {
+        "code": 50000,
+        "message": "服务器内部错误",
+        "data": null
+      }
+    ],
+    "POST /api/admin/after-sales/63/reject": [
+      500,
+      {
+        "code": 50000,
+        "message": "服务器内部错误",
+        "data": null
+      }
+    ],
+    "PUT /api/admin/after-sales/63/status": [
+      500,
+      {
+        "code": 50000,
+        "message": "服务器内部错误",
+        "data": null
+      }
+    ]
+  },
+  "detail": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "63",
+        "orderId": "240",
+        "orderNo": "b21e74e5-62fd-4ccb-a00e-6155b8e0fb8a",
+        "orderItemId": "245",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "不可关闭",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:11:00.476021",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    }
+  ]
+}

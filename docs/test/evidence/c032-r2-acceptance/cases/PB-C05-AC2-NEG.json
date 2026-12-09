@@ -1,0 +1,32 @@
+{
+  "partial_field": [
+    400,
+    {
+      "code": 40002,
+      "message": "请求包含未知字段",
+      "data": null
+    }
+  ],
+  "item_path": [
+    500,
+    {
+      "code": 50000,
+      "message": "服务器内部错误",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 300,
+    "order_no": "d68eff51-c91b-4d8d-9279-8e74bb00d037",
+    "status": "PREPARED",
+    "total_amount": "20.50",
+    "paid_at": "2026-12-09 11:09:05.902580",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "测买家A",
+    "delivery_phone": "13803001001",
+    "delivery_region": "浙江省杭州市拱墅区",
+    "delivery_detail": "C030默认地址1号",
+    "contract_version": "C"
+  }
+}

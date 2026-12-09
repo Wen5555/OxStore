@@ -1,0 +1,61 @@
+{
+  "seller_pay": [
+    403,
+    {
+      "code": 40301,
+      "message": "角色无权访问",
+      "data": null
+    }
+  ],
+  "buyerB_pay": [
+    403,
+    {
+      "code": 40302,
+      "message": "无权操作该订单",
+      "data": null
+    }
+  ],
+  "mark_paid_probes": [
+    {
+      "path": "/api/admin/orders/21/actions",
+      "http": 400,
+      "msg": "订单动作或状态格式不正确",
+      "body": {
+        "code": 40002,
+        "message": "订单动作或状态格式不正确",
+        "data": null
+      }
+    },
+    {
+      "path": "/api/admin/orders/21/payments",
+      "http": 500,
+      "msg": "服务器内部错误",
+      "body": {
+        "code": 50000,
+        "message": "服务器内部错误",
+        "data": null
+      }
+    },
+    {
+      "path": "/api/me/orders/21/payments",
+      "http": 403,
+      "msg": "角色无权访问",
+      "body": {
+        "code": 40301,
+        "message": "角色无权访问",
+        "data": null
+      }
+    }
+  ],
+  "order": {
+    "id": 21,
+    "order_no": "0e82cf6f-ab26-479a-99a3-0eb97dbebf15",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": null,
+    "contract_version": "C"
+  }
+}

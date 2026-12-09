@@ -7,6 +7,7 @@ Does not DROP DATABASE. Namespace cleanup is limited to C030-prefixed rows.
 from __future__ import annotations
 
 import json
+import ssl
 import os
 import re
 import sys
@@ -46,12 +47,36 @@ def base_url(env: dict[str, str]) -> str:
     return env.get("C030_BASE_URL", "http://127.0.0.1:8080").rstrip("/")
 
 
+def tls_insecure(env: dict[str, str] | None = None) -> bool:
+    e = env or load_env()
+    v = (e.get("C030_TLS_INSECURE") or "").strip().lower()
+    return v in {"1", "true", "yes", "on"}
+
+
+def ssl_context(env: dict[str, str] | None = None):
+    """Return SSL context for HTTPS calls; insecure only when C030_TLS_INSECURE is set."""
+    if tls_insecure(env):
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        return ctx
+    return None
+
+
+def urlopen(req: request.Request, timeout: float = 30.0, env: dict[str, str] | None = None):
+    ctx = ssl_context(env)
+    if ctx is not None:
+        return request.urlopen(req, timeout=timeout, context=ctx)
+    return request.urlopen(req, timeout=timeout)
+
+
 def http_json(
     method: str,
     url: str,
     body: dict | list | None = None,
     headers: dict[str, str] | None = None,
     timeout: float = 30.0,
+    env: dict[str, str] | None = None,
 ) -> tuple[int, Any]:
     data = None
     hdrs = {"Accept": "application/json", **(headers or {})}
@@ -60,7 +85,7 @@ def http_json(
         hdrs["Content-Type"] = "application/json"
     req = request.Request(url, data=data, headers=hdrs, method=method.upper())
     try:
-        with request.urlopen(req, timeout=timeout) as resp:
+        with urlopen(req, timeout=timeout, env=env) as resp:
             raw = resp.read().decode("utf-8")
             return resp.status, (json.loads(raw) if raw else None)
     except error.HTTPError as e:

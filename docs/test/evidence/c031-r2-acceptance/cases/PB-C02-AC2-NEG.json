@@ -1,0 +1,30 @@
+{
+  "bad": [
+    409,
+    {
+      "code": 41003,
+      "message": "订单尚未支付，无法确认",
+      "data": null
+    }
+  ],
+  "bad2": [
+    409,
+    {
+      "code": 41003,
+      "message": "订单尚未支付，无法确认",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 82,
+    "order_no": "0e9ddd0d-6f7f-4c91-b552-7002a7790c1c",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": null,
+    "contract_version": "C"
+  },
+  "msg": "订单尚未支付，无法确认"
+}

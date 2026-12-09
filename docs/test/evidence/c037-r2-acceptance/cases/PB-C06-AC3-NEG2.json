@@ -1,0 +1,41 @@
+{
+  "seller_put": [
+    403,
+    {
+      "code": 40301,
+      "message": "无权操作",
+      "data": null
+    }
+  ],
+  "seller_list": [
+    403,
+    {
+      "code": 40301,
+      "message": "无权操作",
+      "data": null
+    }
+  ],
+  "seller_default": [
+    403,
+    {
+      "code": 40301,
+      "message": "无权操作",
+      "data": null
+    }
+  ],
+  "before": {
+    "id": 1,
+    "recipient": "测买家A",
+    "phone": "13803001001",
+    "detail": "C030默认地址1号",
+    "region": "浙江省杭州市拱墅区"
+  },
+  "after": {
+    "id": 1,
+    "recipient": "测买家A",
+    "phone": "13803001001",
+    "detail": "C030默认地址1号",
+    "region": "浙江省杭州市拱墅区"
+  },
+  "unchanged": true
+}

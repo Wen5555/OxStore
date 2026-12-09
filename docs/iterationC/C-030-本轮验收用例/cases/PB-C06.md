@@ -1,6 +1,6 @@
 # PB-C06 · C-030 可执行用例
 
-> 全部状态：**待执行**。地址 API 待 C-000。
+> 全部状态：**待执行**。地址 API 已按 C-000 §3（recipient / PUT / default）。
 
 ## PB-C06-AC1-POS · 多地址与默认规则
 
@@ -29,14 +29,14 @@
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC1-POS`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
 #### 步骤 1 · 新增多个地址；数量不设上限
-- HTTP `POST` `/api/me/addresses  # 待 C-000`
-- 契约状态：待 C-000
+- HTTP `POST` `/api/me/addresses`
+- 契约状态：C-000 §3
 - 第一个地址自动默认；设新默认自动替换旧默认；默认最多一个
 
 
@@ -51,20 +51,28 @@
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -101,14 +109,14 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC1-POS2`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
 #### 步骤 1 · 删除当前默认地址
-- HTTP `DELETE` `/api/me/addresses/{addressId}  # 待 C-000`
-- 契约状态：待 C-000
+- HTTP `DELETE` `/api/me/addresses/{addressId}`
+- 契约状态：C-000 §3
 - 允许暂时没有默认地址；数据一致
 
 
@@ -123,20 +131,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -173,14 +189,14 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC2-POS`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
 #### 步骤 1 · 提交收货人+电话+详细地址（省市区选填）成功
-- HTTP `POST` `/api/me/addresses  # 待 C-000`
-- 契约状态：待 C-000
+- HTTP `POST` `/api/me/addresses`
+- 契约状态：C-000 §3
 
 
 ### 期望（响应 / 页面 / DB）
@@ -194,20 +210,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -244,8 +268,8 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC2-NEG`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
@@ -255,7 +279,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 #### 步骤 · 可执行锚点
 - HTTP `GET` `/api/health`
-- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（C-000 §3）。
 
 
 ### 期望（响应 / 页面 / DB）
@@ -269,20 +293,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -319,14 +351,15 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC3-NEG`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
 #### 步骤 1 · 未登录 / CUSTOMER_B 改 A 地址
-- HTTP `PATCH` `/api/me/addresses/{addressId}  # 待 C-000`
-- 契约状态：待 C-000
+- HTTP `PUT` `/api/me/addresses/{addressId}`
+- 设默认：HTTP `PUT` `/api/me/addresses/{addressId}/default`（C-000 §3，无 Body）
+- 契约状态：C-000 §3
 - message=`无权操作`；数据不变
 
 
@@ -341,20 +374,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -391,8 +432,8 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC3-NEG2`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
@@ -402,7 +443,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 #### 步骤 · 可执行锚点
 - HTTP `GET` `/api/health`
-- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（C-000 §3）。
 
 
 ### 期望（响应 / 页面 / DB）
@@ -416,20 +457,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -466,8 +515,8 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC4-POS`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
@@ -477,7 +526,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 #### 步骤 · 可执行锚点
 - HTTP `GET` `/api/health`
-- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（C-000 §3）。
 
 
 ### 期望（响应 / 页面 / DB）
@@ -491,20 +540,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -541,14 +598,14 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC5-POS`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
 #### 步骤 1 · 默认地址自动带出；可改选其他地址后下单
 - HTTP `POST` `/api/me/orders`
-- 契约状态：已有(B)；Body 增 addressId 待 C-000
+- 契约状态：已有(B)；Body 含 addressId（C-000 必填）
 - 下单成功固化配送地址；收货地址不写入订单商品快照
 
 
@@ -563,20 +620,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -613,14 +678,14 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC5-NEG`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
 #### 步骤 1 · 不传/不选 addressId 下单
 - HTTP `POST` `/api/me/orders`
-- 契约状态：已有(B)；Body 增 addressId 待 C-000
+- 契约状态：已有(B)；Body 含 addressId（C-000 必填）
 - message=`请选择收货地址`
 
 
@@ -635,20 +700,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -685,15 +758,15 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC6-POS`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
 #### 步骤 1 · 下单固化后修改/删除地址簿对应项
-- HTTP `PATCH` `/api/me/addresses/{addressId}  # 待 C-000`
-- 契约状态：待 C-000 / - HTTP `DELETE` `/api/me/addresses/{addressId}  # 待 C-000`
-- 契约状态：待 C-000
+- HTTP `PUT` `/api/me/addresses/{addressId}`
+- 契约状态：C-000 §3 / - HTTP `DELETE` `/api/me/addresses/{addressId}`
+- 契约状态：C-000 §3
 - 本单配送地址保持下单时固化值
 
 
@@ -708,20 +781,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理
@@ -758,8 +839,8 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 2. 独立测试库名 oxstore_c030_* / oxstore_test_*；已跑 scripts/prepare_fixtures.py 且 ready=true。
 3. 用例前：`python3 scripts/reset_namespace.py --case-id PB-C06-AC6-NEG`
 4. Authorization 使用对应会话 JWT；需幂等的请求带新 UUID Idempotency-Key（重试用同键）。
-5. C-000 尚未冻结增量契约：新能力路径以「方法 + 资源意图」书写；标注「待 C-000」的路径不得当作已发布正式契约。
-6. 禁止手改正式 24 小时阈值做演示；时钟边界用例必须用测试时钟注入（见 fixtures/数据准备与清理.md）。
+5. C-000 公共开发约定已在 develop（`docs/iterationC/C-000-公共开发约定.md`）；§8 五人评审未留痕。本用例 PATH/字段/表名已按 C-000 §3 与 V9 对齐；断言语义不变。
+6. 禁止手改正式 24 小时常量做演示。C-000 **未定义** `POST /api/test/clock` 与 `POST /api/admin/jobs/unpaid-timeout/run`；24h 边界用 C-046 `add-boundary-order --due-in-seconds N` + 等待后台扫描（或写命令到期兜底），见 fixtures/数据准备与清理.md。
 
 ### 步骤（可直接执行）
 
@@ -769,7 +850,7 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 
 #### 步骤 · 可执行锚点
 - HTTP `GET` `/api/health`
-- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（待 C-000）。
+- 说明：本用例主体为规则断言；连真实 SUT 时以步骤内业务 API 为准（C-000 §3）。
 
 
 ### 期望（响应 / 页面 / DB）
@@ -783,20 +864,28 @@ SELECT * FROM after_sale_application WHERE order_id IN (
 -- snapshot after（命名空间限定）
 SELECT id, stock, status, offline_reason FROM product WHERE name LIKE 'C030-%' ORDER BY name;
 SELECT id, username, location FROM customer WHERE username LIKE 'c030_%';
-SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.refund_status, so.refund_amount, c.username
+SELECT so.id, so.order_no, so.status, so.total_amount, so.paid_at, so.cancelled_at, so.cancelled_by, so.active_payment_attempt_id, so.contract_version,
+       so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail, c.username
   FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
--- 字段名以 C-000/C-001 为准；上列为意图字段
+-- 字段名以 C-000 / V9 为准；退款看 refund_record
 SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price, oi.line_amount FROM order_item oi
   JOIN shop_order so ON so.id=oi.order_id JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%';
 SELECT * FROM customer_address WHERE customer_id IN (SELECT id FROM customer WHERE username LIKE 'c030_%');
-SELECT * FROM order_shipping_address WHERE order_id IN (
+-- 配送地址固化在 shop_order.delivery_*（无独立 order_shipping_address 表）
+SELECT so.id, so.delivery_recipient, so.delivery_phone, so.delivery_region, so.delivery_detail
+  FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%' ORDER BY so.id;
+SELECT * FROM payment_attempt WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM payment_record WHERE order_id IN (
+SELECT * FROM payment_success WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
-SELECT * FROM logistics_tracking WHERE order_id IN (
+SELECT * FROM payment_provider_event WHERE order_id IN (
+  SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM order_logistics WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
 SELECT * FROM after_sale_application WHERE order_id IN (
   SELECT so.id FROM shop_order so JOIN customer c ON c.id=so.customer_id WHERE c.username LIKE 'c030_%');
+SELECT * FROM after_sale_attachment WHERE uploader_customer_id IN (
+  SELECT id FROM customer WHERE username LIKE 'c030_%');
 ```
 
 ### 清理

@@ -1,0 +1,82 @@
+{
+  "eq": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "53",
+        "orderId": "225",
+        "orderNo": "c4293199-fdd2-415a-945c-b3e8e2a1b8d5",
+        "orderItemId": "230",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "3",
+        "title": "eq",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:35.019300",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "230",
+    "afterSaleId": "53",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "230",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "3",
+        "lineAmount": "37.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "part": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "54",
+        "orderId": "226",
+        "orderNo": "5331177d-2fc7-4a91-9dfa-3fe5ff8dc24c",
+        "orderItemId": "231",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "part",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:36.428006",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "231",
+    "afterSaleId": "54",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "231",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "3",
+        "lineAmount": "37.50",
+        "afterSaleId": null
+      }
+    ]
+  }
+}

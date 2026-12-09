@@ -1,0 +1,10 @@
+{
+  "hits": [],
+  "ok": true,
+  "checked": [
+    "docs/iterationC/C-030-本轮验收用例/execution/C037.md",
+    "docs/iterationC/C-030-本轮验收用例/00-索引.md",
+    "docs/iterationC/C-030-本轮验收用例/fixed-messages.md",
+    "docs/iterationC/C-000-公共开发约定.md"
+  ]
+}

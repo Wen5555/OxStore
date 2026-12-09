@@ -1,0 +1,186 @@
+{
+  "place": {
+    "http": 201,
+    "body": {
+      "code": 0,
+      "message": "下单成功",
+      "data": {
+        "orderId": "216",
+        "orderNo": "41bf5b55-7f53-458d-b887-d3447bef2667",
+        "customerId": "1",
+        "status": "PENDING_PAYMENT",
+        "items": [
+          {
+            "orderItemId": "219",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          },
+          {
+            "orderItemId": "220",
+            "productId": "2",
+            "productName": "C030-在售足库存-5",
+            "unitPrice": "8.00",
+            "quantity": "1",
+            "lineAmount": "8.00",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "20.50",
+        "createdAt": "2026-12-09T10:10:18.364672",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "PAY",
+          "CANCEL"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": null,
+        "payment": {
+          "status": "UNPAID",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    },
+    "idempotencyKey": "b7520cd3-fc42-4a9b-893d-cd3a219995b2",
+    "confirmationToken": "28fea4bb-7984-4e0c-a711-c4768817a2cb",
+    "orderId": "216",
+    "orderNo": "41bf5b55-7f53-458d-b887-d3447bef2667",
+    "message": "下单成功",
+    "token": "***",
+    "cartItemIds": [
+      "216",
+      "217"
+    ],
+    "lines": [
+      [
+        "P-ON-10",
+        "1"
+      ],
+      [
+        "P-ON-5",
+        "1"
+      ]
+    ]
+  },
+  "upload": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "attachmentId": "5",
+        "url": "/api/after-sale-attachments/5/content",
+        "originalName": "seed.png"
+      }
+    }
+  },
+  "aftersale": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "47",
+        "orderId": "216",
+        "orderNo": "41bf5b55-7f53-458d-b887-d3447bef2667",
+        "orderItemId": "219",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "明细行售后",
+        "description": "img",
+        "images": [
+          {
+            "attachmentId": "5",
+            "url": "/api/after-sale-attachments/5/content",
+            "originalName": "seed.png"
+          }
+        ],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:19.907297",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "219",
+    "afterSaleId": "47",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "219",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      },
+      {
+        "orderItemId": "220",
+        "productId": "2",
+        "productName": "C030-在售足库存-5",
+        "unitPrice": "8.00",
+        "quantity": "1",
+        "lineAmount": "8.00",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": 47,
+      "order_item_id": 219,
+      "order_id": 216,
+      "customer_id": 1,
+      "quantity": "1",
+      "title": "明细行售后",
+      "description": "img",
+      "status": "PENDING",
+      "submitted_at": "2026-12-09 10:10:19.907297",
+      "result": null,
+      "processed_at": null
+    }
+  ],
+  "items": [
+    {
+      "orderItemId": "219",
+      "productId": "1",
+      "productName": "C030-在售足库存-10",
+      "unitPrice": "12.50",
+      "quantity": "1",
+      "lineAmount": "12.50",
+      "afterSaleId": "47"
+    },
+    {
+      "orderItemId": "220",
+      "productId": "2",
+      "productName": "C030-在售足库存-5",
+      "unitPrice": "8.00",
+      "quantity": "1",
+      "lineAmount": "8.00",
+      "afterSaleId": null
+    }
+  ],
+  "content_http": 200,
+  "content_len": 69,
+  "content_err": null
+}

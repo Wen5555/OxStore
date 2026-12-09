@@ -1,0 +1,27 @@
+{
+  "anon": [
+    401,
+    {
+      "code": 40101,
+      "message": "无权操作",
+      "data": null
+    }
+  ],
+  "other": [
+    403,
+    {
+      "code": 40302,
+      "message": "无权操作",
+      "data": null
+    }
+  ],
+  "other_default": [
+    403,
+    {
+      "code": 40302,
+      "message": "无权操作",
+      "data": null
+    }
+  ],
+  "addressId": "1"
+}

@@ -1,0 +1,192 @@
+{
+  "auto": {
+    "before": {
+      "id": 3,
+      "name": "C030-低库存-1",
+      "stock": "0",
+      "status": "OFFLINE",
+      "offline_reason": "AUTO_ZERO"
+    },
+    "asr": {
+      "http": 201,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "75",
+          "orderId": "252",
+          "orderNo": "87a5751b-fac5-494c-83e7-bf21aa854821",
+          "orderItemId": "257",
+          "productId": "3",
+          "productName": "C030-低库存-1",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "auto-restock",
+          "description": "C033",
+          "images": [],
+          "status": "PENDING",
+          "submittedAt": "2026-12-09T10:11:23.626690",
+          "result": null,
+          "processedAt": null,
+          "refund": null
+        }
+      },
+      "orderItemId": "257",
+      "afterSaleId": "75",
+      "orderHttp": 200,
+      "items": [
+        {
+          "orderItemId": "257",
+          "productId": "3",
+          "productName": "C030-低库存-1",
+          "unitPrice": "3.30",
+          "quantity": "1",
+          "lineAmount": "3.30",
+          "afterSaleId": null
+        }
+      ]
+    },
+    "result": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "75",
+          "orderId": "252",
+          "orderNo": "87a5751b-fac5-494c-83e7-bf21aa854821",
+          "orderItemId": "257",
+          "productId": "3",
+          "productName": "C030-低库存-1",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "auto-restock",
+          "description": "C033",
+          "images": [],
+          "status": "PROCESSED",
+          "submittedAt": "2026-12-09T10:11:23.626690",
+          "result": "RETURN",
+          "processedAt": "2026-12-09T10:11:23.888548",
+          "refund": null
+        }
+      }
+    ],
+    "after": {
+      "id": 3,
+      "name": "C030-低库存-1",
+      "stock": "1",
+      "status": "ONLINE",
+      "offline_reason": null
+    }
+  },
+  "manual": {
+    "offline": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "productId": 2,
+          "name": "C030-在售足库存-5",
+          "price": 8.0,
+          "category2Id": 2,
+          "category2Name": "手机数码",
+          "stock": "4",
+          "descriptionHtml": "<p>多商品同单/分别售后</p>",
+          "images": [
+            "/api/images/5f8d709a-0402-4922-b92b-ea1ffd5e0893.png"
+          ],
+          "mainImagePath": "/api/images/5f8d709a-0402-4922-b92b-ea1ffd5e0893.png",
+          "status": "OFFLINE",
+          "canPurchase": false,
+          "publishedAt": "2026-12-08T23:06:21.7835",
+          "statusUpdatedAt": "2026-12-09T10:11:25.069394839",
+          "sellingMode": "FIXED_PRICE",
+          "auction": null
+        }
+      }
+    ],
+    "mid": {
+      "id": 2,
+      "name": "C030-在售足库存-5",
+      "stock": "4",
+      "status": "OFFLINE",
+      "offline_reason": "MANUAL"
+    },
+    "asr": {
+      "http": 201,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "76",
+          "orderId": "253",
+          "orderNo": "a9120009-7083-45b2-89a9-3f5b062972e6",
+          "orderItemId": "258",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "manual-restock",
+          "description": "C033",
+          "images": [],
+          "status": "PENDING",
+          "submittedAt": "2026-12-09T10:11:25.578207",
+          "result": null,
+          "processedAt": null,
+          "refund": null
+        }
+      },
+      "orderItemId": "258",
+      "afterSaleId": "76",
+      "orderHttp": 200,
+      "items": [
+        {
+          "orderItemId": "258",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "unitPrice": "8.00",
+          "quantity": "1",
+          "lineAmount": "8.00",
+          "afterSaleId": null
+        }
+      ]
+    },
+    "result": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "76",
+          "orderId": "253",
+          "orderNo": "a9120009-7083-45b2-89a9-3f5b062972e6",
+          "orderItemId": "258",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "manual-restock",
+          "description": "C033",
+          "images": [],
+          "status": "PROCESSED",
+          "submittedAt": "2026-12-09T10:11:25.578207",
+          "result": "RETURN",
+          "processedAt": "2026-12-09T10:11:25.830509",
+          "refund": null
+        }
+      }
+    ],
+    "after": {
+      "id": 2,
+      "name": "C030-在售足库存-5",
+      "stock": "5",
+      "status": "OFFLINE",
+      "offline_reason": "MANUAL"
+    }
+  }
+}

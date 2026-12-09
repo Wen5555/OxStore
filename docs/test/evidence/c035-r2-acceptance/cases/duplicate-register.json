@@ -1,0 +1,16 @@
+{
+  "afterSaleId": "3",
+  "http": 409,
+  "body": {
+    "code": 41012,
+    "message": "售后结果已登记",
+    "data": null
+  },
+  "uiDup": {
+    "http": 409,
+    "code": 41012,
+    "message": "售后结果已登记"
+  },
+  "uiToast": false,
+  "firstRegisterToast": "ok"
+}

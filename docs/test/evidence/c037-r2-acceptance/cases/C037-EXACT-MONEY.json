@@ -1,0 +1,200 @@
+{
+  "place": {
+    "orderId": "26",
+    "totalAmount": null,
+    "raw": {
+      "http": 201,
+      "response": {
+        "code": 0,
+        "message": "下单成功",
+        "data": {
+          "orderId": "26",
+          "orderNo": "dc7c52a8-61b8-41b0-bfa3-590f6ad604d5",
+          "customerId": "1",
+          "status": "PENDING_PAYMENT",
+          "items": [
+            {
+              "orderItemId": "26",
+              "productId": "1",
+              "productName": "C030-在售足库存-10",
+              "unitPrice": "12.50",
+              "quantity": "3",
+              "lineAmount": "37.50",
+              "afterSaleId": null
+            }
+          ],
+          "totalAmount": "37.50",
+          "createdAt": "2026-12-09T14:49:16.662473",
+          "cancelledBy": null,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "allowedActions": [
+            "PAY",
+            "CANCEL"
+          ],
+          "contractVersion": "C",
+          "deliveryAddress": {
+            "recipient": "测买家A",
+            "phone": "13803001001",
+            "region": "浙江省杭州市拱墅区",
+            "detail": "C030默认地址1号"
+          },
+          "paidAt": null,
+          "payment": {
+            "status": "UNPAID",
+            "method": null,
+            "paidAt": null,
+            "activeAttempt": null
+          },
+          "refunds": [],
+          "hasAfterSale": false,
+          "logistics": null
+        }
+      },
+      "tokenA": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjMDMwX2J1eWVyX2EiLCJ1c2VySWQiOjEsInJvbGUiOiJDVVNUT01FUiIsImlhdCI6MTc5Njc5ODk1NiwiZXhwIjoxNzk2ODA2MTU2fQ.cyL8yxS2Cwgaj81DNqRUW4HyuLzv50fTHkGMwvmox_pQltkA8IWUKY7QwyV3E3HWRk6pryqNnJrnYXMnLZBw2Q",
+      "addressId": "1",
+      "orderId": "26",
+      "note": "status must be 待支付 same instant; C-000 addressId required"
+    },
+    "http": 201
+  },
+  "api": {
+    "http": 200,
+    "totalAmount": "37.50",
+    "unitPrice": "12.50",
+    "lineAmount": "37.50"
+  },
+  "db": {
+    "order": {
+      "id": 26,
+      "order_no": "dc7c52a8-61b8-41b0-bfa3-590f6ad604d5",
+      "status": "PENDING_PAYMENT",
+      "total_amount": "37.50",
+      "paid_at": null,
+      "cancelled_at": null,
+      "cancelled_by": null,
+      "active_payment_attempt_id": null,
+      "contract_version": "C"
+    },
+    "items": [
+      {
+        "id": 26,
+        "product_id": 1,
+        "quantity_snapshot": "3",
+        "unit_price_snapshot": "12.50",
+        "line_amount_snapshot": "37.50"
+      }
+    ],
+    "payment_success": {
+      "amount": "37.50",
+      "method": "ALIPAY"
+    }
+  },
+  "types": {
+    "shop_order.total_amount": {
+      "COLUMN_TYPE": "longtext",
+      "DATA_TYPE": "longtext"
+    },
+    "order_item.unit_price_snapshot": {
+      "COLUMN_TYPE": "decimal(10,2)",
+      "DATA_TYPE": "decimal"
+    },
+    "order_item.line_amount_snapshot": {
+      "COLUMN_TYPE": "longtext",
+      "DATA_TYPE": "longtext"
+    },
+    "payment_success.amount": {
+      "COLUMN_TYPE": "longtext",
+      "DATA_TYPE": "longtext"
+    },
+    "refund_record.amount": {
+      "COLUMN_TYPE": "longtext",
+      "DATA_TYPE": "longtext"
+    },
+    "product.price": {
+      "COLUMN_TYPE": "decimal(10,2)",
+      "DATA_TYPE": "decimal"
+    }
+  },
+  "raw_json_flags": {
+    "total_as_string": true,
+    "unit_as_string": true,
+    "line_as_string": true
+  },
+  "frontend_static": {
+    "money_string_declared": true,
+    "number_arith_hits": [],
+    "files": [
+      {
+        "path": "frontend/src/types/challengeB.ts",
+        "has_MoneyString": true,
+        "totalAmount_as_string_render": true
+      },
+      {
+        "path": "frontend/src/types/challengeC.ts",
+        "has_MoneyString": false,
+        "totalAmount_as_string_render": false
+      },
+      {
+        "path": "frontend/src/pages/buyer/BuyerPaymentPage.tsx",
+        "has_MoneyString": false,
+        "totalAmount_as_string_render": true
+      },
+      {
+        "path": "frontend/src/pages/buyer/BuyerHistoryPage.tsx",
+        "has_MoneyString": false,
+        "totalAmount_as_string_render": true
+      },
+      {
+        "path": "frontend/src/pages/buyer/BuyerCartPage.tsx",
+        "has_MoneyString": false,
+        "totalAmount_as_string_render": true
+      },
+      {
+        "path": "frontend/src/pages/admin/AdminOrdersPage.tsx",
+        "has_MoneyString": false,
+        "totalAmount_as_string_render": true
+      },
+      {
+        "path": "frontend/src/pages/admin/AdminAfterSalesPage.tsx",
+        "has_MoneyString": false,
+        "totalAmount_as_string_render": false
+      }
+    ],
+    "ok": true
+  },
+  "pay": {
+    "create": [
+      201,
+      {
+        "code": 0,
+        "message": "支付处理中",
+        "data": {
+          "attemptId": "13",
+          "orderId": "26",
+          "method": "ALIPAY",
+          "status": "PROCESSING",
+          "createdAt": "2026-12-09T14:49:17.071351",
+          "finishedAt": null
+        }
+      }
+    ],
+    "simulate": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "attemptId": "13",
+          "orderId": "26",
+          "method": "ALIPAY",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T14:49:17.071351",
+          "finishedAt": "2026-12-09T14:49:17.165883"
+        }
+      }
+    ],
+    "attemptId": "13"
+  },
+  "raw_excerpt": "{\"code\":0,\"message\":\"ok\",\"data\":{\"orderId\":\"26\",\"orderNo\":\"dc7c52a8-61b8-41b0-bfa3-590f6ad604d5\",\"customerId\":\"1\",\"status\":\"PAID\",\"items\":[{\"orderItemId\":\"26\",\"productId\":\"1\",\"productName\":\"C030-在售足库存-10\",\"unitPrice\":\"12.50\",\"quantity\":\"3\",\"lineAmount\":\"37.50\",\"afterSaleId\":null}],\"totalAmount\":\"37.50\",\"createdAt\":\"2026-12-09T14:49:16.662473\",\"cancelledBy\":null,\"cancelledAt\":null,\"cancelReason\":null,\"allowedActions\":[\"CANCEL\"],\"contractVersion\":\"C\",\"deliveryAddress\":{\"recipient\":\"测买家A\",\"phone\":\"13803001001\",\"region\":\"浙江省杭州市拱墅区\",\"detail\":\"C030默认地址1号\"},\"paidAt\":\"2026-12-09T14:49:17.165883\",\"payment\":{\"status\":\"PAID\",\"method\":\"ALIPAY\",\"paidAt\":\"2026-12-09T14:49:17.165883\",\"activeAttempt\":{\"attemptId\":\"13\",\"orderId\":\"26\",\"method\":\"ALIPAY\",\"status\":\"SUCCEEDED\",\"createdAt\":\"2026-12-09T14:49:17.0"
+}

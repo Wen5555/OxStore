@@ -1,0 +1,158 @@
+{
+  "ship": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "299",
+        "orderNo": "fd6ce516-efb3-4f0f-b810-83595456cb81",
+        "customerId": "1",
+        "status": "SHIPPED",
+        "items": [
+          {
+            "orderItemId": "310",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          },
+          {
+            "orderItemId": "311",
+            "productId": "2",
+            "productName": "C030-在售足库存-5",
+            "unitPrice": "8.00",
+            "quantity": "1",
+            "lineAmount": "8.00",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "20.50",
+        "createdAt": "2026-12-09T11:09:03.915087",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "VIEW_LOGISTICS",
+          "CORRECT_TRACKING",
+          "CANCEL"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": "2026-12-09T11:09:04.196967",
+        "payment": {
+          "status": "PAID",
+          "method": "ALIPAY",
+          "paidAt": "2026-12-09T11:09:04.196967",
+          "activeAttempt": {
+            "attemptId": "238",
+            "orderId": "299",
+            "method": "ALIPAY",
+            "status": "SUCCEEDED",
+            "createdAt": "2026-12-09T11:09:04.175205",
+            "finishedAt": "2026-12-09T11:09:04.196967"
+          }
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": {
+          "carrierCode": "SF",
+          "carrierName": "é¡ºä¸°",
+          "trackingNo": "SF-AC2-1",
+          "status": null,
+          "statusTime": null,
+          "exceptionMessage": null
+        }
+      }
+    }
+  ],
+  "total_before": "20.50",
+  "order": {
+    "id": 299,
+    "order_no": "fd6ce516-efb3-4f0f-b810-83595456cb81",
+    "status": "SHIPPED",
+    "total_amount": "20.50",
+    "paid_at": "2026-12-09 11:09:04.196967",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "测买家A",
+    "delivery_phone": "13803001001",
+    "delivery_region": "浙江省杭州市拱墅区",
+    "delivery_detail": "C030默认地址1号",
+    "contract_version": "C"
+  },
+  "detail": {
+    "orderId": "299",
+    "orderNo": "fd6ce516-efb3-4f0f-b810-83595456cb81",
+    "customerId": "1",
+    "status": "SHIPPED",
+    "items": [
+      {
+        "orderItemId": "310",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      },
+      {
+        "orderItemId": "311",
+        "productId": "2",
+        "productName": "C030-在售足库存-5",
+        "unitPrice": "8.00",
+        "quantity": "1",
+        "lineAmount": "8.00",
+        "afterSaleId": null
+      }
+    ],
+    "totalAmount": "20.50",
+    "createdAt": "2026-12-09T11:09:03.915087",
+    "cancelledBy": null,
+    "cancelledAt": null,
+    "cancelReason": null,
+    "allowedActions": [
+      "CONFIRM_RECEIPT",
+      "VIEW_LOGISTICS",
+      "APPLY_AFTER_SALE"
+    ],
+    "contractVersion": "C",
+    "deliveryAddress": {
+      "recipient": "测买家A",
+      "phone": "13803001001",
+      "region": "浙江省杭州市拱墅区",
+      "detail": "C030默认地址1号"
+    },
+    "paidAt": "2026-12-09T11:09:04.196967",
+    "payment": {
+      "status": "PAID",
+      "method": "ALIPAY",
+      "paidAt": "2026-12-09T11:09:04.196967",
+      "activeAttempt": {
+        "attemptId": "238",
+        "orderId": "299",
+        "method": "ALIPAY",
+        "status": "SUCCEEDED",
+        "createdAt": "2026-12-09T11:09:04.175205",
+        "finishedAt": "2026-12-09T11:09:04.196967"
+      }
+    },
+    "refunds": [],
+    "hasAfterSale": false,
+    "logistics": {
+      "carrierCode": "SF",
+      "carrierName": "é¡ºä¸°",
+      "trackingNo": "SF-AC2-1",
+      "status": null,
+      "statusTime": null,
+      "exceptionMessage": null
+    }
+  }
+}

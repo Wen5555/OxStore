@@ -1,0 +1,143 @@
+{
+  "evidence_dir": "runs/c034/20261209-103043",
+  "task": "C-034",
+  "counts": {
+    "PASS": 16,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "results": [
+    {
+      "case_id": "SEQ-C01-a_first",
+      "status": "PASS",
+      "detail": "winner=A status=CANCELLED success_rows=0 refunds=0 stock=10->10 a=200 b=409",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C01-a_first.json",
+      "note": "SEQ-C01 cancel vs simulate-result; unpaid cancel => restock once no refund; pay-first => PAID",
+      "ts": "2026-12-09T10:30:45+08:00"
+    },
+    {
+      "case_id": "SEQ-C01-b_first",
+      "status": "PASS",
+      "detail": "winner=B status=PAID success_rows=1 refunds=0 stock=10->9 a=409 b=200",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C01-b_first.json",
+      "note": "SEQ-C01 cancel vs simulate-result; unpaid cancel => restock once no refund; pay-first => PAID",
+      "ts": "2026-12-09T10:30:46+08:00"
+    },
+    {
+      "case_id": "SEQ-C01-simultaneous",
+      "status": "PASS",
+      "detail": "winner=B status=PAID success_rows=1 refunds=0 stock=10->9 a=409 b=200",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C01-simultaneous.json",
+      "note": "SEQ-C01 cancel vs simulate-result; unpaid cancel => restock once no refund; pay-first => PAID",
+      "ts": "2026-12-09T10:30:47+08:00"
+    },
+    {
+      "case_id": "SEQ-C02-a_first",
+      "status": "PASS",
+      "detail": "winner=A status=SHIPPED as_rows=1 refunds=0 a=201:ok b=409:订单已有售后申请，不可取消",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C02-a_first.json",
+      "note": "SEQ-C02 aftersale vs seller cancel; one winner; stock follows final result once",
+      "ts": "2026-12-09T10:30:49+08:00"
+    },
+    {
+      "case_id": "SEQ-C02-b_first",
+      "status": "PASS",
+      "detail": "winner=B status=CANCELLED as_rows=0 refunds=1 a=409:订单已取消 b=200:ok",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C02-b_first.json",
+      "note": "SEQ-C02 aftersale vs seller cancel; one winner; stock follows final result once",
+      "ts": "2026-12-09T10:30:51+08:00"
+    },
+    {
+      "case_id": "SEQ-C02-simultaneous",
+      "status": "PASS",
+      "detail": "winner=A status=SHIPPED as_rows=1 refunds=0 a=201:ok b=409:订单已有售后申请，不可取消",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C02-simultaneous.json",
+      "note": "SEQ-C02 aftersale vs seller cancel; one winner; stock follows final result once",
+      "ts": "2026-12-09T10:30:53+08:00"
+    },
+    {
+      "case_id": "SEQ-C05-a_first",
+      "status": "PASS",
+      "detail": "winner=A status=CANCELLED refunds=1 stock=10->10 a=200 b=409",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C05-a_first.json",
+      "note": "SEQ-C05 dual cancel; refund+restock exactly once",
+      "ts": "2026-12-09T10:30:54+08:00"
+    },
+    {
+      "case_id": "SEQ-C05-b_first",
+      "status": "PASS",
+      "detail": "winner=B status=CANCELLED refunds=1 stock=10->10 a=409 b=200",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C05-b_first.json",
+      "note": "SEQ-C05 dual cancel; refund+restock exactly once",
+      "ts": "2026-12-09T10:30:55+08:00"
+    },
+    {
+      "case_id": "SEQ-C05-simultaneous",
+      "status": "PASS",
+      "detail": "winner=B status=CANCELLED refunds=1 stock=10->10 a=409 b=200",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C05-simultaneous.json",
+      "note": "SEQ-C05 dual cancel; refund+restock exactly once",
+      "ts": "2026-12-09T10:30:56+08:00"
+    },
+    {
+      "case_id": "SEQ-C06-a_first",
+      "status": "PASS",
+      "detail": "winner=A status=CANCELLED refunds=1 a=200:ok b=409:订单已取消，不可发货",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C06-a_first.json",
+      "note": "SEQ-C06 cancel vs SHIP at PREPARED; single terminal outcome",
+      "ts": "2026-12-09T10:30:58+08:00"
+    },
+    {
+      "case_id": "SEQ-C06-b_first",
+      "status": "PASS",
+      "detail": "winner=B status=SHIPPED refunds=0 a=409:订单已开始发货，不可取消 b=200:ok",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C06-b_first.json",
+      "note": "SEQ-C06 cancel vs SHIP at PREPARED; single terminal outcome",
+      "ts": "2026-12-09T10:31:00+08:00"
+    },
+    {
+      "case_id": "SEQ-C06-simultaneous",
+      "status": "PASS",
+      "detail": "winner=A status=CANCELLED refunds=1 a=200:ok b=409:订单已取消，不可发货",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C06-simultaneous.json",
+      "note": "SEQ-C06 cancel vs SHIP at PREPARED; single terminal outcome",
+      "ts": "2026-12-09T10:31:02+08:00"
+    },
+    {
+      "case_id": "SEQ-C03-AC1-BND",
+      "status": "PASS",
+      "detail": "still_open=True system=SYSTEM stock=10->10 refunds=0",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C03-AC1-BND.json",
+      "note": "C-046 boundary workaround (no POST /api/test/clock); official 24h config untouched",
+      "ts": "2026-12-09T10:31:09+08:00"
+    },
+    {
+      "case_id": "SEQ-C03-AC2-BND",
+      "status": "PASS",
+      "detail": "system=SYSTEM status=CANCELLED stock=10->10",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C03-AC2-BND.json",
+      "note": "already-past-due boundary order cancelled by ChallengeCJobs",
+      "ts": "2026-12-09T10:31:15+08:00"
+    },
+    {
+      "case_id": "SEQ-C03-AC3-BND",
+      "status": "PASS",
+      "detail": "status=PAID cancelled_at=None stock=10->9",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-C03-AC3-BND.json",
+      "note": "paid order past 24h wall must not be unpaid-timeout cancelled",
+      "ts": "2026-12-09T10:31:27+08:00"
+    },
+    {
+      "case_id": "SEQ-TOOL-barrier_runner-SEQ-C05",
+      "status": "PASS",
+      "detail": "barrier_runner_rc=0 status=CANCELLED refunds=1",
+      "evidence": "docs/test/evidence/c034-r2-acceptance/cases/SEQ-TOOL-barrier_runner-SEQ-C05.json",
+      "note": "Official barrier_runner.py invoked; DB invariants checked after",
+      "ts": "2026-12-09T10:31:28+08:00"
+    }
+  ],
+  "scope_note": "SEQ-C01/C02/C05/C06 controlled races + SEQ-C03 C-046 boundary workaround; real MySQL snapshots",
+  "sut_sha": "64e7680bd2e5a5f48d3ca9460a9ca0b404625654",
+  "branch": "docs/c030-align-c000",
+  "base_url": "https://127.0.0.1:8443"
+}

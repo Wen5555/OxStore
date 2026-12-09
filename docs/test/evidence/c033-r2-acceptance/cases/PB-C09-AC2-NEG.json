@@ -1,0 +1,18 @@
+{
+  "blank_title": [
+    400,
+    {
+      "code": 41011,
+      "message": "请填写标题",
+      "data": null
+    }
+  ],
+  "missing_title": [
+    400,
+    {
+      "code": 41011,
+      "message": "请填写标题",
+      "data": null
+    }
+  ]
+}

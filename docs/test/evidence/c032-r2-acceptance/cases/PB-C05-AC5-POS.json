@@ -1,0 +1,26 @@
+{
+  "correct": {
+    "http": 200,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "carrierCode": "SF",
+        "carrierName": "é¡ºä¸°",
+        "trackingNo": "NEW-TRACK",
+        "status": null,
+        "statusTime": null,
+        "exceptionMessage": null
+      }
+    }
+  },
+  "logistics": {
+    "id": 138,
+    "order_id": 307,
+    "carrier_code": "SF",
+    "tracking_no": "NEW-TRACK",
+    "status": null,
+    "status_time": null,
+    "exception_message": null
+  }
+}

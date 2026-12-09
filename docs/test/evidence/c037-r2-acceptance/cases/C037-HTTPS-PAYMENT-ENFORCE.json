@@ -1,0 +1,62 @@
+{
+  "http_plain": [
+    400,
+    {
+      "code": 40002,
+      "message": "请通过HTTPS支付",
+      "data": null
+    }
+  ],
+  "http_forged_xff": [
+    400,
+    {
+      "code": 40002,
+      "message": "请通过HTTPS支付",
+      "data": null
+    }
+  ],
+  "https_pay": {
+    "create": [
+      201,
+      {
+        "code": 0,
+        "message": "支付处理中",
+        "data": {
+          "attemptId": "11",
+          "orderId": "23",
+          "method": "ALIPAY",
+          "status": "PROCESSING",
+          "createdAt": "2026-12-09T14:49:03.021827",
+          "finishedAt": null
+        }
+      }
+    ],
+    "simulate": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "attemptId": "11",
+          "orderId": "23",
+          "method": "ALIPAY",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T14:49:03.021827",
+          "finishedAt": "2026-12-09T14:49:03.056738"
+        }
+      }
+    ],
+    "attemptId": "11"
+  },
+  "order": {
+    "id": 23,
+    "order_no": "f35dd193-831f-4f33-8dd5-bb41f97ff165",
+    "status": "PAID",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 14:49:03.056738",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 11,
+    "contract_version": "C"
+  }
+}

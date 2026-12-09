@@ -1,0 +1,28 @@
+{
+  "pay_create": [
+    201,
+    {
+      "code": 0,
+      "message": "支付处理中",
+      "data": {
+        "attemptId": "64",
+        "orderId": "81",
+        "method": "ALIPAY",
+        "status": "PROCESSING",
+        "createdAt": "2026-12-08T23:11:02.334597",
+        "finishedAt": null
+      }
+    }
+  ],
+  "order": {
+    "id": 81,
+    "order_no": "3e7f7ded-7a80-448b-a89b-087c52da69d7",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 64,
+    "contract_version": "C"
+  }
+}

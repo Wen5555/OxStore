@@ -19,6 +19,7 @@ from c030_common import (
     login_customer,
     login_seller,
     new_idem_key,
+    urlopen as c030_urlopen,
 )
 
 FIXTURE_IDS = ROOT / "runs" / "fixture-ids.json"
@@ -113,17 +114,27 @@ def checkout_submit(
     confirmation_token: str | None = None,
     cart_item_ids: list[str] | None = None,
     idem: str | None = None,
+    address_id: str | None = None,
 ) -> dict:
-    """helper:checkout_submit — confirm if needed then POST /api/me/orders."""
+    """helper:checkout_submit — confirm if needed then POST /api/me/orders (C-000 addressId)."""
     if confirmation_token is None:
         if not cart_item_ids:
             raise RuntimeError("checkout_submit needs confirmation_token or cart_item_ids")
         confirmation_token = checkout_confirm(env, token, cart_item_ids)["confirmationToken"]
     key = idem or new_idem_key()
+    payload = {"confirmationToken": confirmation_token}
+    if address_id is None:
+        try:
+            fx = load_fixtures()
+            address_id = (fx.get("addresses") or {}).get("ADDR-A-DEFAULT")
+        except Exception:
+            address_id = None
+    if address_id:
+        payload["addressId"] = address_id
     code, body = http_json(
         "POST",
         f"{base_url(env)}/api/me/orders",
-        {"confirmationToken": confirmation_token},
+        payload,
         auth_headers(token, key),
     )
     return {
@@ -200,10 +211,14 @@ def advance_to(env: dict, order_id: str, status: str, seller_token: str | None =
         raise RuntimeError(f"order already {current}, cannot advance to {status}")
     for step_status in chain[cur_idx + 1 : target_idx + 1]:
         action, expected = actions[step_status]
+        payload = {"action": action, "expectedStatus": expected}
+        if action == "SHIP":
+            payload["carrierCode"] = "SF"
+            payload["trackingNo"] = "SF1234567890"
         code, body = http_json(
             "POST",
             f"{base_url(env)}/api/admin/orders/{order_id}/actions",
-            {"action": action, "expectedStatus": expected},
+            payload,
             auth_headers(token),
         )
         require_ok(f"advance {action}", code, body)
@@ -308,6 +323,189 @@ def submit(env: dict, token: str, confirmation_token: str, idem: str | None = No
     return checkout_submit(env, token, confirmation_token=confirmation_token, idem=idem)
 
 
+
+def place_awaiting_payment(env: dict, product: str = "P-ON-10", qty: str = "1", address_code: str = "ADDR-A-DEFAULT") -> dict:
+    """Create order that must land in 待支付. Requires addressId (C-000)."""
+    tokens = ensure_tokens(env)
+    token = tokens["A"]
+    fx = load_fixtures()
+    address_id = (fx.get("addresses") or {}).get(address_code) or (fx.get("addresses") or {}).get("ADDR-A-DEFAULT")
+    if not address_id:
+        raise RuntimeError(
+            f"Missing address fixture {address_code}. Run prepare_fixtures.py (POST /api/me/addresses)."
+        )
+    cart = cart_add(env, token, product, qty)
+    conf = checkout_confirm(env, token, [cart["cartItemId"]])
+    body = {"confirmationToken": conf["confirmationToken"], "addressId": address_id}
+    code, resp = http_json(
+        "POST",
+        f"{base_url(env)}/api/me/orders",
+        body,
+        auth_headers(token, new_idem_key()),
+    )
+    return {
+        "http": code,
+        "response": resp,
+        "tokenA": token,
+        "addressId": address_id,
+        "orderId": ((resp or {}).get("data") or {}).get("orderId") or ((resp or {}).get("data") or {}).get("id")
+        if isinstance(resp, dict) else None,
+        "note": "status must be 待支付 same instant; C-000 addressId required",
+    }
+
+
+def pay_success(env: dict, order_id: str, method: str = "ALIPAY") -> dict:
+    """Simulated pay success via C-000 simulate-result (HTTPS required when PAYMENT_REQUIRE_HTTPS=true)."""
+    token = ensure_tokens(env)["A"]
+    base = base_url(env)
+    code1, body1 = http_json(
+        "POST",
+        f"{base}/api/me/orders/{order_id}/payments",
+        {"method": method},
+        auth_headers(token, new_idem_key()),
+    )
+    attempt_id = None
+    if isinstance(body1, dict):
+        data = body1.get("data") or {}
+        attempt_id = data.get("attemptId") or data.get("paymentId") or data.get("id")
+    code2, body2 = (None, None)
+    if attempt_id:
+        code2, body2 = http_json(
+            "POST",
+            f"{base}/api/me/orders/{order_id}/payments/{attempt_id}/simulate-result",
+            {"outcome": "SUCCESS"},
+            auth_headers(token),
+        )
+    return {
+        "create": (code1, body1),
+        "simulate": (code2, body2),
+        "attemptId": attempt_id,
+        "note": "C-000 §3 method + simulate-result outcome",
+    }
+
+
+def get_payment(env: dict, order_id: str, token: str | None = None) -> dict:
+    """GET /api/me/orders/{orderId}/payment — read local payment fact only."""
+    token = token or ensure_tokens(env)["A"]
+    code, body = http_json(
+        "GET",
+        f"{base_url(env)}/api/me/orders/{order_id}/payment",
+        headers=auth_headers(token),
+    )
+    return {"http": code, "response": body}
+
+
+def list_carriers(env: dict, token: str | None = None) -> dict:
+    """GET /api/logistics/carriers"""
+    token = token or ensure_tokens(env)["A"]
+    code, body = http_json(
+        "GET",
+        f"{base_url(env)}/api/logistics/carriers",
+        headers=auth_headers(token),
+    )
+    return {"http": code, "response": body}
+
+
+def correct_tracking_number(env: dict, order_id: str, tracking_no: str, token: str | None = None) -> dict:
+    """PUT /api/admin/orders/{orderId}/tracking-number"""
+    token = token or ensure_tokens(env)["S"]
+    code, body = http_json(
+        "PUT",
+        f"{base_url(env)}/api/admin/orders/{order_id}/tracking-number",
+        {"trackingNo": tracking_no},
+        auth_headers(token),
+    )
+    return {"http": code, "response": body}
+
+
+def upload_after_sale_attachment(env: dict, file_path: str | Path, token: str | None = None) -> dict:
+    """POST /api/me/after-sale-attachments (multipart field file)."""
+    import mimetypes
+    from urllib import error, request as urlrequest
+
+    token = token or ensure_tokens(env)["A"]
+    path = Path(file_path)
+    boundary = f"----C030{uuid.uuid4().hex}"
+    data = path.read_bytes()
+    ctype = mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+    body = bytearray()
+    body.extend(f"--{boundary}\r\n".encode())
+    body.extend(
+        f'Content-Disposition: form-data; name="file"; filename="{path.name}"\r\n'.encode()
+    )
+    body.extend(f"Content-Type: {ctype}\r\n\r\n".encode())
+    body.extend(data)
+    body.extend(b"\r\n")
+    body.extend(f"--{boundary}--\r\n".encode())
+    hdrs = {**auth_headers(token), "Content-Type": f"multipart/form-data; boundary={boundary}"}
+    req = urlrequest.Request(
+        f"{base_url(env)}/api/me/after-sale-attachments",
+        data=bytes(body),
+        headers=hdrs,
+        method="POST",
+    )
+    try:
+        with c030_urlopen(req, timeout=60) as resp:
+            raw = resp.read().decode("utf-8")
+            parsed = json.loads(raw) if raw else None
+            return {"http": resp.status, "response": parsed}
+    except error.HTTPError as e:
+        raw = e.read().decode("utf-8", errors="replace")
+        try:
+            parsed = json.loads(raw) if raw else None
+        except json.JSONDecodeError:
+            parsed = {"raw": raw}
+        return {"http": e.code, "response": parsed}
+
+
+def advance_to_shipped(
+    env: dict,
+    order_id: str,
+    carrier_code: str = "SF",
+    tracking_no: str = "SF1234567890",
+) -> dict:
+    """CONFIRM→PREPARE→SHIP with C-000 logistics fields carrierCode+trackingNo."""
+    token = ensure_tokens(env)["S"]
+    base = base_url(env)
+    out = []
+    for action, expected, extra in [
+        ("CONFIRM", "PAID", {}),
+        ("PREPARE", "CONFIRMED", {}),
+        ("SHIP", "PREPARED", {"carrierCode": carrier_code, "trackingNo": tracking_no}),
+    ]:
+        body = {"action": action, "expectedStatus": expected, **extra}
+        out.append(http_json("POST", f"{base}/api/admin/orders/{order_id}/actions", body, auth_headers(token)))
+    return {"steps": out, "note": "C-000 SHIP requires carrierCode+trackingNo"}
+
+
+def run_unpaid_timeout_scan(env: dict) -> dict:
+    """No manual scan HTTP in C-000. Document workaround only — do not invent endpoint."""
+    return {
+        "http": None,
+        "response": None,
+        "available": False,
+        "note": (
+            "C-000 未定义 POST /api/admin/jobs/unpaid-timeout/run。"
+            "改用 C-046 add-boundary-order --due-in-seconds N，等待 ChallengeCJobs 扫描"
+            "（C_JOBS_DELAY_MS）或写命令到期兜底。"
+        ),
+    }
+
+
+def set_test_clock(env: dict, now_iso: str) -> dict:
+    """No test-clock HTTP in C-000. Official timer ≠ editing created_at on a page."""
+    return {
+        "http": None,
+        "response": None,
+        "available": False,
+        "requestedNow": now_iso,
+        "note": (
+            "C-000 未定义 POST /api/test/clock。"
+            "24h 边界用 C-046 add-boundary-order（SQL 直插 created_at）；"
+            "禁止改正式 24h 常量；禁止页面改 created_at 充当官方计时。"
+        ),
+    }
+
 HELPERS = {
     "place_order": place_order,
     "cart_qty": cart_qty,
@@ -323,89 +521,14 @@ HELPERS = {
     "cancel_restock_matrix": cancel_restock_matrix,
     "confirm": confirm,
     "submit": submit,
+    # C-000 aligned
+    "place_awaiting_payment": place_awaiting_payment,
+    "pay_success": pay_success,
+    "advance_to_shipped": advance_to_shipped,
+    "run_unpaid_timeout_scan": run_unpaid_timeout_scan,
+    "set_test_clock": set_test_clock,
+    "get_payment": get_payment,
+    "list_carriers": list_carriers,
+    "correct_tracking_number": correct_tracking_number,
+    "upload_after_sale_attachment": upload_after_sale_attachment,
 }
-
-
-def place_awaiting_payment(env: dict, product: str = "P-ON-10", qty: str = "1", address_code: str = "ADDR-A-DEFAULT") -> dict:
-    """Create order that must land in 待支付. Address field pending C-000."""
-    tokens = ensure_tokens(env)
-    token = tokens["A"]
-    # Address: prefer fixture id; creation path pending C-000
-    fx = load_fixtures()
-    address_id = (fx.get("addresses") or {}).get(address_code) or (fx.get("addresses") or {}).get("ADDR-A-DEFAULT")
-    cart = cart_add(env, token, product, qty)
-    conf = checkout_confirm(env, token, [cart["cartItemId"]])
-    body = {"confirmationToken": conf["confirmationToken"]}
-    if address_id:
-        body["addressId"] = address_id  # field name 待 C-000
-    code, resp = http_json(
-        "POST",
-        f"{base_url(env)}/api/me/orders",
-        body,
-        auth_headers(token, new_idem_key()),
-    )
-    # Until C endpoints exist this may fail — callers must treat as blocked, not pass.
-    return {"http": code, "response": resp, "tokenA": token, "addressId": address_id, "note": "status must be 待支付 same instant; path fields 待 C-000"}
-
-
-def pay_success(env: dict, order_id: str, channel: str = "ALIPAY") -> dict:
-    """Intent helper for simulated pay success. Endpoint 待 C-000."""
-    token = ensure_tokens(env)["A"]
-    base = base_url(env)
-    code1, body1 = http_json(
-        "POST",
-        f"{base}/api/me/orders/{order_id}/payments",
-        {"channel": channel},
-        auth_headers(token, new_idem_key()),
-    )
-    payment_id = None
-    if isinstance(body1, dict):
-        payment_id = (body1.get("data") or {}).get("paymentId") or (body1.get("data") or {}).get("id")
-    code2, body2 = (None, None)
-    if payment_id:
-        code2, body2 = http_json(
-            "POST",
-            f"{base}/api/me/orders/{order_id}/payments/{payment_id}/simulate",
-            {"result": "SUCCESS"},
-            auth_headers(token),
-        )
-    return {"create": (code1, body1), "simulate": (code2, body2), "note": "待 C-000 契约确认"}
-
-
-def advance_to_shipped(env: dict, order_id: str, carrier: str = "SF", waybill: str = "SF1234567890") -> dict:
-    """CONFIRM→PREPARE→SHIP with logistics fields. SHIP body 待 C-000."""
-    token = ensure_tokens(env)["S"]
-    base = base_url(env)
-    out = []
-    for action, expected, extra in [
-        ("CONFIRM", "PAID", {}),
-        ("PREPARE", "CONFIRMED", {}),
-        ("SHIP", "PREPARED", {"carrier": carrier, "waybill": waybill}),
-    ]:
-        body = {"action": action, "expectedStatus": expected, **extra}
-        out.append(http_json("POST", f"{base}/api/admin/orders/{order_id}/actions", body, auth_headers(token)))
-    return {"steps": out, "note": "enum names 待 C-000; SHIP requires carrier+waybill"}
-
-
-def run_unpaid_timeout_scan(env: dict) -> dict:
-    """Trigger unpaid timeout scanner. 待 C-000/C-010."""
-    token = ensure_tokens(env)["S"]
-    code, body = http_json(
-        "POST",
-        f"{base_url(env)}/api/admin/jobs/unpaid-timeout/run",
-        {},
-        auth_headers(token),
-    )
-    return {"http": code, "response": body, "note": "待 C-000；配合 test clock"}
-
-
-def set_test_clock(env: dict, now_iso: str) -> dict:
-    """Inject test clock. Official timer ≠ editing created_at on a page."""
-    token = ensure_tokens(env)["S"]
-    code, body = http_json(
-        "POST",
-        f"{base_url(env)}/api/test/clock",
-        {"now": now_iso},
-        auth_headers(token),
-    )
-    return {"http": code, "response": body, "note": "仅测试库；待 C-000/C-010"}

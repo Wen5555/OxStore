@@ -1,0 +1,61 @@
+{
+  "aftersale": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "46",
+        "orderId": "213",
+        "orderNo": "1c2f3417-134f-4bc8-aadb-9be54f2481eb",
+        "orderItemId": "216",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "race",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:16.169209",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "216",
+    "afterSaleId": "46",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "216",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "cancel": [
+    409,
+    {
+      "code": 41006,
+      "message": "订单已有售后申请，不可取消",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 213,
+    "order_no": "1c2f3417-134f-4bc8-aadb-9be54f2481eb",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 10:10:15.371640",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 164,
+    "contract_version": "C"
+  }
+}

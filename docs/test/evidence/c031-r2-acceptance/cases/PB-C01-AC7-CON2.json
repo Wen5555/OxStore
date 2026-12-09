@@ -1,0 +1,107 @@
+{
+  "cancel": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "78",
+        "orderNo": "afd4d716-b835-4f83-ac75-2c7bdc061adc",
+        "customerId": "1",
+        "status": "CANCELLED",
+        "items": [
+          {
+            "orderItemId": "78",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-08T23:10:58.000736",
+        "cancelledBy": "CUSTOMER",
+        "cancelledAt": "2026-12-08T23:10:58.599956",
+        "cancelReason": "C031",
+        "allowedActions": [],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": "2026-12-08T23:10:58.307297",
+        "payment": {
+          "status": "PAID",
+          "method": "ALIPAY",
+          "paidAt": "2026-12-08T23:10:58.307297",
+          "activeAttempt": {
+            "attemptId": "61",
+            "orderId": "78",
+            "method": "ALIPAY",
+            "status": "SUCCEEDED",
+            "createdAt": "2026-12-08T23:10:58.283947",
+            "finishedAt": "2026-12-08T23:10:58.307297"
+          }
+        },
+        "refunds": [
+          {
+            "refundId": "1",
+            "source": "CANCELLATION",
+            "sourceId": "78",
+            "amount": "12.50",
+            "status": "REFUNDED",
+            "refundedAt": "2026-12-08T23:10:58.599956",
+            "description": "原路退回"
+          }
+        ],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    }
+  ],
+  "simulate": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "attemptId": "61",
+        "orderId": "78",
+        "method": "ALIPAY",
+        "status": "SUCCEEDED",
+        "createdAt": "2026-12-08T23:10:58.283947",
+        "finishedAt": "2026-12-08T23:10:58.307297"
+      }
+    }
+  ],
+  "order": {
+    "id": 78,
+    "order_no": "afd4d716-b835-4f83-ac75-2c7bdc061adc",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:10:58.307297",
+    "cancelled_at": "2026-12-08 23:10:58.599956",
+    "cancelled_by": "CUSTOMER",
+    "active_payment_attempt_id": 61,
+    "contract_version": "C"
+  },
+  "order_pay_create": [
+    201,
+    {
+      "code": 0,
+      "message": "支付处理中",
+      "data": {
+        "attemptId": "61",
+        "orderId": "78",
+        "method": "ALIPAY",
+        "status": "PROCESSING",
+        "createdAt": "2026-12-08T23:10:58.283947",
+        "finishedAt": null
+      }
+    }
+  ]
+}

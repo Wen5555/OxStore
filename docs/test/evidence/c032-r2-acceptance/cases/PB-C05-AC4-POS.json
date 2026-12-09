@@ -1,0 +1,110 @@
+{
+  "carriers": {
+    "http": 200,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": [
+        {
+          "code": "SF",
+          "name": "é¡ºä¸°"
+        },
+        {
+          "code": "ZTO",
+          "name": "ä¸­é€š"
+        },
+        {
+          "code": "YTO",
+          "name": "åœ†é€š"
+        },
+        {
+          "code": "STO",
+          "name": "ç”³é€š"
+        },
+        {
+          "code": "YD",
+          "name": "éŸµè¾¾"
+        }
+      ]
+    }
+  },
+  "ship": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "305",
+        "orderNo": "eb05a827-e605-4033-a61a-a8490107b849",
+        "customerId": "1",
+        "status": "SHIPPED",
+        "items": [
+          {
+            "orderItemId": "318",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-09T11:09:12.588552",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "VIEW_LOGISTICS",
+          "CORRECT_TRACKING",
+          "CANCEL"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": "2026-12-09T11:09:12.864041",
+        "payment": {
+          "status": "PAID",
+          "method": "ALIPAY",
+          "paidAt": "2026-12-09T11:09:12.864041",
+          "activeAttempt": {
+            "attemptId": "243",
+            "orderId": "305",
+            "method": "ALIPAY",
+            "status": "SUCCEEDED",
+            "createdAt": "2026-12-09T11:09:12.843881",
+            "finishedAt": "2026-12-09T11:09:12.864041"
+          }
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": {
+          "carrierCode": "SF",
+          "carrierName": "é¡ºä¸°",
+          "trackingNo": "SFNOFORMAT",
+          "status": null,
+          "statusTime": null,
+          "exceptionMessage": null
+        }
+      }
+    }
+  ],
+  "order": {
+    "id": 305,
+    "order_no": "eb05a827-e605-4033-a61a-a8490107b849",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:12.864041",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "测买家A",
+    "delivery_phone": "13803001001",
+    "delivery_region": "浙江省杭州市拱墅区",
+    "delivery_detail": "C030默认地址1号",
+    "contract_version": "C"
+  }
+}

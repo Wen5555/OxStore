@@ -1,0 +1,95 @@
+{
+  "confirm": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "314",
+        "orderNo": "a9ab1be2-6179-4fd2-997d-eb367debb86e",
+        "customerId": "1",
+        "status": "COMPLETED",
+        "items": [
+          {
+            "orderItemId": "327",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-09T11:09:32.233282",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "VIEW_LOGISTICS",
+          "APPLY_AFTER_SALE"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "改簿",
+          "phone": "13800004444",
+          "region": "上海市",
+          "detail": "改簿详情"
+        },
+        "paidAt": "2026-12-09T11:09:32.529858",
+        "payment": {
+          "status": "PAID",
+          "method": "ALIPAY",
+          "paidAt": "2026-12-09T11:09:32.529858",
+          "activeAttempt": {
+            "attemptId": "249",
+            "orderId": "314",
+            "method": "ALIPAY",
+            "status": "SUCCEEDED",
+            "createdAt": "2026-12-09T11:09:32.509648",
+            "finishedAt": "2026-12-09T11:09:32.529858"
+          }
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": {
+          "carrierCode": "SF",
+          "carrierName": "é¡ºä¸°",
+          "trackingNo": "LG-DONE",
+          "status": "DELIVERED",
+          "statusTime": "2026-12-09T11:09:33.349003",
+          "exceptionMessage": null
+        }
+      }
+    }
+  ],
+  "logistics": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "carrierCode": "SF",
+        "carrierName": "é¡ºä¸°",
+        "trackingNo": "LG-DONE",
+        "status": "DELIVERED",
+        "statusTime": "2026-12-09T11:09:33.349003",
+        "exceptionMessage": null
+      }
+    }
+  ],
+  "order": {
+    "id": 314,
+    "order_no": "a9ab1be2-6179-4fd2-997d-eb367debb86e",
+    "status": "COMPLETED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:32.529858",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "改簿",
+    "delivery_phone": "13800004444",
+    "delivery_region": "上海市",
+    "delivery_detail": "改簿详情",
+    "contract_version": "C"
+  }
+}

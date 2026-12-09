@@ -1,0 +1,151 @@
+{
+  "seeded": {
+    "orderId": "258",
+    "orderNo": "8897d0ed-3ce1-4282-b360-81db7b2a5f08",
+    "row": {
+      "id": 258,
+      "order_no": "8897d0ed-3ce1-4282-b360-81db7b2a5f08",
+      "status": "PLACED",
+      "contract_version": "B",
+      "created_at": "2026-12-06 10:23:00.163072",
+      "cancelled_at": null,
+      "cancelled_by": null
+    },
+    "customerId": 1,
+    "productId": 1
+  },
+  "get_me": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "258",
+        "orderNo": "8897d0ed-3ce1-4282-b360-81db7b2a5f08",
+        "customerId": "1",
+        "status": "PLACED",
+        "items": [
+          {
+            "orderItemId": "263",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-06T10:23:00.163072",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [],
+        "contractVersion": "B",
+        "deliveryAddress": null,
+        "paidAt": null,
+        "payment": {
+          "status": "UNKNOWN",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    }
+  ],
+  "get_admin": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "258",
+        "orderNo": "8897d0ed-3ce1-4282-b360-81db7b2a5f08",
+        "customerId": "1",
+        "status": "PLACED",
+        "items": [
+          {
+            "orderItemId": "263",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-06T10:23:00.163072",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [],
+        "contractVersion": "B",
+        "deliveryAddress": null,
+        "paidAt": null,
+        "payment": {
+          "status": "UNKNOWN",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    }
+  ],
+  "pay": [
+    409,
+    {
+      "code": 40911,
+      "message": "历史B订单只读",
+      "data": null
+    }
+  ],
+  "cancel": [
+    409,
+    {
+      "code": 40911,
+      "message": "历史B订单只读",
+      "data": null
+    }
+  ],
+  "confirm": [
+    409,
+    {
+      "code": 40911,
+      "message": "历史B订单只读",
+      "data": null
+    }
+  ],
+  "complete": [
+    409,
+    {
+      "code": 40911,
+      "message": "历史B订单只读",
+      "data": null
+    }
+  ],
+  "after_db": {
+    "id": 258,
+    "status": "PLACED",
+    "contract_version": "B",
+    "cancelled_at": null,
+    "cancelled_by": null
+  },
+  "dto": {
+    "contractVersion": "B",
+    "allowedActions": [],
+    "payment": {
+      "status": "UNKNOWN",
+      "method": null,
+      "paidAt": null,
+      "activeAttempt": null
+    },
+    "status": "PLACED"
+  }
+}

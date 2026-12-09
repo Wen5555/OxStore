@@ -1,0 +1,99 @@
+{
+  "evidence_dir": "runs/c036/20261209-102257",
+  "task": "C-036",
+  "counts": {
+    "PASS": 10,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "results": [
+    {
+      "case_id": "C036-V3-FAVORITES",
+      "status": "PASS",
+      "detail": "idempotent=True seller_cart=403 seller_fav=403",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-V3-FAVORITES.json",
+      "note": "Cite ChallengeBR4CartFavoriteIntegrationTest + C-000: seller cannot view cart/favorites",
+      "ts": "2026-12-09T10:22:58+08:00"
+    },
+    {
+      "case_id": "C036-V3-CART",
+      "status": "PASS",
+      "detail": "qty=3 patch=200 del=200",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-V3-CART.json",
+      "note": "V3 cart path still live; not rewritten by Challenge C",
+      "ts": "2026-12-09T10:22:58+08:00"
+    },
+    {
+      "case_id": "C036-NO-OFFLINE-PAYMENT",
+      "status": "PASS",
+      "detail": "http=400 msg=支付方式无效",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-NO-OFFLINE-PAYMENT.json",
+      "note": "Abolished B offline payment must stay rejected under C",
+      "ts": "2026-12-09T10:22:58+08:00"
+    },
+    {
+      "case_id": "C036-NO-MERCHANT-COMPLETE",
+      "status": "PASS",
+      "detail": "paid=409:订单不允许跳步、回退或重复推进 confirmed=409:订单不允许跳步、回退或重复推进",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-NO-MERCHANT-COMPLETE.json",
+      "note": "C replaces merchant-complete with buyer confirm-receipt; ChallengeCR1 asserts COMPLETE->409",
+      "ts": "2026-12-09T10:22:59+08:00"
+    },
+    {
+      "case_id": "C036-AUCTION-FIXEDPRICE-REJECT",
+      "status": "PASS",
+      "detail": "snap=409:普通商品不支持拍卖快照 bid=409:普通商品不能出价",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-AUCTION-FIXEDPRICE-REJECT.json",
+      "note": "Iteration2ApiIntegrationTest.fixedPriceProductsKeepTheIntentFlowAndRejectAuctionOperations",
+      "ts": "2026-12-09T10:22:59+08:00"
+    },
+    {
+      "case_id": "C036-AUCTION-PATH-NOT-C-SM",
+      "status": "PASS",
+      "detail": "pid=6 snap=LIVE bid=201 cart=409",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-AUCTION-PATH-NOT-C-SM.json",
+      "note": "Auction uses auction_session/bids; cart rejects AUCTION; not C fixed-price state machine",
+      "ts": "2026-12-09T10:22:59+08:00"
+    },
+    {
+      "case_id": "C036-OLD-INTENT-HISTORY-PATH",
+      "status": "PASS",
+      "detail": "history=200 fixed_intents=409:一口价旧购买意向已关闭，请查看只读归档 trade_start=404",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-OLD-INTENT-HISTORY-PATH.json",
+      "note": "C formally archives fixed-price intents; history readonly; TradeService still shared for auction — do not reopen B intent queue to pass old tests",
+      "ts": "2026-12-09T10:22:59+08:00"
+    },
+    {
+      "case_id": "C036-LEGACY-B-READONLY",
+      "status": "PASS",
+      "detail": "db=PLACED/B writes pay=409 cancel=409 act=409 complete=409 actions=[]",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-LEGACY-B-READONLY.json",
+      "note": "C-000 §7 / C-046 LEGACY_B_PLACED: readonly, no 24h cancel, no merchant-complete upgrade path",
+      "ts": "2026-12-09T10:23:06+08:00"
+    },
+    {
+      "case_id": "C036-MVN-SELECTIVE",
+      "status": "PASS",
+      "detail": "ChallengeBR4CartFavorite+CR1+AuctionSession/Repo+IntentSM+TradeHistory: Tests run: 36, Failures: 0",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-MVN-SELECTIVE.json",
+      "note": "H2 SpringBootTest; not live MySQL SUT",
+      "ts": "2026-12-09T10:27:57+08:00"
+    },
+    {
+      "case_id": "C036-MVN-ITERATION2",
+      "status": "PASS",
+      "detail": "Iteration2ApiIntegrationTest: Tests run: 12, Failures: 0 (fixed-price reject auction + auction settle/SSE)",
+      "evidence": "docs/test/evidence/c036-r2-acceptance/cases/C036-MVN-ITERATION2.json",
+      "note": "H2 SpringBootTest; not live MySQL SUT",
+      "ts": "2026-12-09T10:27:57+08:00"
+    }
+  ],
+  "scope_note": "Focused regression for C-036 done-when bullets; not a re-run of all C-030 ACs. Sources: execution/C036.md, C-000 §7, C-046 LEGACY_B_PLACED, ChallengeBR4CartFavoriteIntegrationTest, Iteration2ApiIntegrationTest auction/fixed-price, ChallengeCR1IntegrationTest COMPLETE->409.",
+  "sut_sha": "64e7680bd2e5a5f48d3ca9460a9ca0b404625654",
+  "branch": "docs/c030-align-c000",
+  "base_url": "https://127.0.0.1:8443",
+  "maven": {
+    "selective": "36 tests PASS",
+    "iteration2": "12 tests PASS"
+  }
+}

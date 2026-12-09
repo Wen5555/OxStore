@@ -1,0 +1,32 @@
+{
+  "put_delivery": [
+    500,
+    {
+      "code": 50000,
+      "message": "服务器内部错误",
+      "data": null
+    }
+  ],
+  "patch_order": [
+    405,
+    {
+      "code": 405,
+      "message": "请求方法不支持：PATCH",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 312,
+    "order_no": "e1a95ebb-3949-4898-a520-291519638c74",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "固化前",
+    "delivery_phone": "13822220001",
+    "delivery_region": "杭州",
+    "delivery_detail": "固化路1号",
+    "contract_version": "C"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "before": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "68",
+        "orderId": "245",
+        "orderNo": "7140b9f2-0060-4027-a713-0f8cbc88c144",
+        "orderItemId": "250",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "to-processed",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:11:09.956824",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    }
+  ],
+  "result": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "68",
+        "orderId": "245",
+        "orderNo": "7140b9f2-0060-4027-a713-0f8cbc88c144",
+        "orderItemId": "250",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "to-processed",
+        "description": "C033",
+        "images": [],
+        "status": "PROCESSED",
+        "submittedAt": "2026-12-09T10:11:09.956824",
+        "result": "REFUND",
+        "processedAt": "2026-12-09T10:11:10.451936",
+        "refund": {
+          "refundId": "38",
+          "source": "AFTER_SALE",
+          "sourceId": "68",
+          "amount": "12.50",
+          "status": "REFUNDED",
+          "refundedAt": "2026-12-09T10:11:10.451936",
+          "description": "原路退回"
+        }
+      }
+    }
+  ],
+  "after": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "68",
+        "orderId": "245",
+        "orderNo": "7140b9f2-0060-4027-a713-0f8cbc88c144",
+        "orderItemId": "250",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "to-processed",
+        "description": "C033",
+        "images": [],
+        "status": "PROCESSED",
+        "submittedAt": "2026-12-09T10:11:09.956824",
+        "result": "REFUND",
+        "processedAt": "2026-12-09T10:11:10.451936",
+        "refund": {
+          "refundId": "38",
+          "source": "AFTER_SALE",
+          "sourceId": "68",
+          "amount": "12.50",
+          "status": "REFUNDED",
+          "refundedAt": "2026-12-09T10:11:10.451936",
+          "description": "原路退回"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "before": {
+    "id": 319,
+    "order_no": "c88b1130-d611-4c33-acb6-ad6d28ebed73",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:42.451801",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "改簿",
+    "delivery_phone": "13800004444",
+    "delivery_region": "上海市",
+    "delivery_detail": "改簿详情",
+    "contract_version": "C"
+  },
+  "after": {
+    "id": 319,
+    "order_no": "c88b1130-d611-4c33-acb6-ad6d28ebed73",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:42.451801",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "改簿",
+    "delivery_phone": "13800004444",
+    "delivery_region": "上海市",
+    "delivery_detail": "改簿详情",
+    "contract_version": "C"
+  },
+  "logistics": {
+    "id": 146,
+    "order_id": 319,
+    "carrier_code": "SF",
+    "tracking_no": "LG-IND",
+    "status": "DELIVERED",
+    "status_time": "2026-12-09 11:09:43.265939",
+    "exception_message": null
+  }
+}
