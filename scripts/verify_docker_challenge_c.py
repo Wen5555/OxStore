@@ -162,9 +162,9 @@ class Stack:
             boundary = "c041-" + uuid.uuid4().hex
             parts = [f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
                      for k, v in (body or {}).items()]
-            for field, name, content in files:
+            for field, name, content, *ctype in files:
                 parts.append((f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{name}"\r\n'
-                              "Content-Type: application/octet-stream\r\n\r\n").encode() + content + b"\r\n")
+                              f'Content-Type: {ctype[0] if ctype else "application/octet-stream"}\r\n\r\n').encode() + content + b"\r\n")
             data = b"".join(parts) + f"--{boundary}--\r\n".encode()
             hdrs["Content-Type"] = "multipart/form-data; boundary=" + boundary
         try:
@@ -215,7 +215,7 @@ class Stack:
     def publish(self, name, stock, price="12.50"):
         fields = {"name": name, "price": price, "stock": str(stock), "category2Id": str(self.leaf_id),
                   "descriptionHtml": "<p>c041</p>"}
-        r = self.call("POST", "/api/admin/products", fields, self.seller, files=[("images", "p.png", PNG)], https=self.overlay)
+        r = self.call("POST", "/api/admin/products", fields, self.seller, files=[("images", "p.png", PNG, "image/png")], https=self.overlay)
         return str(self.must(r, 201, "publish")["productId"])
 
     def add_cart(self, token, pid, qty=1):
@@ -365,13 +365,17 @@ class Stack:
         c(f"{prefix}13", "Customer cancels a paid order: CANCELLED by CUSTOMER, full refund 12.50 recorded, payment stays PAID, stock returned once",
           cancelled.status == 200 and cancelled.data["cancelledBy"] == "CUSTOMER" and refund == "12.50:REFUNDED"
           and after["payment"]["status"] == "PAID" and int(self.stock(pid)) == int(stock_before) + 1, {"refund": refund})
+        stock_mid = self.stock(pid)
         unpaid = self.new_order(a, pid, 1, str(addr2["addressId"]))
+        took = self.stock(pid)
         unpaid_cancel = self.call("POST", f"/api/me/orders/{unpaid['orderId']}/cancel", {"expectedStatus": "PENDING_PAYMENT"}, a)
+        late_pay = self.call("POST", f"/api/me/orders/{unpaid['orderId']}/payments", {"method": "ALIPAY"}, a, key=str(uuid.uuid4()))
+        late_logistics = self.call("GET", f"/api/me/orders/{unpaid['orderId']}/logistics", None, a)
+        detail = {"cancel": unpaid_cancel.brief(), "refund_rows": self.sql(f"SELECT COUNT(*) FROM refund_record WHERE order_id={unpaid['orderId']}"),
+                  "stock": [stock_mid, took, self.stock(pid)], "late_pay": late_pay.brief(), "late_logistics": late_logistics.brief()}
         c(f"{prefix}14", "Cancelling an unpaid order: CANCELLED, no refund row, stock returned; no payment or logistics can be started afterwards",
-          unpaid_cancel.status == 200 and self.sql(f"SELECT COUNT(*) FROM refund_record WHERE order_id={unpaid['orderId']}") == "0"
-          and self.stock(pid) == stock_before
-          and self.call("POST", f"/api/me/orders/{unpaid['orderId']}/payments", {"method": "ALIPAY"}, a, key=str(uuid.uuid4())).status == 409
-          and self.call("GET", f"/api/me/orders/{unpaid['orderId']}/logistics", None, a).status in (404, 409))
+          unpaid_cancel.status == 200 and detail["refund_rows"] == "0" and int(took) == int(stock_mid) - 1 and self.stock(pid) == stock_mid
+          and late_pay.status == 409 and late_logistics.status in (404, 409), detail)
         c(f"{prefix}15", "Anonymous and wrong-role calls are refused; the seller cannot pay, edit the address book or read carts",
           all(r.status in (401, 403) for r in (
               self.call("GET", "/api/me/addresses"), self.call("GET", "/api/me/addresses", None, self.seller),
@@ -500,14 +504,19 @@ def run_existing_volume(bundle, output, version):
                 s.must(s.call("POST", f"/api/admin/orders/{oid}/actions", {"action": action, "expectedStatus": expected[action]}, s.seller, https=False), 200, action)
         s.must(s.call("POST", f"/api/me/orders/{to_cancel}/cancel", {"expectedStatus": "PLACED", "reason": "旧版取消"}, buyer, https=False), 200, "B cancel")
         s.must(s.call("PUT", f"/api/me/favorites/{product}", None, buyer, https=False), 200, "favorite")
-        # an old, still-open order: make the creation time 3 days ago on the B database (it has no immutability triggers)
-        s.sql(f"UPDATE shop_order SET created_at = created_at - INTERVAL 3 DAY WHERE id = {placed};")
+        # an old, still-open order created 3 days ago. The B schema already forbids changing created_at (trigger), so
+        # the row is INSERTed with that creation time, exactly as data from an earlier day would look.
+        old_open = s.sql(
+            "INSERT INTO shop_order (order_no, customer_id, status, total_amount, created_at, version) "
+            f"SELECT UUID(), customer_id, 'PLACED', '10.00', NOW(6) - INTERVAL 3 DAY, 0 FROM shop_order WHERE id = {placed}; "
+            "INSERT INTO order_item (order_id, product_id, product_name_snapshot, unit_price_snapshot, quantity_snapshot, line_amount_snapshot) "
+            f"VALUES (LAST_INSERT_ID(), {product}, '旧版商品', 10.00, '1', '10.00'); SELECT MAX(id) FROM shop_order;")
         history = "SELECT id,status,total_amount,IFNULL(cancelled_by,'-'),created_at FROM shop_order ORDER BY id"
         pre = {"orders": s.sql(history), "stock": s.sql("SELECT id,stock FROM product ORDER BY id"), "favorites": s.sql("SELECT COUNT(*) FROM favorite"),
                "receipts": s.sql("SELECT COUNT(*) FROM operation_receipt")}
         s.report["old_state"] = {"orders": pre["orders"].count("\n") + 1, "statuses": s.sql("SELECT status,COUNT(*) FROM shop_order GROUP BY status ORDER BY 1").replace("\n", ",")}
-        s.check("V02", "Old data exists: 4 historical orders (one open and 3 days old, one shipped, one cancelled, one completed), a favourite, stock deducted",
-                pre["orders"].count("\n") == 3 and "PLACED" in pre["orders"] and "COMPLETED" in pre["orders"] and "CANCELLED" in pre["orders"], s.report["old_state"])
+        s.check("V02", "Old data exists: 5 historical orders (two open, one of them created 3 days ago; one shipped, one cancelled, one completed), a favourite, stock deducted",
+                pre["orders"].count("\n") == 4 and "PLACED" in pre["orders"] and "COMPLETED" in pre["orders"] and "CANCELLED" in pre["orders"], s.report["old_state"])
         s.compose("down", version=B_VERSION)
 
         # 2. new images on the old volume WITHOUT upgrading: Compose must not change tables
@@ -541,8 +550,8 @@ def run_existing_volume(bundle, output, version):
                 and result.get("backup_bytes", 0) > 0 and result.get("phase_after") == "challenge_c", s.report["upgrade_tool"])
         csvs = list(backups.glob("*.csv"))
         listed = [row.split(",")[0] for row in csvs[0].read_text(encoding="utf-8-sig").splitlines()[1:]] if len(csvs) == 1 else []
-        s.check("V05", "The tool wrote the CSV of unfinished historical orders next to the backup: exactly the open and the shipped order (not the completed or cancelled ones)",
-                sorted(listed) == sorted([placed, to_ship]), {"csv_order_ids": listed})
+        s.check("V05", "The tool wrote the CSV of unfinished historical orders next to the backup: exactly the two open orders and the shipped one (not the completed or cancelled ones)",
+                sorted(listed) == sorted([placed, old_open, to_ship]), {"csv_order_ids": listed})
 
         # 4. new images on the upgraded volume
         s.up()
@@ -561,8 +570,9 @@ def run_existing_volume(bundle, output, version):
                 and s.order(buyer, placed, seller=True)["status"] == "PLACED" and s.order(buyer, to_complete)["status"] == "COMPLETED",
                 {"status": legacy["status"], "contract": legacy.get("contractVersion"), "payment": legacy.get("payment")})
         time.sleep(16)  # four scan periods of 4s
-        still = s.sql(f"SELECT CONCAT(status,':',IFNULL(cancelled_by,'-')) FROM shop_order WHERE id={placed}")
-        s.check("V09", "The 3-day-old historical open order is NOT cancelled by the 24h unpaid scan (several scans ran): still PLACED", still == "PLACED:-", still)
+        still = s.sql(f"SELECT CONCAT(id,'=',status,':',IFNULL(cancelled_by,'-')) FROM shop_order WHERE id IN ({placed},{old_open}) ORDER BY id").split()
+        s.check("V09", "The 3-day-old historical open order (and the newer one) is NOT cancelled by the 24h unpaid scan although several scans ran: still PLACED",
+                still == [f"{placed}=PLACED:-", f"{old_open}=PLACED:-"], still)
         s.challenge_c_flow("VF")
         s.persistence("V99")
         ok = True
