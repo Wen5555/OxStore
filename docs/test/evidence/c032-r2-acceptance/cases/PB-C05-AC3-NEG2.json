@@ -1,0 +1,32 @@
+{
+  "paid": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单不允许跳步、回退或重复推进",
+      "data": null
+    }
+  ],
+  "confirmed": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单不允许跳步、回退或重复推进",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 302,
+    "order_no": "e59c3691-fe1f-4e91-ab14-ce16483dcfa6",
+    "status": "CONFIRMED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:08.196454",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "测买家A",
+    "delivery_phone": "13803001001",
+    "delivery_region": "浙江省杭州市拱墅区",
+    "delivery_detail": "C030默认地址1号",
+    "contract_version": "C"
+  }
+}

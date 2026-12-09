@@ -1,0 +1,86 @@
+{
+  "addressId": "9",
+  "submit": {
+    "http": 201,
+    "body": {
+      "code": 0,
+      "message": "下单成功",
+      "data": {
+        "orderId": "312",
+        "orderNo": "e1a95ebb-3949-4898-a520-291519638c74",
+        "customerId": "1",
+        "status": "PENDING_PAYMENT",
+        "items": [
+          {
+            "orderItemId": "325",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-09T11:09:28.774430",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "PAY",
+          "CANCEL"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "固化前",
+          "phone": "13822220001",
+          "region": "杭州",
+          "detail": "固化路1号"
+        },
+        "paidAt": null,
+        "payment": {
+          "status": "UNPAID",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    },
+    "idempotencyKey": "f309dc5a-93b3-4fbd-a585-c535bababc63",
+    "confirmationToken": "713a4325-ccc6-4d4a-9569-e0bc364cd69d",
+    "orderId": "312",
+    "orderNo": "e1a95ebb-3949-4898-a520-291519638c74",
+    "message": "下单成功"
+  },
+  "before": {
+    "id": 312,
+    "order_no": "e1a95ebb-3949-4898-a520-291519638c74",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "固化前",
+    "delivery_phone": "13822220001",
+    "delivery_region": "杭州",
+    "delivery_detail": "固化路1号",
+    "contract_version": "C"
+  },
+  "after": {
+    "id": 312,
+    "order_no": "e1a95ebb-3949-4898-a520-291519638c74",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "固化前",
+    "delivery_phone": "13822220001",
+    "delivery_region": "杭州",
+    "delivery_detail": "固化路1号",
+    "contract_version": "C"
+  }
+}

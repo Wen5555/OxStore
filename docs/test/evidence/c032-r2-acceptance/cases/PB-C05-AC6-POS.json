@@ -1,0 +1,52 @@
+{
+  "logistics_http": [
+    200,
+    {
+      "code": 0,
+      "message": "暂无物流跟踪信息",
+      "data": {
+        "carrierCode": "SF",
+        "carrierName": "é¡ºä¸°",
+        "trackingNo": "T-EX",
+        "status": null,
+        "statusTime": null,
+        "exceptionMessage": "配送异常，请等待商家处理"
+      }
+    }
+  ],
+  "order": {
+    "id": 309,
+    "order_no": "90852bdf-d81b-487e-a280-aeae58506154",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:20.046095",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "测买家A",
+    "delivery_phone": "13803001001",
+    "delivery_region": "浙江省杭州市拱墅区",
+    "delivery_detail": "C030默认地址1号",
+    "contract_version": "C"
+  },
+  "stock0": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE"
+  },
+  "stock1": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE"
+  },
+  "db": {
+    "id": 140,
+    "order_id": 309,
+    "carrier_code": "SF",
+    "tracking_no": "T-EX",
+    "status": null,
+    "status_time": null,
+    "exception_message": "配送异常，请等待商家处理"
+  }
+}

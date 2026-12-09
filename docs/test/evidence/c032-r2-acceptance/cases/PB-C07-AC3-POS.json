@@ -1,0 +1,26 @@
+{
+  "logistics": [
+    200,
+    {
+      "code": 0,
+      "message": "暂无物流跟踪信息",
+      "data": {
+        "carrierCode": "SF",
+        "carrierName": "é¡ºä¸°",
+        "trackingNo": "LG-IDLE",
+        "status": null,
+        "statusTime": null,
+        "exceptionMessage": null
+      }
+    }
+  ],
+  "db": {
+    "id": 144,
+    "order_id": 317,
+    "carrier_code": "SF",
+    "tracking_no": "LG-IDLE",
+    "status": null,
+    "status_time": null,
+    "exception_message": null
+  }
+}

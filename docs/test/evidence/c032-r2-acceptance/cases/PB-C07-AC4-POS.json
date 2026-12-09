@@ -1,0 +1,38 @@
+{
+  "seen": [
+    {
+      "http": 200,
+      "status": "COLLECTED",
+      "statusTime": "2026-12-09T11:09:40.649294"
+    },
+    {
+      "http": 200,
+      "status": "IN_TRANSIT",
+      "statusTime": "2026-12-09T11:09:40.972450"
+    },
+    {
+      "http": 200,
+      "status": "OUT_FOR_DELIVERY",
+      "statusTime": "2026-12-09T11:09:41.238745"
+    },
+    {
+      "http": 200,
+      "status": "DELIVERED",
+      "statusTime": "2026-12-09T11:09:41.493042"
+    }
+  ],
+  "order": {
+    "id": 318,
+    "order_no": "8ae25563-008c-4480-981f-9d33d33db1da",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:39.797368",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "改簿",
+    "delivery_phone": "13800004444",
+    "delivery_region": "上海市",
+    "delivery_detail": "改簿详情",
+    "contract_version": "C"
+  }
+}

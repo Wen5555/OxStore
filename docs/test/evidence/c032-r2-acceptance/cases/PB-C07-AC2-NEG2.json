@@ -1,0 +1,24 @@
+{
+  "logistics": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单已取消",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 316,
+    "order_no": "58e5e5c2-5dc2-4697-bb60-ed51aef46610",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:36.131235",
+    "cancelled_at": "2026-12-09 11:09:36.960350",
+    "cancelled_by": "SELLER",
+    "delivery_recipient": "改簿",
+    "delivery_phone": "13800004444",
+    "delivery_region": "上海市",
+    "delivery_detail": "改簿详情",
+    "contract_version": "C"
+  }
+}
