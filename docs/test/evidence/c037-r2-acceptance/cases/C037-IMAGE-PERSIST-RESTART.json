@@ -1,0 +1,74 @@
+{
+  "upload": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "attachmentId": "2",
+        "url": "/api/after-sale-attachments/2/content",
+        "originalName": "persist-upload.bin"
+      }
+    }
+  },
+  "after_sale": [
+    201,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "5",
+        "orderId": "25",
+        "orderNo": "19e0abd3-5a5b-4528-954c-b61e2b7cba23",
+        "orderItemId": "25",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "persist-img",
+        "description": null,
+        "images": [
+          {
+            "attachmentId": "2",
+            "url": "/api/after-sale-attachments/2/content",
+            "originalName": "persist-upload.bin"
+          }
+        ],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T14:49:04.877701",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    }
+  ],
+  "att_row": {
+    "id": 2,
+    "storage_key": "96257124-b8c8-407d-a383-bf20ec1be313",
+    "original_name": "persist-upload.bin",
+    "size_bytes": 108,
+    "application_id": 5
+  },
+  "before": {
+    "http": 200,
+    "sha256": "f14cf7f4f09493341e753fa8c691ee11dd73c200aa47f66ca0b31d5a08d54c2d",
+    "n": 108
+  },
+  "after": {
+    "http": 200,
+    "sha256": "f14cf7f4f09493341e753fa8c691ee11dd73c200aa47f66ca0b31d5a08d54c2d",
+    "n": 108
+  },
+  "restart": {
+    "rc": 0,
+    "stdout": "oxstore-c030-r2-backend-1\n",
+    "stderr": ""
+  },
+  "healthy": "healthy",
+  "ls_before": "-rw-r--r-- 1 10001 10001 108 Dec  9 14:49 /app/uploads/after-sale/96257124-b8c8-407d-a383-bf20ec1be313\n",
+  "ls_after": "-rw-r--r-- 1 10001 10001 108 Dec  9 14:49 /app/uploads/after-sale/96257124-b8c8-407d-a383-bf20ec1be313\n",
+  "volume_name": "oxstore-c030-r2_uploads",
+  "volume_inspect_rc": 0,
+  "bytes_equal": true
+}
