@@ -1,0 +1,94 @@
+{
+  "aftersale": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "55",
+        "orderId": "230",
+        "orderNo": "fc5d7db2-00f0-40b7-a59f-e788f85e16a7",
+        "orderItemId": "235",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "pending-init",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:42.496221",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "235",
+    "afterSaleId": "55",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "235",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "row0": {
+    "id": 230,
+    "order_no": "fc5d7db2-00f0-40b7-a59f-e788f85e16a7",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 10:10:41.687428",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 177,
+    "contract_version": "C"
+  },
+  "row1": {
+    "id": 230,
+    "order_no": "fc5d7db2-00f0-40b7-a59f-e788f85e16a7",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 10:10:41.687428",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 177,
+    "contract_version": "C"
+  },
+  "stock1": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE",
+    "offline_reason": null
+  },
+  "stock2": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE",
+    "offline_reason": null
+  },
+  "rows": [
+    {
+      "id": 55,
+      "order_item_id": 235,
+      "order_id": 230,
+      "customer_id": 1,
+      "quantity": "1",
+      "title": "pending-init",
+      "description": "C033",
+      "status": "PENDING",
+      "submitted_at": "2026-12-09 10:10:42.496221",
+      "result": null,
+      "processed_at": null
+    }
+  ],
+  "get_status": "PENDING"
+}

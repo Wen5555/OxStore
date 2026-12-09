@@ -175,6 +175,8 @@ python -X utf8 scripts/migrate_iteration2.py --container oxstore-mysql --databas
 
 **挑战需求 B（V7、V8）改用新的升级入口** `scripts/migrate_challenge_b.py`：它识别五表、九表、十二表和已升级的二十一表，按需执行 V4～V8，备份后才改库，部分结构直接拒绝。V7 新增订单、收藏、购物车、确认快照和幂等回执，并把 `product.stock` 改为文本；V8 关闭一口价旧意向并解冻。字段字典、升级步骤、异常与恢复见[挑战 B 数据库字典与升级运维说明](../iterationB/B-042-数据库字典与升级运维说明.md)。上面的 `migrate_iteration2.py` 仍可用于升级到 V6，但不会执行 V7、V8，升级到挑战 B 请用新入口。
 
+**挑战需求 C（V9）**：订单契约版本、支付、地址、物流、退款与售后的结构、字段字典和升级入口 `scripts/migrate_challenge_c.py` 见[挑战 C 数据库字典与升级运维说明](../iterationC/C-040-数据库字典与升级运维说明.md)；候选版本的部署验证见[C-041](../iterationC/C-041-候选版本与部署验证.md)。
+
 直接重复执行 V4 SQL 仍会被其保护检查拒绝；“可重复升级”指上述升级入口和 V5，不是重复执行所有历史 SQL。新建库直接执行当前 `schema.sql`，不再重放 V4。
 
 ## 7. 验证

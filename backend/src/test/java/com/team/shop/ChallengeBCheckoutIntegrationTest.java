@@ -47,6 +47,8 @@ class ChallengeBCheckoutIntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired JwtUtil jwt;
     @Autowired CustomerRepository customers;
+    @Autowired CustomerAddressRepository addresses;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired ProductRepository products;
     @Autowired CategoryRepository categories;
     @Autowired CartItemTombstoneRepository tombstones;
@@ -65,7 +67,7 @@ class ChallengeBCheckoutIntegrationTest {
         return products.saveAndFlush(Product.create("item-"+UUID.randomUUID(),"",new BigDecimal(price),new BigInteger(stock),category));
     }
     private Reply post(String path, Object body, String token, String key) throws Exception {
-        var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path)
+        var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path).secure(true)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
         if (token != null) request.header("Authorization","Bearer "+token);
         if (key != null) request.header("Idempotency-Key",key);
@@ -91,9 +93,23 @@ class ChallengeBCheckoutIntegrationTest {
         Reply r=confirmation(c,ids);assertEquals(200,r.status(),r.body().toString());return r.data().path("confirmationToken").asText();
     }
     private Reply submit(Customer c,String confirmation,String key) throws Exception {
-        return post("/api/me/orders",Map.of("confirmationToken",confirmation),token(c),key);
+        return post("/api/me/orders",Map.of("confirmationToken",confirmation,"addressId",address(c)),token(c),key);
+    }
+    private String address(Customer c) {
+        return addresses.findByCustomerIdOrderByIdAsc(c.getId()).stream().findFirst().orElseGet(()->addresses.saveAndFlush(new CustomerAddress(c,"收货人","1",null,"地址",true,BusinessTime.now()))).getId().toString();
     }
     private Reply advance(long id,String action,String expected) throws Exception {
+        Customer buyer=customers.findById(orders.findCustomerIdById(id).orElse(0L)).orElse(null);
+        if(action.equals("COMPLETE")&&buyer!=null)return post("/api/me/orders/"+id+"/confirm-receipt",Map.of("expectedStatus",expected),token(buyer),null);
+        if(action.equals("CONFIRM")&&buyer!=null&&orders.findById(id).orElseThrow().getStatus()==OrderStatus.PENDING_PAYMENT){
+            var a=post("/api/me/orders/"+id+"/payments",Map.of("method","ALIPAY"),token(buyer),UUID.randomUUID().toString());
+            post("/api/me/orders/"+id+"/payments/"+a.data().path("attemptId").asText()+"/simulate-result",Map.of("outcome","SUCCESS"),token(buyer),null);
+            expected="PAID";
+        }
+        if(action.equals("SHIP")){
+            if(jdbc.queryForObject("select count(*) from logistics_carrier where code='SF'",Integer.class)==0)jdbc.update("insert into logistics_carrier(code,name,sort_order) values('SF','顺丰',0)");
+            return post("/api/admin/orders/"+id+"/actions",Map.of("action",action,"expectedStatus",expected,"carrierCode","SF","trackingNo","test"),seller(),null);
+        }
         return post("/api/admin/orders/"+id+"/actions",Map.of("action",action,"expectedStatus",expected),seller(),null);
     }
     private Reply cancel(Customer c,long id,String expected,boolean asSeller) throws Exception {
@@ -136,7 +152,7 @@ class ChallengeBCheckoutIntegrationTest {
         Customer c=buyer();Product a=product("3","19.90"),b=product("8","2.35"),unselected=product("1","1.00");
         String x=add(c,a,"3"),y=add(c,b,"2"),z=add(c,unselected,"1");
         Reply r=submit(c,confirm(c,x,y),UUID.randomUUID().toString());
-        assertEquals(201,r.status(),r.body().toString());assertEquals("PLACED",r.data().path("status").asText());
+        assertEquals(201,r.status(),r.body().toString());assertEquals("PENDING_PAYMENT",r.data().path("status").asText());
         assertEquals(2,r.data().path("items").size());assertEquals("64.40",r.data().path("totalAmount").asText());
         assertEquals(BigInteger.ZERO,stock(a));assertEquals(BigInteger.valueOf(6),stock(b));
         assertEquals("AUTO_ZERO",products.findById(a.getId()).orElseThrow().getOfflineReason().name());
@@ -233,9 +249,9 @@ class ChallengeBCheckoutIntegrationTest {
 
     @Test void fullFiveStateFlowDoesNotRecheckOrDeductInventoryAtCompletion() throws Exception {
         Customer c=buyer();Product p=product("1","1.00");long id=placed(c,p);
-        assertEquals(40911,advance(id,"SHIP","PLACED").code());
-        assertEquals(200,advance(id,"CONFIRM","PLACED").status());
-        assertEquals(40904,advance(id,"CONFIRM","PLACED").code());
+        assertEquals(41004,advance(id,"SHIP","PENDING_PAYMENT").code());
+        assertEquals(200,advance(id,"CONFIRM","PENDING_PAYMENT").status());
+        assertEquals(40904,advance(id,"CONFIRM","PENDING_PAYMENT").code());
         assertEquals(200,advance(id,"PREPARE","CONFIRMED").status());
         assertEquals(200,advance(id,"SHIP","PREPARED").status());
         assertEquals(40911,cancel(c,id,"SHIPPED",false).code());
@@ -243,8 +259,8 @@ class ChallengeBCheckoutIntegrationTest {
         assertEquals("COMPLETED",completed.data().path("status").asText());assertEquals(BigInteger.ZERO,stock(p));
         assertEquals(40911,cancel(c,id,"COMPLETED",true).code());
         assertEquals(40911,advance(id,"COMPLETE","SHIPPED").code());
-        assertEquals(40405,advance(Long.MAX_VALUE,"CONFIRM","PLACED").code());
-        assertEquals(40405,cancel(c,Long.MAX_VALUE,"PLACED",false).code());
+        assertEquals(40405,advance(Long.MAX_VALUE,"CONFIRM","PENDING_PAYMENT").code());
+        assertEquals(40405,cancel(c,Long.MAX_VALUE,"PENDING_PAYMENT",false).code());
         Reply denied=post("/api/admin/orders/"+id+"/actions",Map.of("action","COMPLETE","expectedStatus","SHIPPED"),token(c),null);
         assertEquals(403,denied.status());
     }
@@ -252,7 +268,7 @@ class ChallengeBCheckoutIntegrationTest {
     @Test void realCheckoutCancellationUsesSnapshotOnceAndDoesNotReturnItemsToCart() throws Exception {
         Customer c=buyer();Product p=product("2","1.00");String row=add(c,p,"2");
         long id=submit(c,confirm(c,row),UUID.randomUUID().toString()).data().path("orderId").asLong();
-        assertEquals(200,cancel(c,id,"PLACED",false).status());assertEquals(BigInteger.TWO,stock(p));
+        assertEquals(200,cancel(c,id,"PENDING_PAYMENT",false).status());assertEquals(BigInteger.TWO,stock(p));
         assertEquals(40911,cancel(c,id,"CANCELLED",true).code());assertEquals(BigInteger.TWO,stock(p));
         assertTrue(cart.findByCustomerIdOrderByIdAsc(c.getId()).isEmpty());
     }
@@ -269,19 +285,19 @@ class ChallengeBCheckoutIntegrationTest {
     }
     @Test void bothPartiesCancellingConcurrentlyCompensateOnlyOnce() throws Exception {
         Customer c=buyer();Product p=product("1","1.00");long id=placed(c,p);
-        List<Reply> r=race(() -> cancel(c,id,"PLACED",false),() -> cancel(c,id,"PLACED",true));
+        List<Reply> r=race(() -> cancel(c,id,"PENDING_PAYMENT",false),() -> cancel(c,id,"PENDING_PAYMENT",true));
         assertEquals(List.of(200,409),r.stream().map(Reply::status).sorted().toList());
         assertEquals(BigInteger.ONE,stock(p));assertEquals(OrderStatus.CANCELLED,orders.findById(id).orElseThrow().getStatus());
     }
     @Test void confirmationWinningBeforeCancellationStillAllowsANewValidCancel() throws Exception {
         Customer c=buyer();Product p=product("1","1.00");long id=placed(c,p);
-        assertEquals(200,advance(id,"CONFIRM","PLACED").status());
-        assertEquals(40904,cancel(c,id,"PLACED",false).code());
+        assertEquals(200,advance(id,"CONFIRM","PENDING_PAYMENT").status());
+        assertEquals(40904,cancel(c,id,"PENDING_PAYMENT",false).code());
         assertEquals(200,cancel(c,id,"CONFIRMED",false).status());assertEquals(BigInteger.ONE,stock(p));
     }
     private void transitionRace(boolean completion) throws Exception {
         Customer c=buyer();Product p=product("1","1.00");long id=placed(c,p);
-        assertEquals(200,advance(id,"CONFIRM","PLACED").status());assertEquals(200,advance(id,"PREPARE","CONFIRMED").status());
+        assertEquals(200,advance(id,"CONFIRM","PENDING_PAYMENT").status());assertEquals(200,advance(id,"PREPARE","CONFIRMED").status());
         if(completion)assertEquals(200,advance(id,"SHIP","PREPARED").status());
         String expected=completion?"SHIPPED":"PREPARED";
         List<Reply> r=race(() -> cancel(c,id,expected,completion),() -> advance(id,completion?"COMPLETE":"SHIP",expected));

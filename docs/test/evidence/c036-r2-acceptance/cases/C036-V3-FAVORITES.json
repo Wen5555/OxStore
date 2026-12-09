@@ -1,0 +1,87 @@
+{
+  "put1": [
+    200,
+    {
+      "code": 0,
+      "message": "已收藏",
+      "data": {
+        "favoriteId": "2",
+        "productId": "1",
+        "createdAt": "2026-12-09T10:22:58.024669"
+      }
+    }
+  ],
+  "put2": [
+    200,
+    {
+      "code": 0,
+      "message": "已收藏",
+      "data": {
+        "favoriteId": "2",
+        "productId": "1",
+        "createdAt": "2026-12-09T10:22:58.024669"
+      }
+    }
+  ],
+  "list": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "items": [
+          {
+            "favoriteId": "2",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "mainImageUrl": "/api/images/f526d0d2-99e4-479b-a94e-ed33e23221f2.png",
+            "createdAt": "2026-12-09T10:22:58.024669",
+            "valid": true,
+            "invalidLabel": null,
+            "canOpenDetail": true
+          }
+        ],
+        "page": 1,
+        "size": 10,
+        "total": 1,
+        "pages": 1
+      }
+    }
+  ],
+  "status": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "favorited": true,
+        "createdAt": "2026-12-09T10:22:58.024669"
+      }
+    }
+  ],
+  "del": [
+    200,
+    {
+      "code": 0,
+      "message": "已取消收藏",
+      "data": null
+    }
+  ],
+  "seller_cart": [
+    403,
+    {
+      "code": 40301,
+      "message": "角色无权访问",
+      "data": null
+    }
+  ],
+  "seller_fav": [
+    403,
+    {
+      "code": 40301,
+      "message": "角色无权访问",
+      "data": null
+    }
+  ]
+}

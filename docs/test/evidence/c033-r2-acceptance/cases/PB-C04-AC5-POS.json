@@ -1,0 +1,156 @@
+{
+  "aftersale": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "45",
+        "orderId": "211",
+        "orderNo": "dc3c0ac1-baaa-429d-b7d6-63bac707c35b",
+        "orderItemId": "214",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "待处理阻止取消",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:12.841777",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "214",
+    "afterSaleId": "45",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "214",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "cancel": [
+    409,
+    {
+      "code": 41006,
+      "message": "订单已有售后申请，不可取消",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 211,
+    "order_no": "dc3c0ac1-baaa-429d-b7d6-63bac707c35b",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 10:10:11.971684",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 162,
+    "contract_version": "C"
+  },
+  "stock": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE",
+    "offline_reason": null
+  },
+  "second": {
+    "cancel": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "orderId": "212",
+          "orderNo": "b519517a-d328-4580-9599-9ad6c08d504c",
+          "customerId": "1",
+          "status": "CANCELLED",
+          "items": [
+            {
+              "orderItemId": "215",
+              "productId": "2",
+              "productName": "C030-在售足库存-5",
+              "unitPrice": "8.00",
+              "quantity": "1",
+              "lineAmount": "8.00",
+              "afterSaleId": null
+            }
+          ],
+          "totalAmount": "8.00",
+          "createdAt": "2026-12-09T10:10:13.379634",
+          "cancelledBy": "SELLER",
+          "cancelledAt": "2026-12-09T10:10:14.184586",
+          "cancelReason": "C033",
+          "allowedActions": [],
+          "contractVersion": "C",
+          "deliveryAddress": {
+            "recipient": "测买家A",
+            "phone": "13803001001",
+            "region": "浙江省杭州市拱墅区",
+            "detail": "C030默认地址1号"
+          },
+          "paidAt": "2026-12-09T10:10:13.656176",
+          "payment": {
+            "status": "PAID",
+            "method": "ALIPAY",
+            "paidAt": "2026-12-09T10:10:13.656176",
+            "activeAttempt": {
+              "attemptId": "163",
+              "orderId": "212",
+              "method": "ALIPAY",
+              "status": "SUCCEEDED",
+              "createdAt": "2026-12-09T10:10:13.636350",
+              "finishedAt": "2026-12-09T10:10:13.656176"
+            }
+          },
+          "refunds": [
+            {
+              "refundId": "34",
+              "source": "CANCELLATION",
+              "sourceId": "212",
+              "amount": "8.00",
+              "status": "REFUNDED",
+              "refundedAt": "2026-12-09T10:10:14.184586",
+              "description": "原路退回"
+            }
+          ],
+          "hasAfterSale": false,
+          "logistics": null
+        }
+      }
+    ],
+    "aftersale": {
+      "http": 409,
+      "response": {
+        "code": 40911,
+        "message": "订单已取消",
+        "data": null
+      },
+      "orderItemId": "215",
+      "afterSaleId": null,
+      "orderHttp": 200,
+      "items": [
+        {
+          "orderItemId": "215",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "unitPrice": "8.00",
+          "quantity": "1",
+          "lineAmount": "8.00",
+          "afterSaleId": null
+        }
+      ]
+    }
+  }
+}

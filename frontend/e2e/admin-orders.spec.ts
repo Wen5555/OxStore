@@ -81,6 +81,9 @@ test('seller order page follows allowed actions, refreshes state and confirms ca
       pages: 1,
     }))
   })
+  await page.route('**/api/logistics/carriers', (route) =>
+    route.fulfill(apiResponse([{ code: 'SF', name: '顺丰速运' }])),
+  )
 
   await page.goto('/admin/orders')
   const activeRow = page.getByRole('row').filter({ hasText: 'OX-701' })
@@ -91,9 +94,19 @@ test('seller order page follows allowed actions, refreshes state and confirms ca
   await expect(completedRow.getByRole('button', { name: '完成交易' })).toHaveCount(0)
 
   await activeRow.getByRole('button', { name: '开始发货' }).click()
-  await page.getByRole('button', { name: /确\s*认/ }).click()
+  await page.getByRole('button', { name: '确认发货' }).click()
+  await expect(page.getByText('请选择物流服务商并填写运单号')).toBeVisible()
+  await page.getByRole('combobox', { name: '物流服务商' }).click()
+  await page.getByText('顺丰速运', { exact: true }).click()
+  await page.getByLabel('运单号').fill('R4-TRACK-701')
+  await page.getByRole('button', { name: '确认发货' }).click()
   await expect(activeRow.getByText('已开始发货')).toBeVisible()
-  expect(actionRequest).toEqual({ action: 'SHIP', expectedStatus: 'PREPARED' })
+  expect(actionRequest).toEqual({
+    action: 'SHIP',
+    expectedStatus: 'PREPARED',
+    carrierCode: 'SF',
+    trackingNo: 'R4-TRACK-701',
+  })
 
   await activeRow.getByRole('button', { name: '取消订单' }).click()
   await page.getByPlaceholder('取消原因（选填）').fill('库存核对后取消')

@@ -88,11 +88,11 @@ export function createCheckoutConfirmation(cartItemIds: string[]) {
   })
 }
 
-export function submitMyOrder(confirmationToken: string, idempotencyKey: string) {
+export function submitMyOrder(confirmationToken: string, addressId: string, idempotencyKey: string) {
   return requestWithMessage<Order>({
     url: '/me/orders',
     method: 'POST',
-    data: { confirmationToken },
+    data: { confirmationToken, addressId },
     headers: { 'Idempotency-Key': idempotencyKey },
   })
 }

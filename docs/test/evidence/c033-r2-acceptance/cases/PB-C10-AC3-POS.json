@@ -1,0 +1,334 @@
+{
+  "RETURN": {
+    "create": {
+      "http": 201,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "64",
+          "orderId": "241",
+          "orderNo": "bf948f6b-6da6-4ef8-941f-b93e0349bf59",
+          "orderItemId": "246",
+          "productId": "1",
+          "productName": "C030-在售足库存-10",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "res-RETURN",
+          "description": "C033",
+          "images": [],
+          "status": "PENDING",
+          "submittedAt": "2026-12-09T10:11:02.748563",
+          "result": null,
+          "processedAt": null,
+          "refund": null
+        }
+      },
+      "orderItemId": "246",
+      "afterSaleId": "64",
+      "orderHttp": 200,
+      "items": [
+        {
+          "orderItemId": "246",
+          "productId": "1",
+          "productName": "C030-在售足库存-10",
+          "unitPrice": "12.50",
+          "quantity": "1",
+          "lineAmount": "12.50",
+          "afterSaleId": null
+        }
+      ]
+    },
+    "result": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "64",
+          "orderId": "241",
+          "orderNo": "bf948f6b-6da6-4ef8-941f-b93e0349bf59",
+          "orderItemId": "246",
+          "productId": "1",
+          "productName": "C030-在售足库存-10",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "res-RETURN",
+          "description": "C033",
+          "images": [],
+          "status": "PROCESSED",
+          "submittedAt": "2026-12-09T10:11:02.748563",
+          "result": "RETURN",
+          "processedAt": "2026-12-09T10:11:02.997470",
+          "refund": null
+        }
+      }
+    ],
+    "order": {
+      "id": 241,
+      "order_no": "bf948f6b-6da6-4ef8-941f-b93e0349bf59",
+      "status": "COMPLETED",
+      "total_amount": "12.50",
+      "paid_at": "2026-12-09 10:11:01.704533",
+      "cancelled_at": null,
+      "cancelled_by": null,
+      "active_payment_attempt_id": 188,
+      "contract_version": "C"
+    }
+  },
+  "REFUND": {
+    "create": {
+      "http": 201,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "65",
+          "orderId": "242",
+          "orderNo": "f0b33a49-1255-49fb-a9d0-945405ab2b30",
+          "orderItemId": "247",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "res-REFUND",
+          "description": "C033",
+          "images": [],
+          "status": "PENDING",
+          "submittedAt": "2026-12-09T10:11:04.615978",
+          "result": null,
+          "processedAt": null,
+          "refund": null
+        }
+      },
+      "orderItemId": "247",
+      "afterSaleId": "65",
+      "orderHttp": 200,
+      "items": [
+        {
+          "orderItemId": "247",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "unitPrice": "8.00",
+          "quantity": "1",
+          "lineAmount": "8.00",
+          "afterSaleId": null
+        }
+      ]
+    },
+    "result": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "65",
+          "orderId": "242",
+          "orderNo": "f0b33a49-1255-49fb-a9d0-945405ab2b30",
+          "orderItemId": "247",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "res-REFUND",
+          "description": "C033",
+          "images": [],
+          "status": "PROCESSED",
+          "submittedAt": "2026-12-09T10:11:04.615978",
+          "result": "REFUND",
+          "processedAt": "2026-12-09T10:11:04.859014",
+          "refund": {
+            "refundId": "36",
+            "source": "AFTER_SALE",
+            "sourceId": "65",
+            "amount": "8.00",
+            "status": "REFUNDED",
+            "refundedAt": "2026-12-09T10:11:04.859014",
+            "description": "原路退回"
+          }
+        }
+      }
+    ],
+    "order": {
+      "id": 242,
+      "order_no": "f0b33a49-1255-49fb-a9d0-945405ab2b30",
+      "status": "COMPLETED",
+      "total_amount": "8.00",
+      "paid_at": "2026-12-09 10:11:03.596629",
+      "cancelled_at": null,
+      "cancelled_by": null,
+      "active_payment_attempt_id": 189,
+      "contract_version": "C"
+    }
+  },
+  "EXCHANGE": {
+    "create": {
+      "http": 201,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "66",
+          "orderId": "243",
+          "orderNo": "71d012e5-ac8d-4461-89eb-aa37377c0a4a",
+          "orderItemId": "248",
+          "productId": "1",
+          "productName": "C030-在售足库存-10",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "res-EXCHANGE",
+          "description": "C033",
+          "images": [],
+          "status": "PENDING",
+          "submittedAt": "2026-12-09T10:11:06.473089",
+          "result": null,
+          "processedAt": null,
+          "refund": null
+        }
+      },
+      "orderItemId": "248",
+      "afterSaleId": "66",
+      "orderHttp": 200,
+      "items": [
+        {
+          "orderItemId": "248",
+          "productId": "1",
+          "productName": "C030-在售足库存-10",
+          "unitPrice": "12.50",
+          "quantity": "1",
+          "lineAmount": "12.50",
+          "afterSaleId": null
+        }
+      ]
+    },
+    "result": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "66",
+          "orderId": "243",
+          "orderNo": "71d012e5-ac8d-4461-89eb-aa37377c0a4a",
+          "orderItemId": "248",
+          "productId": "1",
+          "productName": "C030-在售足库存-10",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "res-EXCHANGE",
+          "description": "C033",
+          "images": [],
+          "status": "PROCESSED",
+          "submittedAt": "2026-12-09T10:11:06.473089",
+          "result": "EXCHANGE",
+          "processedAt": "2026-12-09T10:11:06.711430",
+          "refund": null
+        }
+      }
+    ],
+    "order": {
+      "id": 243,
+      "order_no": "71d012e5-ac8d-4461-89eb-aa37377c0a4a",
+      "status": "COMPLETED",
+      "total_amount": "12.50",
+      "paid_at": "2026-12-09 10:11:05.407305",
+      "cancelled_at": null,
+      "cancelled_by": null,
+      "active_payment_attempt_id": 190,
+      "contract_version": "C"
+    }
+  },
+  "RETURN_REFUND": {
+    "create": {
+      "http": 201,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "67",
+          "orderId": "244",
+          "orderNo": "9a5422c6-2027-4101-81cf-3349ba6ec004",
+          "orderItemId": "249",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "res-RETURN_REFUND",
+          "description": "C033",
+          "images": [],
+          "status": "PENDING",
+          "submittedAt": "2026-12-09T10:11:08.250167",
+          "result": null,
+          "processedAt": null,
+          "refund": null
+        }
+      },
+      "orderItemId": "249",
+      "afterSaleId": "67",
+      "orderHttp": 200,
+      "items": [
+        {
+          "orderItemId": "249",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "unitPrice": "8.00",
+          "quantity": "1",
+          "lineAmount": "8.00",
+          "afterSaleId": null
+        }
+      ]
+    },
+    "result": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "67",
+          "orderId": "244",
+          "orderNo": "9a5422c6-2027-4101-81cf-3349ba6ec004",
+          "orderItemId": "249",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "res-RETURN_REFUND",
+          "description": "C033",
+          "images": [],
+          "status": "PROCESSED",
+          "submittedAt": "2026-12-09T10:11:08.250167",
+          "result": "RETURN_REFUND",
+          "processedAt": "2026-12-09T10:11:08.493573",
+          "refund": {
+            "refundId": "37",
+            "source": "AFTER_SALE",
+            "sourceId": "67",
+            "amount": "8.00",
+            "status": "REFUNDED",
+            "refundedAt": "2026-12-09T10:11:08.493573",
+            "description": "原路退回"
+          }
+        }
+      }
+    ],
+    "order": {
+      "id": 244,
+      "order_no": "9a5422c6-2027-4101-81cf-3349ba6ec004",
+      "status": "COMPLETED",
+      "total_amount": "8.00",
+      "paid_at": "2026-12-09 10:11:07.249281",
+      "cancelled_at": null,
+      "cancelled_by": null,
+      "active_payment_attempt_id": 191,
+      "contract_version": "C"
+    }
+  }
+}

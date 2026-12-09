@@ -1,0 +1,92 @@
+{
+  "alt": [
+    201,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "addressId": "8",
+        "recipient": "备选乙",
+        "phone": "13811110002",
+        "region": "江苏省南京市",
+        "detail": "地址乙",
+        "isDefault": false
+      }
+    }
+  ],
+  "submit": {
+    "http": 201,
+    "body": {
+      "code": 0,
+      "message": "下单成功",
+      "data": {
+        "orderId": "311",
+        "orderNo": "b409fd7a-bf8c-468a-be88-03de62fe7d9b",
+        "customerId": "1",
+        "status": "PENDING_PAYMENT",
+        "items": [
+          {
+            "orderItemId": "324",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-09T11:09:27.665594",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "PAY",
+          "CANCEL"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "备选乙",
+          "phone": "13811110002",
+          "region": "江苏省南京市",
+          "detail": "地址乙"
+        },
+        "paidAt": null,
+        "payment": {
+          "status": "UNPAID",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    },
+    "idempotencyKey": "c943a1c7-a9b6-4f79-b214-f23899383d55",
+    "confirmationToken": "e4e7f758-6612-470d-bf06-1a1789c6279c",
+    "orderId": "311",
+    "orderNo": "b409fd7a-bf8c-468a-be88-03de62fe7d9b",
+    "message": "下单成功"
+  },
+  "order": {
+    "id": 311,
+    "order_no": "b409fd7a-bf8c-468a-be88-03de62fe7d9b",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "备选乙",
+    "delivery_phone": "13811110002",
+    "delivery_region": "江苏省南京市",
+    "delivery_detail": "地址乙",
+    "contract_version": "C"
+  },
+  "delivery": {
+    "recipient": "备选乙",
+    "phone": "13811110002",
+    "region": "江苏省南京市",
+    "detail": "地址乙"
+  }
+}

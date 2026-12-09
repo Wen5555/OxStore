@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-06",
+  "branch": "topic/r1",
+  "foundationCommit": "447c13f21d91ca4f1ff2e5ec200a1ecedcc18dbe",
+  "scope": [
+    "C-005",
+    "C-006",
+    "C-007",
+    "C-008",
+    "C-009",
+    "C-010",
+    "C-011",
+    "C-012"
+  ],
+  "checks": [
+    {
+      "name": "backend_verify",
+      "command": "mvn -B -ntp -f backend/pom.xml verify",
+      "environment": "H2/Spring MockMvc and real HTTP regression; includes existing auction tests",
+      "tests": 145,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "logSha256": "3a84734980cc329aeaa09f19b7e5feb5574167b0c5dcb48c3524692abf4ea140"
+    },
+    {
+      "name": "r1_mysql",
+      "command": "mvn -B -ntp -f backend/pom.xml -Dtest=ChallengeCR1IntegrationTest -Dchallengec.jdbc.url=jdbc:mysql://127.0.0.1:33317/c_r1_test test",
+      "environment": "isolated local MySQL 8.0.25, fresh V9 schema, InnoDB; HTTP layer via MockMvc",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "logSha256": "ebe375e93c55bf9cd4c06ac0c2b87481a99d9ae38f407ef3f2b5f9e5c42feae9"
+    }
+  ],
+  "r1Cases": [
+    "deadlineCrossedWhileAcceptingResultAlsoCommitsCancellation",
+    "afterSaleMutualExclusionAndPartialReturnRefund",
+    "secureTransportAndOtherBuyerCannotPay",
+    "failureSwitchAndReplay",
+    "expiryCommitsDespite409AndIsIdempotent",
+    "rolesAndNewStateMachine",
+    "simultaneousCancellationsRestoreOnlyOnce",
+    "allChannelsAndDuplicateSuccessAndRefund",
+    "paymentRacesCancellation",
+    "checkoutAddressTokenConsumption",
+    "exactDeadlineAndPaidOrdersNeverExpire"
+  ],
+  "limitations": [
+    "R2 independent acceptance and full browser/TLS deployment checks remain separate tasks.",
+    "R4 address management, application upload/query and final order aggregation are integration follow-ups listed in the handoff."
+  ]
+}

@@ -1,10 +1,23 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const apiResponse = (data: unknown) => ({
   status: 200,
   contentType: 'application/json',
   body: JSON.stringify({ code: 0, message: 'ok', data }),
 })
+
+const mockDefaultAddress = async (page: Page) => {
+  await page.route('**/api/me/addresses', (route) =>
+    route.fulfill(apiResponse([{
+      addressId: 'address-1',
+      recipient: '测试买家',
+      phone: '123456789',
+      region: '测试省 测试市',
+      detail: '测试地址',
+      isDefault: true,
+    }])),
+  )
+}
 
 test('匿名买家可浏览商品，一口价详情不再提交旧意向且没有口令入口', async ({ page }) => {
   await page.route('**/api/categories/tree', (route) =>
@@ -849,13 +862,14 @@ test('HTTP环境缺少randomUUID时仍可确认并提交订单', async ({ page }
     localStorage.setItem('customer_token', 'customer-token')
     Object.defineProperty(Crypto.prototype, 'randomUUID', { configurable: true, value: undefined })
   })
+  await mockDefaultAddress(page)
 
   const cartItem = {
     cartItemId: '21', productId: '11', productName: '键盘', unitPrice: '10.00', mainImageUrl: null,
     quantity: '2', stock: '5', online: true, invalidLabel: null, defaultCheckoutSelected: true,
     canCheckoutSelect: true, canFavoriteSelect: true, updatedAt: '2026-11-16T10:00:00',
   }
-  let orderRequest: { confirmationToken: string; key?: string } | undefined
+  let orderRequest: { confirmationToken: string; addressId: string; key?: string } | undefined
   let confirmationRequests = 0
   await page.route('**/api/me/cart', (route) =>
     route.fulfill(apiResponse({ items: orderRequest ? [] : [cartItem] })),
@@ -875,6 +889,7 @@ test('HTTP环境缺少randomUUID时仍可确认并提交订单', async ({ page }
   await page.route('**/api/me/orders', async (route) => {
     orderRequest = {
       confirmationToken: route.request().postDataJSON().confirmationToken,
+      addressId: route.request().postDataJSON().addressId,
       key: route.request().headers()['idempotency-key'],
     }
     await route.fulfill({
@@ -900,6 +915,7 @@ test('HTTP环境缺少randomUUID时仍可确认并提交订单', async ({ page }
   await page.getByRole('button', { name: '确认下单' }).click()
   await expect(page.getByRole('dialog', { name: '下单成功' })).toContainText('OX-904')
   expect(orderRequest?.confirmationToken).toBe('b6f90dc4-e989-4cd7-97d8-6f754dd40d1a')
+  expect(orderRequest?.addressId).toBe('address-1')
   expect(orderRequest?.key).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i)
 })
 
@@ -1035,6 +1051,7 @@ test('购物车下单与转收藏使用各自的默认选择规则', async ({ pa
 
 test('下单确认失败时保留勾选和未提交数量', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  await mockDefaultAddress(page)
   await page.route('**/api/me/cart', (route) =>
     route.fulfill(apiResponse({
       items: [{
@@ -1077,6 +1094,7 @@ test('下单确认失败时保留勾选和未提交数量', async ({ page }) => 
 
 test('40913 后重新生成确认并使用新的幂等键', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  await mockDefaultAddress(page)
   let confirmationRequests = 0
   const submitted: Array<{ token: string; key?: string }> = []
   await page.route('**/api/me/cart', (route) =>
@@ -1147,6 +1165,7 @@ test('40913 后重新生成确认并使用新的幂等键', async ({ page }) => 
 
 test('重复下单响应可跳转订单历史查找原单', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  await mockDefaultAddress(page)
   await page.route('**/api/me/cart', (route) =>
     route.fulfill(apiResponse({
       items: [{
@@ -1231,4 +1250,148 @@ test('大字符串商品 ID 从详情路由到加购请求不丢精度', async (
   await page.goto('/products/9007199254740993')
   await page.getByRole('button', { name: '加入购物车' }).click()
   expect(addedProductId).toBe('9007199254740993')
+})
+
+test('地址编辑并发失败后刷新服务端数据且保留表单输入', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  let addressReads = 0
+  let readsBeforeWrite = 0
+  let writeFailed = false
+  await page.route('**/api/me/addresses**', async (route) => {
+    if (route.request().method() === 'GET') {
+      addressReads += 1
+      await route.fulfill(apiResponse([{
+        addressId: 'address-1',
+        recipient: writeFailed ? '并发后服务端地址' : '初始收货人',
+        phone: '123456789',
+        region: '测试省 测试市',
+        detail: '测试地址',
+        isDefault: true,
+      }]))
+      return
+    }
+
+    readsBeforeWrite = addressReads
+    writeFailed = true
+    await route.fulfill({
+      status: 409,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        code: 40901,
+        message: '地址状态已变化，请刷新后重试',
+        data: null,
+      }),
+    })
+  })
+
+  await page.goto('/me/addresses')
+  await page.getByRole('button', { name: /编\s*辑/ }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('收货人').fill('本地编辑未提交')
+  await dialog.getByRole('button', { name: /保\s*存/ }).click()
+
+  await expect(page.getByText('并发后服务端地址')).toBeVisible()
+  await expect(dialog.getByLabel('收货人')).toHaveValue('本地编辑未提交')
+  expect(addressReads).toBeGreaterThan(readsBeforeWrite)
+})
+
+test('设置默认地址并发失败后刷新服务端地址状态', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  let addressReads = 0
+  let readsBeforeWrite = 0
+  let writeFailed = false
+  await page.route('**/api/me/addresses**', async (route) => {
+    if (route.request().method() === 'GET') {
+      addressReads += 1
+      const addresses = !writeFailed ? [
+        {
+          addressId: 'address-1',
+          recipient: '候选地址',
+          phone: '123456789',
+          region: '测试省 测试市',
+          detail: '测试地址一',
+          isDefault: false,
+        },
+        {
+          addressId: 'address-2',
+          recipient: '原默认地址',
+          phone: '123456789',
+          region: '测试省 测试市',
+          detail: '测试地址二',
+          isDefault: true,
+        },
+      ] : [
+        {
+          addressId: 'address-1',
+          recipient: '服务端确认的默认地址',
+          phone: '123456789',
+          region: '测试省 测试市',
+          detail: '测试地址一',
+          isDefault: true,
+        },
+        {
+          addressId: 'address-2',
+          recipient: '原默认地址',
+          phone: '123456789',
+          region: '测试省 测试市',
+          detail: '测试地址二',
+          isDefault: false,
+        },
+      ]
+      await route.fulfill(apiResponse(addresses))
+      return
+    }
+
+    readsBeforeWrite = addressReads
+    writeFailed = true
+    await route.fulfill({
+      status: 409,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        code: 40901,
+        message: '地址状态已变化，请刷新后重试',
+        data: null,
+      }),
+    })
+  })
+
+  await page.goto('/me/addresses')
+  await page.getByRole('button', { name: '设为默认' }).first().click()
+
+  await expect(page.getByText('服务端确认的默认地址')).toBeVisible()
+  expect(addressReads).toBeGreaterThan(readsBeforeWrite)
+})
+
+test('无收货地址时结算提示使用规格固定文案', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  let confirmationRequests = 0
+  await page.route('**/api/me/cart', (route) => route.fulfill(apiResponse({
+    items: [{
+      cartItemId: 'cart-1',
+      productId: 'product-1',
+      productName: '测试商品',
+      unitPrice: '88.00',
+      mainImageUrl: null,
+      quantity: '1',
+      stock: '5',
+      online: true,
+      invalidLabel: null,
+      defaultCheckoutSelected: true,
+      canCheckoutSelect: true,
+      canFavoriteSelect: true,
+      updatedAt: '2026-12-07T10:00:00',
+    }],
+  })))
+  await page.route('**/api/me/addresses', (route) => route.fulfill(apiResponse([])))
+  await page.route('**/api/me/checkout/confirmations', async (route) => {
+    confirmationRequests += 1
+    await route.fulfill(apiResponse({}))
+  })
+
+  await page.goto('/me/cart')
+  await page.getByRole('button', { name: '下单' }).click()
+
+  await expect(page).toHaveURL('/me/addresses')
+  await expect(page.getByText('请选择收货地址', { exact: true })).toBeVisible()
+  expect(confirmationRequests).toBe(0)
 })

@@ -1,0 +1,81 @@
+{
+  "delivered_wait": true,
+  "logistics": {
+    "status": "DELIVERED"
+  },
+  "confirm": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "84",
+        "orderNo": "c2437436-e605-4f69-b33c-09baa0198c0c",
+        "customerId": "1",
+        "status": "COMPLETED",
+        "items": [
+          {
+            "orderItemId": "84",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-08T23:11:05.155903",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "VIEW_LOGISTICS",
+          "APPLY_AFTER_SALE"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": "2026-12-08T23:11:05.466801",
+        "payment": {
+          "status": "PAID",
+          "method": "ALIPAY",
+          "paidAt": "2026-12-08T23:11:05.466801",
+          "activeAttempt": {
+            "attemptId": "66",
+            "orderId": "84",
+            "method": "ALIPAY",
+            "status": "SUCCEEDED",
+            "createdAt": "2026-12-08T23:11:05.444627",
+            "finishedAt": "2026-12-08T23:11:05.466801"
+          }
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": {
+          "carrierCode": "SF",
+          "carrierName": "é¡ºä¸°",
+          "trackingNo": "SF1234567890",
+          "status": "DELIVERED",
+          "statusTime": "2026-12-08T23:11:21.497902",
+          "exceptionMessage": null
+        }
+      }
+    }
+  ],
+  "order": {
+    "id": 84,
+    "order_no": "c2437436-e605-4f69-b33c-09baa0198c0c",
+    "status": "COMPLETED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:11:05.466801",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 66,
+    "contract_version": "C"
+  }
+}

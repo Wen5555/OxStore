@@ -1,0 +1,280 @@
+{
+  "evidence_dir": "runs/c033/20261209-100959",
+  "counts": {
+    "PASS": 38,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "results": [
+    {
+      "case_id": "PB-C04-AC1-POS",
+      "status": "PASS",
+      "detail": "http=200 status=CANCELLED",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC1-POS.json",
+      "ts": "2026-12-09T10:10:00+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC1-NEG",
+      "status": "PASS",
+      "detail": "http=400 msg=不支持部分取消",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC1-NEG.json",
+      "ts": "2026-12-09T10:10:01+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC2-POS",
+      "status": "PASS",
+      "detail": "http=200 status=CANCELLED",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC2-POS.json",
+      "ts": "2026-12-09T10:10:02+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC2-NEG",
+      "status": "PASS",
+      "detail": "http=409 msg=订单已开始发货，不可取消",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC2-NEG.json",
+      "ts": "2026-12-09T10:10:04+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC2-NEG2",
+      "status": "PASS",
+      "detail": "http=409 msg=订单已完成，不可取消",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC2-NEG2.json",
+      "ts": "2026-12-09T10:10:05+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC3-POS",
+      "status": "PASS",
+      "detail": "http=200 status=CANCELLED",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC3-POS.json",
+      "ts": "2026-12-09T10:10:06+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC3-NEG",
+      "status": "PASS",
+      "detail": "http=409 msg=订单已完成，不可取消",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC3-NEG.json",
+      "ts": "2026-12-09T10:10:08+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC4-POS",
+      "status": "PASS",
+      "detail": "refunds=1 stock 10->10",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC4-POS.json",
+      "ts": "2026-12-09T10:10:09+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC4-POS2",
+      "status": "PASS",
+      "detail": "refunds=0 stock_restored=True",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC4-POS2.json",
+      "ts": "2026-12-09T10:10:10+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC4-CON",
+      "status": "PASS",
+      "detail": "refunds=1 stock 10->10",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC4-CON.json",
+      "ts": "2026-12-09T10:10:11+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC5-POS",
+      "status": "PASS",
+      "detail": "as=201 cancel=409 msg=订单已有售后申请，不可取消",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC5-POS.json",
+      "ts": "2026-12-09T10:10:14+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC5-CON",
+      "status": "PASS",
+      "detail": "as=201 cancel=409 status=SHIPPED",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC5-CON.json",
+      "ts": "2026-12-09T10:10:16+08:00"
+    },
+    {
+      "case_id": "PB-C04-AC6-POS",
+      "status": "PASS",
+      "detail": "auto=True manual=True after={'id': 3, 'name': 'C030-低库存-1', 'stock': '1', 'status': 'ONLINE', 'offline_reason': None}",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C04-AC6-POS.json",
+      "ts": "2026-12-09T10:10:17+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC1-POS",
+      "status": "PASS",
+      "detail": "as=201 att=5 rows=1",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC1-POS.json",
+      "ts": "2026-12-09T10:10:20+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC2-POS",
+      "status": "PASS",
+      "detail": "shipped=201 completed=201",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC2-POS.json",
+      "ts": "2026-12-09T10:10:23+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC2-NEG",
+      "status": "PASS",
+      "detail": "msgs=PENDING_PAYMENT:409:当前订单状态不可申请售后,PAID:409:当前订单状态不可申请售后,CONFIRMED:409:当前订单状态不可申请售后,PREPARED:409:当前订单状态不可申请售后,CANCELLED:409:订单已取消",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC2-NEG.json",
+      "ts": "2026-12-09T10:10:28+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC3-POS",
+      "status": "PASS",
+      "detail": "a1=201 a2=201 rows=2",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC3-POS.json",
+      "ts": "2026-12-09T10:10:30+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC3-NEG",
+      "status": "PASS",
+      "detail": "a2=该商品已申请过售后 a3=该商品已申请过售后",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC3-NEG.json",
+      "ts": "2026-12-09T10:10:33+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC4-BND",
+      "status": "PASS",
+      "detail": "eq=201 part=201",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC4-BND.json",
+      "ts": "2026-12-09T10:10:36+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC4-NEG",
+      "status": "PASS",
+      "detail": "http=400 msg=售后数量不能超过购买数量",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC4-NEG.json",
+      "ts": "2026-12-09T10:10:37+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC5-NEG",
+      "status": "PASS",
+      "detail": "http=401 msg=请先登录",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC5-NEG.json",
+      "ts": "2026-12-09T10:10:39+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC5-NEG2",
+      "status": "PASS",
+      "detail": "b=403:无权操作 s=403:无权操作",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC5-NEG2.json",
+      "ts": "2026-12-09T10:10:41+08:00"
+    },
+    {
+      "case_id": "PB-C08-AC6-POS",
+      "status": "PASS",
+      "detail": "status=PENDING stock_same=True",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C08-AC6-POS.json",
+      "ts": "2026-12-09T10:10:42+08:00"
+    },
+    {
+      "case_id": "PB-C09-AC1-POS",
+      "status": "PASS",
+      "detail": "title_only=201",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C09-AC1-POS.json",
+      "ts": "2026-12-09T10:10:46+08:00"
+    },
+    {
+      "case_id": "PB-C09-AC2-NEG",
+      "status": "PASS",
+      "detail": "blank=请填写标题 missing=请填写标题",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C09-AC2-NEG.json",
+      "ts": "2026-12-09T10:10:47+08:00"
+    },
+    {
+      "case_id": "PB-C09-AC3-POS",
+      "status": "PASS",
+      "detail": "att=6 images=1 link_http=400 link_ok=True",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C09-AC3-POS.json",
+      "ts": "2026-12-09T10:10:50+08:00"
+    },
+    {
+      "case_id": "PB-C09-AC4-POS",
+      "status": "PASS",
+      "detail": "title=no-draft probes_reject=True",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C09-AC4-POS.json",
+      "ts": "2026-12-09T10:10:53+08:00"
+    },
+    {
+      "case_id": "PB-C09-AC5-POS",
+      "status": "PASS",
+      "detail": "status=SHIPPED stock_same=True",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C09-AC5-POS.json",
+      "ts": "2026-12-09T10:10:54+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC1-POS",
+      "status": "PASS",
+      "detail": "found=True status=PENDING list=200",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC1-POS.json",
+      "ts": "2026-12-09T10:10:57+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC2-POS",
+      "status": "PASS",
+      "detail": "keys_ok=True target_keys=['afterSaleId', 'orderId', 'orderNo', 'orderItemId', 'productId', 'productName', 'customerId', 'customerName', 'quantity', 'title', 'description', 'images', 'status', 'submittedAt', 'result', 'processedAt', 'refund']",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC2-POS.json",
+      "ts": "2026-12-09T10:10:58+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC2-NEG",
+      "status": "PASS",
+      "detail": "status=PENDING rejects=True",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC2-NEG.json",
+      "ts": "2026-12-09T10:11:01+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC3-POS",
+      "status": "PASS",
+      "detail": "results=RETURN:200,REFUND:200,EXCHANGE:200,RETURN_REFUND:200",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC3-POS.json",
+      "ts": "2026-12-09T10:11:08+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC4-POS",
+      "status": "PASS",
+      "detail": "before=PENDING after=PROCESSED",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC4-POS.json",
+      "ts": "2026-12-09T10:11:10+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC4-NEG",
+      "status": "PASS",
+      "detail": "second=409 msg=售后结果已登记",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC4-NEG.json",
+      "ts": "2026-12-09T10:11:12+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC5-POS",
+      "status": "PASS",
+      "detail": "return_stock=8->10 rr=4->5",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC5-POS.json",
+      "ts": "2026-12-09T10:11:16+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC5-POS2",
+      "status": "PASS",
+      "detail": "refund_stock_same=True exchange_same=True",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC5-POS2.json",
+      "ts": "2026-12-09T10:11:19+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC6-POS",
+      "status": "PASS",
+      "detail": "statuses=COMPLETED,COMPLETED,COMPLETED",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC6-POS.json",
+      "ts": "2026-12-09T10:11:22+08:00"
+    },
+    {
+      "case_id": "PB-C10-AC7-POS",
+      "status": "PASS",
+      "detail": "auto=True manual=True",
+      "evidence": "docs/test/evidence/c033-r2-acceptance/cases/PB-C10-AC7-POS.json",
+      "ts": "2026-12-09T10:11:25+08:00"
+    }
+  ],
+  "task": "C-033",
+  "sut_sha": "64e7680bd2e5a5f48d3ca9460a9ca0b404625654",
+  "branch": "docs/c030-align-c000",
+  "base_url": "https://127.0.0.1:8443"
+}

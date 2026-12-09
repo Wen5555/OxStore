@@ -1,0 +1,26 @@
+{
+  "no_recipient": [
+    400,
+    {
+      "code": 40001,
+      "message": "缺少必填请求字段",
+      "data": null
+    }
+  ],
+  "no_phone": [
+    400,
+    {
+      "code": 40001,
+      "message": "缺少必填请求字段",
+      "data": null
+    }
+  ],
+  "no_detail": [
+    400,
+    {
+      "code": 40001,
+      "message": "缺少必填请求字段",
+      "data": null
+    }
+  ]
+}

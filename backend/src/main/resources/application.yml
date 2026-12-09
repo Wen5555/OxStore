@@ -1,5 +1,10 @@
 server:
   port: 8080
+  # C-039：TLS 在反向代理终止。native = Tomcat RemoteIpValve，只有直连对端命中
+  # internal-proxies（默认仅 10/8、172.16/12、192.168/16、127/8、::1 等内网段）时才采信
+  # X-Forwarded-Proto，来自其他地址的该请求头一律忽略。后端容器不得发布宿主机端口，
+  # 且代理必须无条件覆盖该头。覆盖可信范围用环境变量 SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES。
+  forward-headers-strategy: native
 
 spring:
   application:
@@ -21,12 +26,20 @@ spring:
       mode: never
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 46MB
+      max-file-size: -1B
+      max-request-size: -1B
+
+# 支付适配层（C-039）。当前只有课程模拟通道：provider=simulated 才开放模拟结果入口，
+# 不连接任何真实资金通道；require-https=true 时支付写入口拒绝明文 HTTP，仅限本机开发显式关闭。
+payment:
+  provider: ${PAYMENT_PROVIDER:simulated}
+  require-https: ${PAYMENT_REQUIRE_HTTPS:true}
 
 # 应用自定义配置
 shop:
   upload-dir: uploads
+  after-sale:
+    orphan-retention: ${AFTER_SALE_ORPHAN_RETENTION:PT24H}
   admin:
     initial-password: ${ADMIN_INITIAL_PASSWORD:}
   jwt:

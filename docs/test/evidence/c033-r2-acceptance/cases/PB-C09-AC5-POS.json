@@ -1,0 +1,78 @@
+{
+  "aftersale": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "60",
+        "orderId": "237",
+        "orderNo": "7cc484c7-d98b-4f47-8ef9-00335e65b691",
+        "orderItemId": "242",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "no-stock-change",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:54.705795",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "242",
+    "afterSaleId": "60",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "242",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "row0": {
+    "id": 237,
+    "order_no": "7cc484c7-d98b-4f47-8ef9-00335e65b691",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 10:10:53.810278",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 184,
+    "contract_version": "C"
+  },
+  "row1": {
+    "id": 237,
+    "order_no": "7cc484c7-d98b-4f47-8ef9-00335e65b691",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 10:10:53.810278",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 184,
+    "contract_version": "C"
+  },
+  "stock0": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE",
+    "offline_reason": null
+  },
+  "stock1": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE",
+    "offline_reason": null
+  }
+}

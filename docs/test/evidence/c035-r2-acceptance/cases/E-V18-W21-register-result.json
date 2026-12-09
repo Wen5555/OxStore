@@ -1,0 +1,12 @@
+{
+  "case_id": "E-V18-W21-register-result",
+  "status": "PASS",
+  "detail": "商家前端登记结果→行状态已处理; firstToast=ok",
+  "vw": "V18/W21",
+  "mode": "browser",
+  "orderId": "9",
+  "durable_signal": "已处理+详情",
+  "first_register_toast": "ok",
+  "note": "成功 toast 可能为 ok（API message）；「售后结果已登记」是重复登记拒绝文案",
+  "ts": "2026-12-09T06:39:43.756Z"
+}

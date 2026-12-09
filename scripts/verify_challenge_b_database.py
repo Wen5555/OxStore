@@ -170,7 +170,7 @@ class ChallengeBVerification:
     # ---- fresh schema -------------------------------------------------------------------------
     def schema_checks(self):
         db = self.db["fresh"]
-        db.sql((DB_DIR / "schema.sql").read_text(encoding="utf-8"))
+        db.sql((DB_DIR.parents[4] / "docs/test/fixtures/v8-schema.sql").read_text(encoding="utf-8"))
         self.verify("S01", "B-001,B-002,B-003", "Fresh schema creates the nine challenge-B tables", NEW_TABLES <= db.tables())
         self.verify("S02", "B-003", "product.stock is LONGTEXT and product.offline_reason exists",
                     db.query("SELECT CONCAT(data_type,':',is_nullable) FROM information_schema.columns WHERE table_schema=DATABASE() "

@@ -1,0 +1,10 @@
+{
+  "seller_receipt": [
+    403,
+    {
+      "code": 40301,
+      "message": "角色无权访问",
+      "data": null
+    }
+  ]
+}

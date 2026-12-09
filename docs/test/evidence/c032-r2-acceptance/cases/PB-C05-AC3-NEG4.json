@@ -1,0 +1,24 @@
+{
+  "ship": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单已取消，不可发货",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 304,
+    "order_no": "c679897c-693a-4fc6-8aba-c5f77defd1d2",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:10.961681",
+    "cancelled_at": "2026-12-09 11:09:11.733984",
+    "cancelled_by": "CUSTOMER",
+    "delivery_recipient": "测买家A",
+    "delivery_phone": "13803001001",
+    "delivery_region": "浙江省杭州市拱墅区",
+    "delivery_detail": "C030默认地址1号",
+    "contract_version": "C"
+  }
+}

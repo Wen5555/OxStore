@@ -1,0 +1,8 @@
+{
+  "case_id": "E-V10-W13-payment",
+  "status": "PASS",
+  "detail": "真实前端支付：发起支付→支付处理中→模拟成功",
+  "vw": "V10/W13",
+  "mode": "browser",
+  "ts": "2026-12-09T06:39:37.931Z"
+}

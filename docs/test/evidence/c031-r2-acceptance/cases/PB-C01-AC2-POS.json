@@ -1,0 +1,180 @@
+{
+  "attempts": {
+    "BANK_CARD": {
+      "create": [
+        201,
+        {
+          "code": 0,
+          "message": "支付处理中",
+          "data": {
+            "attemptId": "46",
+            "orderId": "61",
+            "method": "BANK_CARD",
+            "status": "PROCESSING",
+            "createdAt": "2026-12-08T23:10:42.540247",
+            "finishedAt": null
+          }
+        }
+      ],
+      "simulate": [
+        409,
+        {
+          "code": 41001,
+          "message": "支付失败，请重试",
+          "data": {
+            "attemptId": "46",
+            "orderId": "61",
+            "method": "BANK_CARD",
+            "status": "FAILED",
+            "createdAt": "2026-12-08T23:10:42.540247",
+            "finishedAt": "2026-12-08T23:10:42.565938"
+          }
+        }
+      ],
+      "attemptId": "46"
+    },
+    "CREDIT_CARD": {
+      "create": [
+        201,
+        {
+          "code": 0,
+          "message": "支付处理中",
+          "data": {
+            "attemptId": "47",
+            "orderId": "62",
+            "method": "CREDIT_CARD",
+            "status": "PROCESSING",
+            "createdAt": "2026-12-08T23:10:43.216625",
+            "finishedAt": null
+          }
+        }
+      ],
+      "simulate": [
+        409,
+        {
+          "code": 41001,
+          "message": "支付失败，请重试",
+          "data": {
+            "attemptId": "47",
+            "orderId": "62",
+            "method": "CREDIT_CARD",
+            "status": "FAILED",
+            "createdAt": "2026-12-08T23:10:43.216625",
+            "finishedAt": "2026-12-08T23:10:43.244488"
+          }
+        }
+      ],
+      "attemptId": "47"
+    },
+    "ALIPAY": {
+      "create": [
+        201,
+        {
+          "code": 0,
+          "message": "支付处理中",
+          "data": {
+            "attemptId": "48",
+            "orderId": "63",
+            "method": "ALIPAY",
+            "status": "PROCESSING",
+            "createdAt": "2026-12-08T23:10:43.959873",
+            "finishedAt": null
+          }
+        }
+      ],
+      "simulate": [
+        200,
+        {
+          "code": 0,
+          "message": "ok",
+          "data": {
+            "attemptId": "48",
+            "orderId": "63",
+            "method": "ALIPAY",
+            "status": "SUCCEEDED",
+            "createdAt": "2026-12-08T23:10:43.959873",
+            "finishedAt": "2026-12-08T23:10:43.989956"
+          }
+        }
+      ],
+      "attemptId": "48"
+    },
+    "WECHAT": {
+      "create": [
+        201,
+        {
+          "code": 0,
+          "message": "支付处理中",
+          "data": {
+            "attemptId": "49",
+            "orderId": "64",
+            "method": "WECHAT",
+            "status": "PROCESSING",
+            "createdAt": "2026-12-08T23:10:44.63329",
+            "finishedAt": null
+          }
+        }
+      ],
+      "simulate": [
+        409,
+        {
+          "code": 41001,
+          "message": "支付失败，请重试",
+          "data": {
+            "attemptId": "49",
+            "orderId": "64",
+            "method": "WECHAT",
+            "status": "FAILED",
+            "createdAt": "2026-12-08T23:10:44.63329",
+            "finishedAt": "2026-12-08T23:10:44.661216"
+          }
+        }
+      ],
+      "attemptId": "49"
+    }
+  },
+  "final": {
+    "create": [
+      201,
+      {
+        "code": 0,
+        "message": "支付处理中",
+        "data": {
+          "attemptId": "50",
+          "orderId": "65",
+          "method": "WECHAT",
+          "status": "PROCESSING",
+          "createdAt": "2026-12-08T23:10:45.299709",
+          "finishedAt": null
+        }
+      }
+    ],
+    "simulate": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "attemptId": "50",
+          "orderId": "65",
+          "method": "WECHAT",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-08T23:10:45.299709",
+          "finishedAt": "2026-12-08T23:10:45.323514"
+        }
+      }
+    ],
+    "attemptId": "50"
+  },
+  "order": {
+    "id": 65,
+    "order_no": "ab2613af-b231-4331-a59e-84f086e91542",
+    "status": "PAID",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:10:45.323514",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 50,
+    "contract_version": "C"
+  }
+}

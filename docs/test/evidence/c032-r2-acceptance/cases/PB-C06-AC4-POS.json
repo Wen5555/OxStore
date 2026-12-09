@@ -1,0 +1,115 @@
+{
+  "loc0": {
+    "id": 1,
+    "username": "c030_buyer_a",
+    "location": "测试交易点A"
+  },
+  "loc1": {
+    "id": 1,
+    "username": "c030_buyer_a",
+    "location": "C032-地点-e78aa4"
+  },
+  "loc2": {
+    "id": 1,
+    "username": "c030_buyer_a",
+    "location": "C032-地点-e78aa4"
+  },
+  "list0": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": [
+        {
+          "addressId": "1",
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号",
+          "isDefault": false
+        },
+        {
+          "addressId": "2",
+          "recipient": "测买家A2",
+          "phone": "13803001003",
+          "region": null,
+          "detail": "C030第二地址无省市区",
+          "isDefault": false
+        },
+        {
+          "addressId": "3",
+          "recipient": "收货人0",
+          "phone": "13900001000",
+          "region": "浙江省杭州市",
+          "detail": "详情路0号",
+          "isDefault": false
+        },
+        {
+          "addressId": "4",
+          "recipient": "收货人1",
+          "phone": "13900001001",
+          "region": "浙江省杭州市",
+          "detail": "详情路1号",
+          "isDefault": false
+        },
+        {
+          "addressId": "6",
+          "recipient": "仅必填",
+          "phone": "13800001111",
+          "region": null,
+          "detail": "无省市区也可",
+          "isDefault": false
+        }
+      ]
+    }
+  ],
+  "list2": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": [
+        {
+          "addressId": "1",
+          "recipient": "改簿",
+          "phone": "13800004444",
+          "region": "上海市",
+          "detail": "改簿详情",
+          "isDefault": false
+        },
+        {
+          "addressId": "2",
+          "recipient": "测买家A2",
+          "phone": "13803001003",
+          "region": null,
+          "detail": "C030第二地址无省市区",
+          "isDefault": false
+        },
+        {
+          "addressId": "3",
+          "recipient": "收货人0",
+          "phone": "13900001000",
+          "region": "浙江省杭州市",
+          "detail": "详情路0号",
+          "isDefault": false
+        },
+        {
+          "addressId": "4",
+          "recipient": "收货人1",
+          "phone": "13900001001",
+          "region": "浙江省杭州市",
+          "detail": "详情路1号",
+          "isDefault": false
+        },
+        {
+          "addressId": "6",
+          "recipient": "仅必填",
+          "phone": "13800001111",
+          "region": null,
+          "detail": "无省市区也可",
+          "isDefault": false
+        }
+      ]
+    }
+  ]
+}

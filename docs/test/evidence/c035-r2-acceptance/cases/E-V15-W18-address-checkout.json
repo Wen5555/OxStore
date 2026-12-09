@@ -1,0 +1,8 @@
+{
+  "case_id": "E-V15-W18-address-checkout",
+  "status": "PASS",
+  "detail": "真实前端下单选址/确认清单",
+  "vw": "V15/W18",
+  "mode": "browser",
+  "ts": "2026-12-09T06:39:37.931Z"
+}

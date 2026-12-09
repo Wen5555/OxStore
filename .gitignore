@@ -40,3 +40,6 @@ __pycache__/
 .playwright-cli/
 output/playwright/
 frontend/*.tsbuildinfo
+
+# C-039 自签证书与私钥，只在本机生成
+deploy/docker/certs/

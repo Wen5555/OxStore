@@ -1,0 +1,17 @@
+{
+  "create": [
+    201,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "addressId": "6",
+        "recipient": "仅必填",
+        "phone": "13800001111",
+        "region": null,
+        "detail": "无省市区也可",
+        "isDefault": false
+      }
+    }
+  ]
+}

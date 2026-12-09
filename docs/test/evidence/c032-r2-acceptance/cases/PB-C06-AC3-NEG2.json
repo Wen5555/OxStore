@@ -1,0 +1,18 @@
+{
+  "seller_put": [
+    403,
+    {
+      "code": 40301,
+      "message": "无权操作",
+      "data": null
+    }
+  ],
+  "seller_list": [
+    403,
+    {
+      "code": 40301,
+      "message": "无权操作",
+      "data": null
+    }
+  ]
+}

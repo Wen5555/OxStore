@@ -1,0 +1,22 @@
+{
+  "orderNo": "00004601-0000-4000-8000-b22fa0c3c922",
+  "stockBeforeOverdue": 49,
+  "stockRightAfterCreate": 48,
+  "stockAfter": 49,
+  "before": {
+    "id": "13",
+    "status": "PENDING_PAYMENT",
+    "cancelledBy": "",
+    "createdAt": "2026-12-08T14:40:31.626434",
+    "ageSec": "86392"
+  },
+  "after": {
+    "id": "13",
+    "status": "CANCELLED",
+    "cancelledBy": "SYSTEM",
+    "createdAt": "2026-12-08T14:40:31.626434",
+    "ageSec": "86401"
+  },
+  "refundCnt": 0,
+  "expect": "CANCELLED/SYSTEM, stock restored once, no refund"
+}

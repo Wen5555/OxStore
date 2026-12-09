@@ -1,0 +1,12 @@
+# C-039：HTTPS 入口叠加层。用法：
+#   ./init-tls.sh            # 或 .\init-tls.ps1，生成 ./certs（只需一次）
+#   docker compose -f compose.yml -f compose.https.yml up -d
+# 买家/卖家 HTTPS 入口：https://127.0.0.1:${APP_HTTPS_PORT:-8443}/（自签证书，浏览器需手动信任）。
+# 只含 TLS 相关差异；支付/调度参数在 compose.yml 的 backend 环境变量里。
+services:
+  frontend:
+    ports:
+      - "${APP_BIND_ADDRESS:-127.0.0.1}:${APP_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./nginx.https.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro

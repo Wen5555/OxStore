@@ -1,0 +1,9 @@
+{
+  "case_id": "E-V11-W14-delivered-before-receipt",
+  "status": "PASS",
+  "detail": "真实模拟器先DELIVERED且订单仍SHIPPED，再前端确认收货→COMPLETED",
+  "vw": "V11/W14+V16/W19",
+  "mode": "browser+real-logistics-simulator",
+  "orderId": "10",
+  "ts": "2026-12-09T06:40:10.938Z"
+}

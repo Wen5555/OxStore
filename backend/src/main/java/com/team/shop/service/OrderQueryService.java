@@ -25,10 +25,15 @@ public class OrderQueryService {
 
     private final CustomerAccess customerAccess;
     private final ShopOrderRepository orders;
+    private final OrderResponseMapper responseMapper;
 
-    public OrderQueryService(CustomerAccess customerAccess, ShopOrderRepository orders) {
+    public OrderQueryService(
+            CustomerAccess customerAccess,
+            ShopOrderRepository orders,
+            OrderResponseMapper responseMapper) {
         this.customerAccess = customerAccess;
         this.orders = orders;
+        this.responseMapper = responseMapper;
     }
 
     @Transactional(readOnly = true)
@@ -45,7 +50,7 @@ public class OrderQueryService {
                 .orElseThrow(() -> new NotFoundException("订单不存在", 40405));
         customerAccess.requireOrderOwner(ownerId);
         return orders.findByIdWithItems(orderId)
-                .map(order -> OrderResponse.from(order, false))
+                .map(order -> responseMapper.mapOne(order, false, true))
                 .orElseThrow(() -> new NotFoundException("订单不存在", 40405));
     }
 
@@ -60,7 +65,7 @@ public class OrderQueryService {
     public OrderResponse getAny(Long orderId, UserIdentity identity) {
         requireSeller(identity);
         return orders.findByIdWithItems(orderId)
-                .map(order -> OrderResponse.from(order, true))
+                .map(order -> responseMapper.mapOne(order, true, true))
                 .orElseThrow(() -> new NotFoundException("订单不存在", 40405));
     }
 
@@ -70,13 +75,14 @@ public class OrderQueryService {
                 ? Map.of()
                 : this.orders.findAllWithItemsByIdIn(orderIds).stream()
                 .collect(Collectors.toMap(ShopOrder::getId, Function.identity()));
-        List<OrderResponse> items = orderIds.stream().map(id -> {
+        List<ShopOrder> selected = orderIds.stream().map(id -> {
             ShopOrder order = ordersById.get(id);
             if (order == null) {
                 throw new IllegalStateException("订单分页数据在查询期间发生变化");
             }
-            return OrderResponse.from(order, sellerView);
+            return order;
         }).toList();
+        List<OrderResponse> items = responseMapper.mapAll(selected, sellerView, false);
         return new PageResponse<>(items, ids.getNumber() + 1, ids.getSize(),
                 ids.getTotalElements(), ids.getTotalPages());
     }

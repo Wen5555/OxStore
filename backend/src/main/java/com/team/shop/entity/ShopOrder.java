@@ -1,11 +1,13 @@
 package com.team.shop.entity;
 
+import com.team.shop.domain.ContractVersion;
 import com.team.shop.domain.OrderCancelledBy;
 import com.team.shop.domain.OrderStatus;
 import com.team.shop.entity.converter.MoneyStringConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -77,6 +79,23 @@ public class ShopOrder {
     @Column(nullable = false)
     private long version;
 
+    /** 契约版本：B 为迁移前历史订单（只读），C 为挑战 C 起新建订单；创建后不可改（触发器兜底） */
+    @Enumerated(EnumType.STRING) @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "contract_version", nullable = false, updatable = false, length = 1, columnDefinition = "CHAR(1)")
+    private ContractVersion contractVersion = ContractVersion.B;
+
+    /** 支付成功被本地订单事务接受的时间；只能从空变为有值，已付订单取消后仍保留 */
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
+
+    /** 当前有效支付尝试；必须属于本订单（触发器校验），付款后不可再改 */
+    @Column(name = "active_payment_attempt_id")
+    private Long activePaymentAttemptId;
+
+    /** 固化的收货地址；C 订单必有，B 订单为 null */
+    @Embedded
+    private OrderDeliveryAddress deliveryAddress;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     @OrderBy("id ASC")
     private List<OrderItem> items = new ArrayList<>();
@@ -84,12 +103,29 @@ public class ShopOrder {
     protected ShopOrder() {
     }
 
+    /**
+     * 创建<b>契约 B</b>（历史）订单，仅供尚未切换到挑战 C 的旧下单路径和夹具使用：无收货地址、永不进入待支付。
+     * 挑战 C 的结算必须改用 {@link #createChallengeC}，不得继续调用本构造器。
+     */
     public ShopOrder(String orderNo, Customer customer, BigDecimal totalAmount, LocalDateTime createdAt) {
         this.orderNo = orderNo;
         this.customer = customer;
         this.totalAmount = totalAmount;
         this.createdAt = createdAt;
         this.status = OrderStatus.PLACED;
+        this.contractVersion = ContractVersion.B;
+    }
+
+    /**
+     * 创建挑战 C 订单：PLACED + 固化地址，调用方在同一建单事务内立即 {@link #applyStatus 转 PENDING_PAYMENT}。
+     * 应用新建订单一律写 C；dueAt = createdAt + 24 小时，不单独存储。
+     */
+    public static ShopOrder createChallengeC(String orderNo, Customer customer, BigDecimal totalAmount,
+                                             LocalDateTime createdAt, OrderDeliveryAddress deliveryAddress) {
+        ShopOrder order = new ShopOrder(orderNo, customer, totalAmount, createdAt);
+        order.contractVersion = ContractVersion.C;
+        order.deliveryAddress = deliveryAddress;
+        return order;
     }
 
     /** 追加一条不可变明细快照；同单同商品只能有一条（数据库唯一约束兜底）。 */
@@ -113,6 +149,23 @@ public class ShopOrder {
         this.cancelReason = reason;
     }
 
+    /** 记录当前有效支付尝试（新发起/切换渠道时）；付款后数据库拒绝再改。 */
+    public void bindActivePaymentAttempt(Long attemptId) {
+        this.activePaymentAttemptId = attemptId;
+    }
+
+    /** 记录支付成功时间；是否在 24 小时窗口内由 acceptPaymentResult 判定，数据库 CHECK 兜底。 */
+    public void recordPaidAt(LocalDateTime paidAt) {
+        this.paidAt = paidAt;
+    }
+
+    /** 未付订单的到期时间 = 建单时间 + 24 小时（PLACED 与 PENDING_PAYMENT 共用一次 createdAt）。 */
+    public LocalDateTime dueAt() {
+        return createdAt.plusHours(24);
+    }
+
+    public boolean isChallengeC() { return contractVersion == ContractVersion.C; }
+
     public Long getId() { return id; }
     public String getOrderNo() { return orderNo; }
     public Customer getCustomer() { return customer; }
@@ -123,5 +176,9 @@ public class ShopOrder {
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public String getCancelReason() { return cancelReason; }
     public long getVersion() { return version; }
+    public ContractVersion getContractVersion() { return contractVersion; }
+    public LocalDateTime getPaidAt() { return paidAt; }
+    public Long getActivePaymentAttemptId() { return activePaymentAttemptId; }
+    public OrderDeliveryAddress getDeliveryAddress() { return deliveryAddress; }
     public List<OrderItem> getItems() { return items; }
 }

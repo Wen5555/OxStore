@@ -1,0 +1,48 @@
+{
+  "aftersale": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "7",
+        "orderId": "123",
+        "orderNo": "b32dd03b-3f36-4251-ac11-f63390c02784",
+        "orderItemId": "123",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "C031售后",
+        "description": "C031",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-08T23:21:29.737482",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "123"
+  },
+  "cancel": [
+    409,
+    {
+      "code": 41006,
+      "message": "订单已有售后申请，不可取消",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 123,
+    "order_no": "b32dd03b-3f36-4251-ac11-f63390c02784",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:21:28.954085",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 91,
+    "contract_version": "C"
+  }
+}

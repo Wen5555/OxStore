@@ -1,0 +1,24 @@
+{
+  "aftersale": {
+    "http": 400,
+    "response": {
+      "code": 40001,
+      "message": "售后数量不能超过购买数量",
+      "data": null
+    },
+    "orderItemId": "232",
+    "afterSaleId": null,
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "232",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "2",
+        "lineAmount": "25.00",
+        "afterSaleId": null
+      }
+    ]
+  }
+}

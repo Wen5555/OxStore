@@ -1,0 +1,40 @@
+{
+  "missing_carrier": [
+    400,
+    {
+      "code": 41005,
+      "message": "请选择物流服务商并填写运单号",
+      "data": null
+    }
+  ],
+  "missing_track": [
+    400,
+    {
+      "code": 41005,
+      "message": "请选择物流服务商并填写运单号",
+      "data": null
+    }
+  ],
+  "blank_track": [
+    400,
+    {
+      "code": 41005,
+      "message": "请选择物流服务商并填写运单号",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 306,
+    "order_no": "b71c317e-bf78-4598-aed1-42b49b120718",
+    "status": "PREPARED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:14.428653",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "测买家A",
+    "delivery_phone": "13803001001",
+    "delivery_region": "浙江省杭州市拱墅区",
+    "delivery_detail": "C030默认地址1号",
+    "contract_version": "C"
+  }
+}

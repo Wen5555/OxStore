@@ -1,0 +1,288 @@
+{
+  "place": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "下单成功",
+      "data": {
+        "orderId": "260",
+        "orderNo": "d3512037-d62c-48d8-bd26-961253542a5c",
+        "customerId": "1",
+        "status": "PENDING_PAYMENT",
+        "items": [
+          {
+            "orderItemId": "265",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-09T10:30:44.169824",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "PAY",
+          "CANCEL"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": null,
+        "payment": {
+          "status": "UNPAID",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    },
+    "tokenA": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjMDMwX2J1eWVyX2EiLCJyb2xlIjoiQ1VTVE9NRVIiLCJ1c2VySWQiOjEsImlhdCI6MTc5Njc4MzQ0MywiZXhwIjoxNzk2NzkwNjQzfQ.ajL9qej1UQRk5FljGzGy0J4Zi4KvX19FS3Bzsfporc8M5np0SnClwuMH5Y1crCyPOL0bliZWzM5fgRIEhvJvbg",
+    "addressId": "1",
+    "orderId": "260",
+    "note": "status must be 待支付 same instant; C-000 addressId required"
+  },
+  "attemptId": "204",
+  "stock0": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "10",
+    "status": "ONLINE"
+  },
+  "stock1": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE"
+  },
+  "stock2": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "10",
+    "status": "ONLINE"
+  },
+  "before": {
+    "order": {
+      "id": 260,
+      "status": "PENDING_PAYMENT",
+      "paid_at": null,
+      "cancelled_at": null,
+      "cancelled_by": null,
+      "active_payment_attempt_id": 204,
+      "contract_version": "C"
+    },
+    "payment_attempt": [
+      {
+        "id": 204,
+        "method": "ALIPAY",
+        "status": "PROCESSING",
+        "request_key": "660d05d5-ecd0-48ff-a427-46bdde25f6c6",
+        "finished_at": null
+      }
+    ],
+    "payment_success": [],
+    "refund_record": [],
+    "after_sale_application": [],
+    "order_item": [
+      {
+        "id": 265,
+        "product_id": 1,
+        "quantity": "1",
+        "unit_price": "12.50",
+        "line_amount": "12.50"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "C030-在售足库存-10",
+        "stock": "9",
+        "status": "ONLINE"
+      },
+      {
+        "id": 2,
+        "name": "C030-在售足库存-5",
+        "stock": "5",
+        "status": "ONLINE"
+      },
+      {
+        "id": 3,
+        "name": "C030-低库存-1",
+        "stock": "1",
+        "status": "ONLINE"
+      },
+      {
+        "id": 4,
+        "name": "C030-零库存自动下架",
+        "stock": "0",
+        "status": "OFFLINE"
+      },
+      {
+        "id": 5,
+        "name": "C030-人工下架-库存5",
+        "stock": "5",
+        "status": "OFFLINE"
+      }
+    ],
+    "innodb_trx_sample": []
+  },
+  "race": {
+    "mode": "a_first",
+    "workers": {
+      "A": {
+        "result": [
+          200,
+          {
+            "code": 0,
+            "message": "ok",
+            "data": {
+              "orderId": "260",
+              "orderNo": "d3512037-d62c-48d8-bd26-961253542a5c",
+              "customerId": "1",
+              "status": "CANCELLED",
+              "items": [
+                {
+                  "orderItemId": "265",
+                  "productId": "1",
+                  "productName": "C030-在售足库存-10",
+                  "unitPrice": "12.50",
+                  "quantity": "1",
+                  "lineAmount": "12.50",
+                  "afterSaleId": null
+                }
+              ],
+              "totalAmount": "12.50",
+              "createdAt": "2026-12-09T10:30:44.169824",
+              "cancelledBy": "CUSTOMER",
+              "cancelledAt": "2026-12-09T10:30:44.745170",
+              "cancelReason": "C034",
+              "allowedActions": [],
+              "contractVersion": "C",
+              "deliveryAddress": {
+                "recipient": "测买家A",
+                "phone": "13803001001",
+                "region": "浙江省杭州市拱墅区",
+                "detail": "C030默认地址1号"
+              },
+              "paidAt": null,
+              "payment": {
+                "status": "UNPAID",
+                "method": null,
+                "paidAt": null,
+                "activeAttempt": {
+                  "attemptId": "204",
+                  "orderId": "260",
+                  "method": "ALIPAY",
+                  "status": "VOIDED",
+                  "createdAt": "2026-12-09T10:30:44.427062",
+                  "finishedAt": "2026-12-09T10:30:44.745170"
+                }
+              },
+              "refunds": [],
+              "hasAfterSale": false,
+              "logistics": null
+            }
+          }
+        ],
+        "started_at": 1796783444.4424584,
+        "finished_at": 1796783444.7536826,
+        "elapsed_ms": 311,
+        "ok_http": true
+      },
+      "B": {
+        "result": [
+          409,
+          {
+            "code": 40911,
+            "message": "订单已取消",
+            "data": null
+          }
+        ],
+        "started_at": 1796783444.5423362,
+        "finished_at": 1796783444.8212085,
+        "elapsed_ms": 278,
+        "ok_http": false
+      }
+    },
+    "winner_guess": "A"
+  },
+  "after": {
+    "order": {
+      "id": 260,
+      "status": "CANCELLED",
+      "paid_at": null,
+      "cancelled_at": "2026-12-09 10:30:44.745170",
+      "cancelled_by": "CUSTOMER",
+      "active_payment_attempt_id": 204,
+      "contract_version": "C"
+    },
+    "payment_attempt": [
+      {
+        "id": 204,
+        "method": "ALIPAY",
+        "status": "VOIDED",
+        "request_key": "660d05d5-ecd0-48ff-a427-46bdde25f6c6",
+        "finished_at": "2026-12-09 10:30:44.745170"
+      }
+    ],
+    "payment_success": [],
+    "refund_record": [],
+    "after_sale_application": [],
+    "order_item": [
+      {
+        "id": 265,
+        "product_id": 1,
+        "quantity": "1",
+        "unit_price": "12.50",
+        "line_amount": "12.50"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "C030-在售足库存-10",
+        "stock": "10",
+        "status": "ONLINE"
+      },
+      {
+        "id": 2,
+        "name": "C030-在售足库存-5",
+        "stock": "5",
+        "status": "ONLINE"
+      },
+      {
+        "id": 3,
+        "name": "C030-低库存-1",
+        "stock": "1",
+        "status": "ONLINE"
+      },
+      {
+        "id": 4,
+        "name": "C030-零库存自动下架",
+        "stock": "0",
+        "status": "OFFLINE"
+      },
+      {
+        "id": 5,
+        "name": "C030-人工下架-库存5",
+        "stock": "5",
+        "status": "OFFLINE"
+      }
+    ],
+    "innodb_trx_sample": []
+  },
+  "actual_winner": "A",
+  "a_http": 200,
+  "b_http": 409
+}

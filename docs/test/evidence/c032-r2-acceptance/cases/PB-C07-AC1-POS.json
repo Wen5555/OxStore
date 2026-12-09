@@ -1,0 +1,52 @@
+{
+  "me": [
+    200,
+    {
+      "code": 0,
+      "message": "暂无物流跟踪信息",
+      "data": {
+        "carrierCode": "SF",
+        "carrierName": "é¡ºä¸°",
+        "trackingNo": "LG-AC1",
+        "status": null,
+        "statusTime": null,
+        "exceptionMessage": null
+      }
+    }
+  ],
+  "admin": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "carrierCode": "SF",
+        "carrierName": "é¡ºä¸°",
+        "trackingNo": "LG-AC1",
+        "status": "COLLECTED",
+        "statusTime": "2026-12-09T11:09:31.719141",
+        "exceptionMessage": null
+      }
+    }
+  ],
+  "order": {
+    "id": 313,
+    "order_no": "d2132707-e752-4675-a564-039168620917",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:30.411074",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "改簿",
+    "delivery_phone": "13800004444",
+    "delivery_region": "上海市",
+    "delivery_detail": "改簿详情",
+    "contract_version": "C"
+  },
+  "stock": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE"
+  }
+}

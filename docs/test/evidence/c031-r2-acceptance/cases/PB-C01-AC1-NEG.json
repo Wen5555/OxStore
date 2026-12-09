@@ -1,0 +1,18 @@
+{
+  "partial": [
+    400,
+    {
+      "code": 40002,
+      "message": "请求包含未知字段",
+      "data": null
+    }
+  ],
+  "offline": [
+    400,
+    {
+      "code": 40002,
+      "message": "支付方式无效",
+      "data": null
+    }
+  ]
+}

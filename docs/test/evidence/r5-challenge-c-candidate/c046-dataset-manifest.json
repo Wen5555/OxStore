@@ -1,0 +1,70 @@
+{
+  "dataset_id": "C046-v1",
+  "database": "shop",
+  "container": "oxstore-c041-867ef597-mysql-1",
+  "compose_project": "oxstore-c041-867ef597",
+  "seeded_at": "2026-12-09T16:05:07.289967+08:00",
+  "seed_sql_sha256": "e30a4ee6c920bfef804615bba40ebdf010a304bfd15e44489446103c59154dd6",
+  "schema_sha256": "46a7f61a6db8a2beb13ce1dfd516c993b934e9b72b0400406ebe86ccf2e0ef79",
+  "accounts": {
+    "customers": [
+      "c046v1_buyer1 (2 addresses, one default)",
+      "c046v1_buyer2 (no address)"
+    ],
+    "password": "from environment variable C046_CUSTOMER_PASSWORD; never stored in the repository",
+    "merchant": "created by the backend at startup from ADMIN_INITIAL_PASSWORD"
+  },
+  "products": {
+    "A": "C046v1 商品A 10.00",
+    "B": "C046v1 商品B 25.50"
+  },
+  "baseline_stock": {
+    "A": 100,
+    "B": 50
+  },
+  "orders": {
+    "EXPIRED_UNPAID": {
+      "order_no": "00004601-0000-4000-8000-000000000001",
+      "contract": "C",
+      "seeded_status": "PENDING_PAYMENT",
+      "purpose": "unpaid for 24h5m: the next scan must cancel it as SYSTEM and return product A stock by 2"
+    },
+    "FRESH_UNPAID": {
+      "order_no": "00004601-0000-4000-8000-000000000003",
+      "contract": "C",
+      "seeded_status": "PENDING_PAYMENT",
+      "purpose": "control: created a minute ago, must stay PENDING_PAYMENT through the whole demo window"
+    },
+    "SHIPPED_LOGISTICS_IDLE": {
+      "order_no": "00004601-0000-4000-8000-000000000004",
+      "contract": "C",
+      "seeded_status": "SHIPPED",
+      "purpose": "paid and shipped, logistics status NULL: the simulator advances COLLECTED > IN_TRANSIT > OUT_FOR_DELIVERY > DELIVERED"
+    },
+    "COMPLETED_FOR_AFTERSALE": {
+      "order_no": "00004601-0000-4000-8000-000000000005",
+      "contract": "C",
+      "seeded_status": "COMPLETED",
+      "purpose": "paid, delivered, completed: after-sale applications can target its item (no application exists yet)"
+    },
+    "LEGACY_B_PLACED": {
+      "order_no": "00004601-0000-4000-8000-000000000006",
+      "contract": "B",
+      "seeded_status": "PLACED",
+      "purpose": "history order from before V9 (contract B), 3 days old: must NOT be cancelled by the 24h rule"
+    },
+    "PAID_WAIT_SHIP": {
+      "order_no": "00004601-0000-4000-8000-000000000007",
+      "contract": "C",
+      "seeded_status": "PAID",
+      "purpose": "paid, not shipped: merchant confirm/ship flows start here"
+    },
+    "PAYMENT_EVENT_PENDING": {
+      "order_no": "00004601-0000-4000-8000-000000000008",
+      "contract": "C",
+      "seeded_status": "PENDING_PAYMENT",
+      "purpose": "PROCESSING attempt with a stored SUCCESS event not yet applied: the replay job must make it PAID (restart-safe inbox)"
+    }
+  },
+  "not_in_dataset": "card numbers or any payment credentials (the simulator never collects them)"
+}

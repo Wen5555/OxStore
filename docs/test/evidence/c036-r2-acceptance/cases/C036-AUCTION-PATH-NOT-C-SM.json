@@ -1,0 +1,126 @@
+{
+  "publish": [
+    201,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "productId": 6,
+        "name": "C036-拍卖-3873af4d",
+        "price": 10.0,
+        "category2Id": 2,
+        "category2Name": "手机数码",
+        "stock": "1",
+        "descriptionHtml": "<p>c036 auction</p>",
+        "images": [
+          "/api/images/1fa848e2-3777-4d0c-97cd-3f43c6443299.png"
+        ],
+        "mainImagePath": "/api/images/1fa848e2-3777-4d0c-97cd-3f43c6443299.png",
+        "status": "ONLINE",
+        "canPurchase": false,
+        "publishedAt": "2026-12-09T10:22:59.761182739",
+        "statusUpdatedAt": "2026-12-09T10:22:59.761182739",
+        "sellingMode": "AUCTION",
+        "auction": {
+          "auctionStatus": "LIVE",
+          "currentPrice": null,
+          "nextMinBid": 10.0,
+          "endsAt": "2026-12-09T10:27:59",
+          "bidCount": 0
+        }
+      }
+    }
+  ],
+  "snapshot": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "productId": 6,
+        "productName": "C036-拍卖-3873af4d",
+        "sellingMode": "AUCTION",
+        "auctionStatus": "LIVE",
+        "startPrice": 10.0,
+        "minIncrement": 1.0,
+        "currentPrice": null,
+        "nextMinBid": 10.0,
+        "bidCount": 0,
+        "endsAt": "2026-12-09T10:27:59",
+        "settledAt": null,
+        "serverTime": "2026-12-09T10:22:59.797319604",
+        "leaderAlias": null,
+        "lastBidSeq": 0,
+        "recentBids": [],
+        "canBid": true,
+        "myStatus": "NONE"
+      }
+    }
+  ],
+  "bid": [
+    201,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "bidId": 1,
+        "auctionId": 1,
+        "bidSeq": 1,
+        "amount": 10.0,
+        "currentPrice": 10.0,
+        "nextMinBid": 11.0,
+        "bidCount": 1,
+        "bidAt": "2026-12-09T10:22:59.814220482"
+      }
+    }
+  ],
+  "intents": [
+    409,
+    {
+      "code": 40908,
+      "message": "拍卖商品不能提交购买意向",
+      "data": null
+    }
+  ],
+  "detail": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "productId": 6,
+        "name": "C036-拍卖-3873af4d",
+        "price": 10.0,
+        "category2Id": 2,
+        "category2Name": "手机数码",
+        "stock": "1",
+        "descriptionHtml": "<p>c036 auction</p>",
+        "images": [
+          "/api/images/1fa848e2-3777-4d0c-97cd-3f43c6443299.png"
+        ],
+        "mainImagePath": "/api/images/1fa848e2-3777-4d0c-97cd-3f43c6443299.png",
+        "status": "ONLINE",
+        "canPurchase": false,
+        "publishedAt": "2026-12-09T10:22:59.761183",
+        "statusUpdatedAt": "2026-12-09T10:22:59.761183",
+        "sellingMode": "AUCTION",
+        "auction": {
+          "auctionStatus": "LIVE",
+          "currentPrice": 10.0,
+          "nextMinBid": 11.0,
+          "endsAt": "2026-12-09T10:27:59",
+          "bidCount": 1
+        }
+      }
+    }
+  ],
+  "cart_reject": [
+    409,
+    {
+      "code": 40908,
+      "message": "拍卖商品不能加入购物车",
+      "data": null
+    }
+  ],
+  "mode": "AUCTION"
+}

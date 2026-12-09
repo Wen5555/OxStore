@@ -1,0 +1,58 @@
+{
+  "pay": {
+    "create": [
+      201,
+      {
+        "code": 0,
+        "message": "支付处理中",
+        "data": {
+          "attemptId": "52",
+          "orderId": "69",
+          "method": "ALIPAY",
+          "status": "PROCESSING",
+          "createdAt": "2026-12-08T23:10:48.958676",
+          "finishedAt": null
+        }
+      }
+    ],
+    "simulate": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "attemptId": "52",
+          "orderId": "69",
+          "method": "ALIPAY",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-08T23:10:48.958676",
+          "finishedAt": "2026-12-08T23:10:48.983169"
+        }
+      }
+    ],
+    "attemptId": "52"
+  },
+  "stock_after_place": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE"
+  },
+  "stock_after_pay": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE"
+  },
+  "order": {
+    "id": 69,
+    "order_no": "19f3e091-4c32-4dcd-a898-7561bf72e6e6",
+    "status": "PAID",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-08 23:10:48.983169",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 52,
+    "contract_version": "C"
+  }
+}

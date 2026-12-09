@@ -1,0 +1,24 @@
+{
+  "logistics": [
+    409,
+    {
+      "code": 41008,
+      "message": "订单尚未发货，暂无物流信息",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 315,
+    "order_no": "4cdd2720-d4da-4c17-af3b-69ec0cd56086",
+    "status": "PREPARED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:34.627736",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": "改簿",
+    "delivery_phone": "13800004444",
+    "delivery_region": "上海市",
+    "delivery_detail": "改簿详情",
+    "contract_version": "C"
+  }
+}

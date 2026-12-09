@@ -1,0 +1,106 @@
+{
+  "returncode": 0,
+  "stdout": "wrote /workspace/oxstore-c030/docs/iterationC/C-030-本轮验收用例/runs/SEQ-C05-simultaneous.json\n{\n  \"B\": {\n    \"returncode\": 0,\n    \"stderr\": \"\",\n    \"elapsed_ms\": 26\n  },\n  \"A\": {\n    \"returncode\": 0,\n    \"stderr\": \"\",\n    \"elapsed_ms\": 27\n  }\n}\n",
+  "stderr": "",
+  "tool_json": {
+    "seq": "SEQ-C05",
+    "mode": "simultaneous",
+    "results": {
+      "B": {
+        "returncode": 0,
+        "stdout": "{\"code\":0,\"message\":\"ok\",\"data\":{\"orderId\":\"275\",\"orderNo\":\"7f655829-b863-4f77-a7c3-e735d69d5fbb\",\"customerId\":\"1\",\"status\":\"CANCELLED\",\"items\":[{\"orderItemId\":\"280\",\"productId\":\"1\",\"productName\":\"C030-在售足库存-10\",\"unitPrice\":\"12.50\",\"quantity\":\"1\",\"lineAmount\":\"12.50\",\"afterSaleId\":null}],\"totalAmount\":\"12.50\",\"createdAt\":\"2026-12-09T10:31:27.670589\",\"cancelledBy\":\"SELLER\",\"cancelledAt\":\"2026-12-09T10:31:28.276469\",\"cancelReason\":\"barrier\",\"allowedActions\":[],\"contractVersion\":\"C\",\"deliveryAddress\":{\"recipient\":\"测买家A\",\"phone\":\"13803001001\",\"region\":\"浙江省杭州市拱墅区\",\"detail\":\"C030默认地址1号\"},\"paidAt\":\"2026-12-09T10:31:27.945526\",\"payment\":{\"status\":\"PAID\",\"method\":\"ALIPAY\",\"paidAt\":\"2026-12-09T10:31:27.945526\",\"activeAttempt\":{\"attemptId\":\"217\",\"orderId\":\"275\",\"method\":\"ALIPAY\",\"status\":\"SUCCEEDED\",\"createdAt\":\"2026-12-09T10:31:27.922948\",\"finishedAt\":\"2026-12-09T10:31:27.945526\"}},\"refunds\":[{\"refundId\":\"48\",\"source\":\"CANCELLATION\",\"sourceId\":\"275\",\"amount\":\"12.50\",\"status\":\"REFUNDED\",\"refundedAt\":\"2026-12-09T10:31:28.276469\",\"description\":\"原路退回\"}],\"hasAfterSale\":false,\"logistics\":null}}",
+        "stderr": "",
+        "elapsed_ms": 26
+      },
+      "A": {
+        "returncode": 0,
+        "stdout": "{\"code\":40911,\"message\":\"订单已取消\",\"data\":null}",
+        "stderr": "",
+        "elapsed_ms": 27
+      }
+    },
+    "note": "Compare against concurrency/SEQ.md expected outcomes; do not mark pass without DB check"
+  },
+  "after": {
+    "order": {
+      "id": 275,
+      "status": "CANCELLED",
+      "paid_at": "2026-12-09 10:31:27.945526",
+      "cancelled_at": "2026-12-09 10:31:28.276469",
+      "cancelled_by": "SELLER",
+      "active_payment_attempt_id": 217,
+      "contract_version": "C"
+    },
+    "payment_attempt": [
+      {
+        "id": 217,
+        "method": "ALIPAY",
+        "status": "SUCCEEDED",
+        "request_key": "ad500729-a491-46c0-b5ff-57a27d777bac",
+        "finished_at": "2026-12-09 10:31:27.945526"
+      }
+    ],
+    "payment_success": [
+      {
+        "id": 200,
+        "attempt_id": 217,
+        "method": "ALIPAY",
+        "amount": "12.50",
+        "paid_at": "2026-12-09 10:31:27.945526"
+      }
+    ],
+    "refund_record": [
+      {
+        "id": 48,
+        "source_type": "CANCELLATION",
+        "source_id": 275,
+        "amount": "12.50",
+        "status": "REFUNDED",
+        "refunded_at": "2026-12-09 10:31:28.276469"
+      }
+    ],
+    "after_sale_application": [],
+    "order_item": [
+      {
+        "id": 280,
+        "product_id": 1,
+        "quantity": "1",
+        "unit_price": "12.50",
+        "line_amount": "12.50"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "C030-在售足库存-10",
+        "stock": "10",
+        "status": "ONLINE"
+      },
+      {
+        "id": 2,
+        "name": "C030-在售足库存-5",
+        "stock": "5",
+        "status": "ONLINE"
+      },
+      {
+        "id": 3,
+        "name": "C030-低库存-1",
+        "stock": "1",
+        "status": "ONLINE"
+      },
+      {
+        "id": 4,
+        "name": "C030-零库存自动下架",
+        "stock": "0",
+        "status": "OFFLINE"
+      },
+      {
+        "id": 5,
+        "name": "C030-人工下架-库存5",
+        "stock": "5",
+        "status": "OFFLINE"
+      }
+    ],
+    "innodb_trx_sample": []
+  }
+}

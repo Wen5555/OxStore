@@ -1,0 +1,212 @@
+{
+  "label": "clean",
+  "run_at": "2026-12-09T15:58:51.886078+08:00",
+  "project": "oxstore-c041-clean-20733890",
+  "checks": [
+    {
+      "id": "C00",
+      "description": "Local images are exactly the ones recorded in manifest.json (loaded from images.tar.gz)",
+      "status": "PASS",
+      "detail": {
+        "backend": "sha256:735186681becad4d7f5a8d033752bc916a3284315921d72855096f23abc15d45",
+        "frontend": "sha256:0d5491a29c69e4081a5049a60694c6e74f2d4e9076a22110a4507ea093b9cdca"
+      }
+    },
+    {
+      "id": "C01",
+      "description": "mysql, backend and frontend are healthy; no build and no registry pull was needed",
+      "status": "PASS",
+      "detail": [
+        [
+          "backend",
+          "healthy"
+        ],
+        [
+          "frontend",
+          "healthy"
+        ],
+        [
+          "mysql",
+          "healthy"
+        ]
+      ]
+    },
+    {
+      "id": "C02",
+      "description": "Only the frontend publishes host ports (80 and 443); backend and database publish none",
+      "status": "PASS",
+      "detail": {
+        "backend": [],
+        "frontend": [
+          [
+            4145,
+            80
+          ],
+          [
+            4146,
+            443
+          ]
+        ],
+        "mysql": []
+      }
+    },
+    {
+      "id": "C03",
+      "description": "SPA routes are served over verified TLS",
+      "status": "PASS"
+    },
+    {
+      "id": "C04",
+      "description": "Database has the 30 tables and 18 triggers of the challenge-C schema",
+      "status": "PASS",
+      "detail": {
+        "tables": 30,
+        "triggers": 18
+      }
+    },
+    {
+      "id": "F01",
+      "description": "Address book: first address is forced default, second is not; both listed",
+      "status": "PASS",
+      "detail": {
+        "a1": true,
+        "a2": false
+      }
+    },
+    {
+      "id": "F02",
+      "description": "Checkout without an address is refused with the fixed text; another customer's address is refused (403); no stock taken",
+      "status": "PASS",
+      "detail": {
+        "no_address": "400/41007/请选择收货地址",
+        "foreign": "403/40302/无权操作"
+      }
+    },
+    {
+      "id": "F03",
+      "description": "Order is PENDING_PAYMENT, contract C, UNPAID, exact total 37.50, delivery address frozen, stock deducted once; the same token with a repeated key or another address is 409 and does not create a second order",
+      "status": "PASS",
+      "detail": {
+        "status": "PENDING_PAYMENT",
+        "replay": "409/40909/订单已提交，请勿重复下单",
+        "other_address": "409/40909/订单已提交，请勿重复下单"
+      }
+    },
+    {
+      "id": "F04",
+      "description": "Editing the address book afterwards does not change the order's frozen delivery address",
+      "status": "PASS"
+    },
+    {
+      "id": "F05",
+      "description": "Payment start over plain HTTP is refused with the fixed text and nothing is recorded",
+      "status": "PASS",
+      "detail": "400/40002/请通过HTTPS支付"
+    },
+    {
+      "id": "F06",
+      "description": "Simulated payment failure: 409 'payment failed, retry', order stays PENDING_PAYMENT/UNPAID, stock unchanged",
+      "status": "PASS",
+      "detail": "409/41001/支付失败，请重试"
+    },
+    {
+      "id": "F07",
+      "description": "Second attempt succeeds: order PAID with paid time, exactly one payment_success row even if the result is repeated",
+      "status": "PASS",
+      "detail": {
+        "ok": "200/0/ok",
+        "repeat": "200/0/ok"
+      }
+    },
+    {
+      "id": "F08",
+      "description": "Fulfilment: skipping/COMPLETE refused (409), CONFIRM and PREPARE ok, SHIP needs a carrier and tracking number (400 without)",
+      "status": "PASS",
+      "detail": {
+        "complete": "409/40911/订单不允许跳步、回退或重复推进",
+        "no_carrier": "400/41005/请选择物流服务商并填写运单号"
+      }
+    },
+    {
+      "id": "F09",
+      "description": "Logistics simulator advances monotonically to DELIVERED; delivery does not complete the order",
+      "status": "PASS",
+      "detail": [
+        null,
+        "COLLECTED",
+        "IN_TRANSIT",
+        "OUT_FOR_DELIVERY",
+        "DELIVERED"
+      ]
+    },
+    {
+      "id": "F10",
+      "description": "Customer confirms receipt: order COMPLETED",
+      "status": "PASS",
+      "detail": "200/0/ok"
+    },
+    {
+      "id": "F11",
+      "description": "After-sale: attachment reads back identically and not for others; empty title refused with the fixed text; request accepted (PENDING) with the attachment",
+      "status": "PASS",
+      "detail": {
+        "missing_title": "400/41011/请填写标题",
+        "sale": "201/0/ok"
+      }
+    },
+    {
+      "id": "F12",
+      "description": "Seller records REFUND: PROCESSED, refund 12.50 (server-computed 1 x unit price) recorded once; a second application for the line is refused; the order stays COMPLETED",
+      "status": "PASS",
+      "detail": {
+        "dup": "409/41010/该商品已申请过售后",
+        "result": "200/0/ok"
+      }
+    },
+    {
+      "id": "F13",
+      "description": "Customer cancels a paid order: CANCELLED by CUSTOMER, full refund 12.50 recorded, payment stays PAID, stock returned once",
+      "status": "PASS",
+      "detail": {
+        "refund": "12.50:REFUNDED"
+      }
+    },
+    {
+      "id": "F14",
+      "description": "Cancelling an unpaid order: CANCELLED, no refund row, stock returned; no payment or logistics can be started afterwards",
+      "status": "PASS",
+      "detail": {
+        "cancel": "200/0/ok",
+        "refund_rows": "0",
+        "stock": [
+          "3",
+          "2",
+          "3"
+        ],
+        "late_pay": "409/40911/订单已取消",
+        "late_logistics": "409/40911/订单已取消"
+      }
+    },
+    {
+      "id": "F15",
+      "description": "Anonymous and wrong-role calls are refused; the seller cannot pay, edit the address book or read carts",
+      "status": "PASS"
+    },
+    {
+      "id": "C99",
+      "description": "Orders, payments, refunds, after-sales, logistics, stock and the attachment file are identical after a backend restart and after re-creating the containers",
+      "status": "PASS"
+    }
+  ],
+  "requests": 85,
+  "mysql_version": "8.0.46",
+  "image_ids": {
+    "backend": "sha256:735186681becad4d7f5a8d033752bc916a3284315921d72855096f23abc15d45",
+    "frontend": "sha256:0d5491a29c69e4081a5049a60694c6e74f2d4e9076a22110a4507ea093b9cdca"
+  },
+  "cleanup": {
+    "containers_left": false,
+    "volumes_left": false
+  },
+  "result": "PASS"
+}

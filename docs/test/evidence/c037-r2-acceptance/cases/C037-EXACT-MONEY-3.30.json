@@ -1,0 +1,15 @@
+{
+  "api_total": "3.30",
+  "db": {
+    "id": 27,
+    "order_no": "2745bfac-bf99-4309-9d48-741d69233d95",
+    "status": "PENDING_PAYMENT",
+    "total_amount": "3.30",
+    "paid_at": null,
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": null,
+    "contract_version": "C"
+  },
+  "raw": "{\"code\":0,\"message\":\"ok\",\"data\":{\"orderId\":\"27\",\"orderNo\":\"2745bfac-bf99-4309-9d48-741d69233d95\",\"customerId\":\"1\",\"status\":\"PENDING_PAYMENT\",\"items\":[{\"orderItemId\":\"27\",\"productId\":\"3\",\"productName\":\"C030-低库存-1\",\"unitPrice\":\"3.30\",\"quantity\":\"1\",\"lineAmount\":\"3.30\",\"afterSaleId\":null}],\"totalAmount\":\"3.30\",\"createdAt\":\"2026-12-09T14:49:17.600585\",\"cancelledBy\":null,\"cancelledAt\":null,\"cancelReason\":null,\"allowedActions\":[\"PAY\",\"CANCEL\"],\"contractVersion\":\"C\",\"deliveryAddress\":{\"recipient\":\"测买家A"
+}

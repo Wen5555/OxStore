@@ -1,0 +1,10 @@
+{
+  "case_id": "E-V13-W16-cancelled-pay",
+  "status": "PASS",
+  "detail": "已取消后支付拒绝 msg=订单已取消 (HTTP 409)",
+  "vw": "V13/W16",
+  "mode": "browser+api",
+  "orderId": "11",
+  "httpStatus": 409,
+  "ts": "2026-12-09T06:40:13.580Z"
+}

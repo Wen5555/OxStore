@@ -1,0 +1,21 @@
+{
+  "pay_after_cancel": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单已取消",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 72,
+    "order_no": "20ca89b6-12bf-48d8-82e9-524962fb0f13",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": "2026-12-08 23:10:52.200805",
+    "cancelled_by": "CUSTOMER",
+    "active_payment_attempt_id": null,
+    "contract_version": "C"
+  }
+}

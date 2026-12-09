@@ -1,0 +1,90 @@
+{
+  "cancel": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "77",
+        "orderNo": "b1084f10-949b-40fb-97f0-591630765998",
+        "customerId": "1",
+        "status": "CANCELLED",
+        "items": [
+          {
+            "orderItemId": "77",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-08T23:10:56.955013",
+        "cancelledBy": "CUSTOMER",
+        "cancelledAt": "2026-12-08T23:10:57.531557",
+        "cancelReason": "C031",
+        "allowedActions": [],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": null,
+        "payment": {
+          "status": "UNPAID",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": {
+            "attemptId": "60",
+            "orderId": "77",
+            "method": "ALIPAY",
+            "status": "VOIDED",
+            "createdAt": "2026-12-08T23:10:57.243314",
+            "finishedAt": "2026-12-08T23:10:57.531557"
+          }
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    }
+  ],
+  "simulate": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单已取消",
+      "data": null
+    }
+  ],
+  "order": {
+    "id": 77,
+    "order_no": "b1084f10-949b-40fb-97f0-591630765998",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": "2026-12-08 23:10:57.531557",
+    "cancelled_by": "CUSTOMER",
+    "active_payment_attempt_id": 60,
+    "contract_version": "C"
+  },
+  "order_pay_create": [
+    201,
+    {
+      "code": 0,
+      "message": "支付处理中",
+      "data": {
+        "attemptId": "60",
+        "orderId": "77",
+        "method": "ALIPAY",
+        "status": "PROCESSING",
+        "createdAt": "2026-12-08T23:10:57.243314",
+        "finishedAt": null
+      }
+    }
+  ]
+}

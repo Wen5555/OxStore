@@ -1,0 +1,52 @@
+{
+  "deleted": "5",
+  "delete": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": null
+    }
+  ],
+  "after": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": [
+        {
+          "addressId": "1",
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号",
+          "isDefault": false
+        },
+        {
+          "addressId": "2",
+          "recipient": "测买家A2",
+          "phone": "13803001003",
+          "region": null,
+          "detail": "C030第二地址无省市区",
+          "isDefault": false
+        },
+        {
+          "addressId": "3",
+          "recipient": "收货人0",
+          "phone": "13900001000",
+          "region": "浙江省杭州市",
+          "detail": "详情路0号",
+          "isDefault": false
+        },
+        {
+          "addressId": "4",
+          "recipient": "收货人1",
+          "phone": "13900001001",
+          "region": "浙江省杭州市",
+          "detail": "详情路1号",
+          "isDefault": false
+        }
+      ]
+    }
+  ]
+}

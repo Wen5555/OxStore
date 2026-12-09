@@ -1,0 +1,18 @@
+{
+  "openssl_protocol": null,
+  "subject": "subject=CN=localhost",
+  "issuer": "issuer=CN=localhost",
+  "verify_return_code": "Verify return code: 18 (self-signed certificate)",
+  "tls_version_py": "TLSv1.3",
+  "cipher": [
+    "TLS_AES_256_GCM_SHA384",
+    "TLSv1.3",
+    256
+  ],
+  "cert_sha256": "d40c030f7bc01d5b591cbd8e315c0b63ede14412652ca534b62fbb845e311834",
+  "san_lines": [
+    "DNS:localhost, IP Address:127.0.0.1"
+  ],
+  "handshake_ok": true,
+  "raw_tail": "fPsnAf/bIZ4EVq9mw0fB/n7xSRfv2nLd\n/PmcQIMe3QC0B+E9EgH62IO/Vz/IcstMwGOYBk1HfqyJBFxWfMJqLmomuff0eJUS\nfpqJKHyT0GAhc7/RkULHeq7k3AVLmmZ5CrYqcx3aYMaQqo9WHR5uDzzMeHnke7Dr\nSP+/seHnDIazeDZVZi8ppgY/HcLnQYkC2s/CcFkHgQIDAQABo28wbTAdBgNVHQ4E\nFgQUWp47tl7Qe5xz/BZksTwOvcGmXtkwHwYDVR0jBBgwFoAUWp47tl7Qe5xz/BZk\nsTwOvcGmXtkwDwYDVR0TAQH/BAUwAwEB/zAaBgNVHREEEzARgglsb2NhbGhvc3SH\nBH8AAAEwDQYJKoZIhvcNAQELBQADggEBALiDkT5bou/IugFezfSwPw53YdDMS1Rq\nu7dyLzvHrxpq3gVMqr/Ke9Do/R43ZCOMc1ESbbTAqZxQvSCgbg+2wz108fmoPIno\nfblzLbNnBSNVLza/xiTkNcGD0G6McutUPFCnomr7qTrtiNvVh5M6ZuiCu3mn6PUK\nkKEZ9pKxIXXGSOLXLYnLFoeF9qvA/jaJOVan/IOFrt4+RS9KDLaPobkIU3EEvsbO\nk9jHP4fvZFCUOzWcErs0ng5b/oKT1a4yl9xMSzqHZDRRAG9K6YuBVpaH73l5/qoJ\nASq7qpzny0/RiM2heq1N+m06BLDFj+W+iC7bhzzfnjpiFbiz6FOX908=\n-----END CERTIFICATE-----\n---\nServer certificate\nsubject=CN=localhost\nissuer=CN=localhost\n---\nNo client certificate CA names sent\nPeer signing digest: SHA256\nPeer signature type: rsa_pss_rsae_sha256\nNegotiated TLS1.3 group: X25519MLKEM768\n---\nSSL handshake has read 2457 bytes and written 1631 bytes\nVerification error: self-signed certificate\n---\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nProtocol: TLSv1.3\nServer public key is 2048 bit\nThis TLS version forbids renegotiation.\nCompression: NONE\nExpansion: NONE\nNo ALPN negotiated\nEarly data was not sent\nVerify return code: 18 (self-signed certificate)\n---\nConnecting to 127.0.0.1\ndepth=0 CN=localhost\nverify error:num=18:self-signed certificate\nverify return:1\ndepth=0 CN=localhost\nverify return:1\nDONE\n"
+}

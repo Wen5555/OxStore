@@ -30,6 +30,7 @@ import java.util.*;
 @Service
 public class CheckoutService {
     private final CustomerAccess access;
+    @org.springframework.beans.factory.annotation.Autowired private com.team.shop.repository.CustomerAddressRepository addresses;
     private final CustomerRepository customers;
     private final ProductRepository products;
     private final CartItemRepository cart;
@@ -39,14 +40,17 @@ public class CheckoutService {
     private final OperationReceiptRepository receipts;
     private final ObjectMapper json;
     private final EntityManager entityManager;
+    private final OrderResponseMapper responseMapper;
 
     public CheckoutService(CustomerAccess access, CustomerRepository customers, ProductRepository products,
                            CartItemRepository cart, CartItemTombstoneRepository tombstones,
                            CheckoutConfirmationRepository confirmations, ShopOrderRepository orders,
-                           OperationReceiptRepository receipts, ObjectMapper json, EntityManager entityManager) {
+                           OperationReceiptRepository receipts, ObjectMapper json, EntityManager entityManager,
+                           OrderResponseMapper responseMapper) {
         this.access = access; this.customers = customers; this.products = products; this.cart = cart;
         this.tombstones = tombstones; this.confirmations = confirmations; this.orders = orders;
         this.receipts = receipts; this.json = json; this.entityManager = entityManager;
+        this.responseMapper = responseMapper;
     }
 
     @Transactional
@@ -68,14 +72,17 @@ public class CheckoutService {
     @Transactional
     public OrderResponse submit(JsonNode body, String key) {
         Long customerId = access.requireCustomerId();
-        ChallengeBRequestParser.requireObjectWithFields(body, "confirmationToken");
+        ChallengeBRequestParser.requireObjectWithFields(body, "confirmationToken", "addressId");
         String token = ChallengeBRequestParser.requireTextField(body, "confirmationToken");
         if (!token.matches("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
             throw failure(40913, "确认信息无效，请重新确认", null);
         token = UUID.fromString(token).toString();
         key = ChallengeBRequestParser.requireIdempotencyKey(key);
         Customer customer = lockCustomer(customerId);
-        String requestHash = hash(token);
+        if(body.get("addressId")==null || body.get("addressId").isNull() || body.get("addressId").asText().isBlank()) throw new ApiBusinessException(400,41007,"请选择收货地址",null);
+        Long addressId = ChallengeBRequestParser.parseId(ChallengeBRequestParser.requireTextField(body,"addressId"),"收货地址");
+
+        String requestHash = hash(token+":"+addressId);
         var prior = receipts.findByCustomerIdAndOperationTypeAndRequestKey(customerId, ReceiptOperationType.CHECKOUT, key);
         if (prior.isPresent()) {
             if (!requestHash.equals(prior.get().getRequestHash()))
@@ -85,9 +92,11 @@ public class CheckoutService {
         // A new key does not turn an already submitted confirmation into a new purchase intent.
         var used = receipts.findFirstByCustomerIdAndOperationTypeAndRequestHash(customerId, ReceiptOperationType.CHECKOUT, requestHash);
         if (used.isPresent()) throw duplicate(used.get());
-        CheckoutConfirmation confirmation = confirmations.findByToken(token)
+        CheckoutConfirmation confirmation = confirmations.findByTokenForUpdate(token)
                 .orElseThrow(() -> failure(40913, "确认信息不存在，请重新确认", null));
         access.requireOwner(confirmation.getCustomer().getId());
+        if(confirmation.isConsumed()) throw failure(40909,"订单已提交，请勿重复下单",Map.of("orderId",confirmation.getConsumedOrder().getId().toString()));
+        var address=addresses.findByIdAndCustomerIdForUpdate(addressId,customerId).orElseThrow(()->new ApiBusinessException(403,40302,"无权操作",null));
         List<Long> ids = confirmation.getItems().stream().map(CheckoutConfirmationItem::getCartItemId).toList();
         List<CartItem> selected = lockSelection(customerId, ids);
         validateProducts(ids, selected);
@@ -97,7 +106,7 @@ public class CheckoutService {
             throw failure(40913, "确认信息已变化，请重新确认", Map.of("errors", changed));
         }
         var now = BusinessTime.now().truncatedTo(ChronoUnit.MICROS);
-        ShopOrder order = new ShopOrder(UUID.randomUUID().toString(), customer, total(selected), now);
+        ShopOrder order = ShopOrder.createChallengeC(UUID.randomUUID().toString(), customer, total(selected), now, com.team.shop.entity.OrderDeliveryAddress.copyOf(address));
         Map<Long,BigInteger> quantities = new LinkedHashMap<>();
         for (var item : confirmation.getItems()) quantities.put(item.getCartItemId(), item.getQuantity());
         for (CartItem item : selected) {
@@ -105,7 +114,9 @@ public class CheckoutService {
             order.addItem(item.getProduct(), item.getProduct().getName(), price(item), quantity,
                     price(item).multiply(new BigDecimal(quantity)));
         }
+        order.applyStatus(com.team.shop.domain.OrderStatus.PENDING_PAYMENT);
         orders.saveAndFlush(order);
+        confirmation.markConsumed(order,now);
         for (CartItem item : selected) {
             BigInteger quantity = quantities.get(item.getId());
             item.getProduct().deductForOrder(quantity, now);
@@ -121,7 +132,7 @@ public class CheckoutService {
         entityManager.flush();
         receipts.saveAndFlush(new OperationReceipt(customer, ReceiptOperationType.CHECKOUT, key, requestHash,
                 encode(Map.of("orderId", order.getId().toString(), "orderNo", order.getOrderNo())), now));
-        return OrderResponse.from(order, false);
+        return responseMapper.mapOne(order, false, true);
     }
 
     private List<Long> selectedIds(JsonNode value) {

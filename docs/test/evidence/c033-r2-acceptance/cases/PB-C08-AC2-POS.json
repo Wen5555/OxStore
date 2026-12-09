@@ -1,0 +1,82 @@
+{
+  "shipped": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "48",
+        "orderId": "217",
+        "orderNo": "fe2fb3e1-d5d2-4eeb-a973-1885b38f2e8b",
+        "orderItemId": "221",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "shipped",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:21.568043",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "221",
+    "afterSaleId": "48",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "221",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "completed": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "49",
+        "orderId": "218",
+        "orderNo": "aad20b8b-1b17-4121-981f-09a5b1722e5c",
+        "orderItemId": "222",
+        "productId": "2",
+        "productName": "C030-在售足库存-5",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "completed",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:23.172577",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "222",
+    "afterSaleId": "49",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "222",
+        "productId": "2",
+        "productName": "C030-在售足库存-5",
+        "unitPrice": "8.00",
+        "quantity": "1",
+        "lineAmount": "8.00",
+        "afterSaleId": null
+      }
+    ]
+  }
+}

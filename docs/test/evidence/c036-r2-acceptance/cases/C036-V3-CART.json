@@ -1,0 +1,89 @@
+{
+  "add": {
+    "cartItemId": "259",
+    "quantity": "1",
+    "response": {
+      "code": 0,
+      "message": "已加入购物车",
+      "data": {
+        "cartItemId": "259",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "mainImageUrl": "/api/images/f526d0d2-99e4-479b-a94e-ed33e23221f2.png",
+        "quantity": "1",
+        "stock": "10",
+        "online": true,
+        "invalidLabel": null,
+        "defaultCheckoutSelected": true,
+        "canCheckoutSelect": true,
+        "canFavoriteSelect": true,
+        "updatedAt": "2026-12-09T10:22:58.132514"
+      }
+    }
+  },
+  "retry_same_key_other_product": [
+    409,
+    {
+      "code": 40916,
+      "message": "同一请求键不能用于不同商品",
+      "data": null
+    }
+  ],
+  "patch": [
+    200,
+    {
+      "code": 0,
+      "message": "已更新",
+      "data": {
+        "cartItemId": "259",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "mainImageUrl": "/api/images/f526d0d2-99e4-479b-a94e-ed33e23221f2.png",
+        "quantity": "3",
+        "stock": "10",
+        "online": true,
+        "invalidLabel": null,
+        "defaultCheckoutSelected": true,
+        "canCheckoutSelect": true,
+        "canFavoriteSelect": true,
+        "updatedAt": "2026-12-09T10:22:58.173077"
+      }
+    }
+  ],
+  "get": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "items": [
+          {
+            "cartItemId": "259",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "mainImageUrl": "/api/images/f526d0d2-99e4-479b-a94e-ed33e23221f2.png",
+            "quantity": "3",
+            "stock": "10",
+            "online": true,
+            "invalidLabel": null,
+            "defaultCheckoutSelected": true,
+            "canCheckoutSelect": true,
+            "canFavoriteSelect": true,
+            "updatedAt": "2026-12-09T10:22:58.173077"
+          }
+        ]
+      }
+    }
+  ],
+  "del": [
+    200,
+    {
+      "code": 0,
+      "message": "已移除",
+      "data": null
+    }
+  ]
+}

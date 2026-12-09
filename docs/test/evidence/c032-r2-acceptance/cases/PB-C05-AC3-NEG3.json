@@ -1,0 +1,36 @@
+{
+  "ship": [
+    400,
+    {
+      "code": 41007,
+      "message": "请选择收货地址",
+      "data": null
+    }
+  ],
+  "order_at_ship": {
+    "id": 303,
+    "order_no": "05d56dfb-efab-4e29-b344-a14a8ddab608",
+    "status": "PREPARED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 11:09:09.548251",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "delivery_recipient": null,
+    "delivery_phone": null,
+    "delivery_region": null,
+    "delivery_detail": null,
+    "contract_version": "C"
+  },
+  "stock0": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE"
+  },
+  "stock1": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE"
+  }
+}

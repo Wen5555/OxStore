@@ -64,7 +64,7 @@ class B029(ChallengeBVerification):
     # ---- scenarios -------------------------------------------------------------------------------
     def fresh_reference(self):
         self.fresh = self.db["fresh"]
-        self.fresh.sql((DB_DIR / "schema.sql").read_text(encoding="utf-8"))
+        self.fresh.sql((DB_DIR.parents[4] / "docs/test/fixtures/v8-schema.sql").read_text(encoding="utf-8"))
         self.fresh_signature = self.signature(self.fresh)
 
     def p1_legacy(self):
@@ -141,7 +141,7 @@ class B029(ChallengeBVerification):
                     result["phase_after"] == "challenge_b" and self.signature(db) == self.fresh_signature and
                     db.query("SELECT COUNT(*) FROM purchase_intent WHERE legacy_closed_at IS NOT NULL") == "3")
         partial = self.new_db("p4_partial")
-        partial.sql((DB_DIR / "schema.sql").read_text(encoding="utf-8"))
+        partial.sql((DB_DIR.parents[4] / "docs/test/fixtures/v8-schema.sql").read_text(encoding="utf-8"))
         partial.sql("DROP TABLE auction_notification")
         marker = self.fingerprint(partial)
         refused = False
