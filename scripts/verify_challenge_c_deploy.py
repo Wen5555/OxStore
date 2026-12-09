@@ -39,7 +39,15 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 DEPLOY = ROOT / "deploy/docker"
-VERSION = os.environ.get("OXSTORE_VERSION", "c039-dev")
+# Runs from the repository (scripts/) and from an exported release folder (scripts/ next to compose.https.yml).
+HERE = Path(__file__).resolve().parent
+BUNDLE = HERE.parent if (HERE.parent / "compose.https.yml").exists() else None
+if BUNDLE:
+    DEPLOY, SCHEMA = BUNDLE, BUNDLE / "database/schema.sql"
+else:
+    SCHEMA = ROOT / "backend/src/main/resources/db/schema.sql"
+VERSION = os.environ.get("OXSTORE_VERSION", "0.1.0-iteration4-challenge-c.1")
+LABEL = "c039"  # Compose project / temp-directory label; --label c041 for the release-candidate run
 
 
 def free_port() -> int:
@@ -70,8 +78,8 @@ class Stack:
     def __init__(self, output: Path):
         self.output = output.resolve()
         self.output.mkdir(parents=True, exist_ok=True)
-        self.work = Path(tempfile.mkdtemp(prefix="oxstore-c039-"))
-        self.project = "oxstore-c039-" + uuid.uuid4().hex[:8]
+        self.work = Path(tempfile.mkdtemp(prefix=f"oxstore-{LABEL}-"))
+        self.project = f"oxstore-{LABEL}-" + uuid.uuid4().hex[:8]
         self.http_port, self.https_port = free_port(), free_port()
         self.admin_password = "Ox!" + secrets.token_hex(12)
         self.customer_password = "Cu!" + secrets.token_hex(8)
@@ -94,7 +102,7 @@ class Stack:
         for name in ("compose.yml", "compose.https.yml", "nginx.https.conf"):
             shutil.copy2(DEPLOY / name, self.work / name)
         (self.work / "database").mkdir()
-        shutil.copy2(ROOT / "backend/src/main/resources/db/schema.sql", self.work / "database/schema.sql")
+        shutil.copy2(SCHEMA, self.work / "database/schema.sql")
         (self.work / "certs").mkdir()
         subprocess.run([find_openssl(), "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
                         "-keyout", str(self.work / "certs/server.key"), "-out", str(self.work / "certs/server.crt"),
@@ -285,7 +293,7 @@ def runtime_checks(stack: Stack):
     """R: C-046 dataset + 24h expiry, boundary, payment-event replay and logistics simulator across a restart."""
     chk = stack.check
     import importlib.util
-    spec = importlib.util.spec_from_file_location("seed_challenge_c_demo", ROOT / "scripts/seed_challenge_c_demo.py")
+    spec = importlib.util.spec_from_file_location("seed_challenge_c_demo", HERE / "seed_challenge_c_demo.py")
     seed = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(seed)
     container = f"{stack.project}-mysql-1"
@@ -375,7 +383,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--keep", action="store_true", help="leave the project running (for manual inspection)")
+    parser.add_argument("--label", choices=("c039", "c041"), default="c039", help="project label; also names the result file")
     args = parser.parse_args()
+    global LABEL
+    LABEL = args.label
     stack = Stack(args.output)
     failure = None
     try:
@@ -390,7 +401,7 @@ def main():
             found = subprocess.run(["docker", "image", "inspect", f"oxstore/{image}:{VERSION}", "--format", "{{.Id}}"],
                                    capture_output=True, text=True)
             stack.report.setdefault("image_ids", {})[image] = found.stdout.strip() or None
-        (stack.output / "c039-deploy-results.json").write_text(json.dumps(stack.report, ensure_ascii=False, indent=2), encoding="utf-8")
+        (stack.output / f"{LABEL}-deploy-results.json").write_text(json.dumps(stack.report, ensure_ascii=False, indent=2), encoding="utf-8")
         if not args.keep:
             stack.compose("down", "-v", check=False)  # only this random project
             shutil.rmtree(stack.work, ignore_errors=True)

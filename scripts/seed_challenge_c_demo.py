@@ -7,7 +7,7 @@ must look old are INSERTed with an old created_at (inserts are allowed). The 24-
 
 Safety (all enforced before anything is changed):
   * the database must be `oxstore_test_*`, `oxstore_c046_*` or `oxstore_c030_*`, OR be `shop` inside a Compose project
-    whose name starts with `oxstore-c039-`, `oxstore-c046-` or `oxstore-test-`  (never a deployment's `oxstore` project)
+    whose name starts with `oxstore-c039-`, `oxstore-c041-`, `oxstore-c046-` or `oxstore-test-`  (never a deployment's `oxstore` project)
   * `--confirm-reset` must repeat the database name
   * no other connection may be open on the database (stop the backend first; restart it afterwards)
   * the database server clock must be Asia/Shanghai (UTC+8), the zone the application uses for business time
@@ -35,8 +35,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 DATASET_ID = "C046-v1"
 ALLOWED_DATABASE = re.compile(r"^oxstore_(test|c046|c030)_[a-z0-9_]+$")
-ALLOWED_PROJECT = re.compile(r"^oxstore-(c039|c046|test)-[a-z0-9-]+$")
-SCHEMA = ROOT / "backend/src/main/resources/db/schema.sql"
+ALLOWED_PROJECT = re.compile(r"^oxstore-(c039|c041|c046|test)-[a-z0-9-]+$")
+# the exported release folder ships the schema as database/schema.sql
+SCHEMA = ROOT / "database/schema.sql" if (ROOT / "database/schema.sql").exists() else ROOT / "backend/src/main/resources/db/schema.sql"
 BASELINE_STOCK = {"A": 100, "B": 50}
 PRICES = {"A": Decimal("10.00"), "B": Decimal("25.50")}
 DAY = 24 * 3600

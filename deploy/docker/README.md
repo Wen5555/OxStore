@@ -1,14 +1,16 @@
-# OxStore Docker 交付版 0.1.0-iteration3-challenge-b.1
+# OxStore Docker 交付版 0.1.0-iteration4-challenge-c.1
 
 本包用于软件工程实践课程的容器交付和本机演示，包含 Linux/amd64 的前端、后端和 MySQL 镜像。Windows 使用 Docker Desktop 的 Linux 容器模式；Linux 使用 Docker Engine。ARM 主机、正式公网部署及长期运行未在本轮验收。
 
-当前 Compose 默认镜像 tag 为 `c039-dev`，用于 C-039 开发验证；它不是已发布的 C 候选版本。既有 B 离线包仍使用 `0.1.0-iteration3-challenge-b.1`，使用该包时在 `.env` 中显式设置 `OXSTORE_VERSION` 为对应 tag。C 候选包版本和完整文件清单由 R5 后续交付。
+本包是挑战需求 C 的候选版本（镜像标签 `0.1.0-iteration4-challenge-c.1`）。其中包含 B 期升级工具，是因为从更早版本升级到 C 要经过它们（见第 4 节）。B 离线包（`0.1.0-iteration3-challenge-b.1`）的文件与本包不同，不要混用；用本地构建的其他标签验证时，在 `.env` 中显式设置 `OXSTORE_VERSION`。
 
 ## 1. 文件
 
 - `images.tar.gz`：三服务完整镜像，离线导入后无需 Maven、Node.js 或联网拉取镜像。
 - `compose.yml`、`.env.example`、`init-env.ps1`、`init-env.sh`：启动配置与本地初始化。
-- `database/`：新库 schema 和已有数据库升级脚本。首次启动只对空数据卷建表。
+- `compose.https.yml`、`nginx.https.conf`、`init-tls.ps1`、`init-tls.sh`：挑战 C 的 HTTPS 入口（第 6 节）；支付写入口只接受 HTTPS，验收必须使用。
+- `database/`：新库 schema（挑战 C 结构，30 张表）、`migrations/` 与随包文档。首次启动只对空数据卷建表。
+- `scripts/`：升级工具 `migrate_challenge_c.py`（B/更早版本 → C）及其依赖的 B 期工具、C 期容器验证脚本、测试数据脚本。
 - `build/`：本次镜像中实际运行的后端 JAR、前端静态文件压缩包。
 - `build-guide.md`：后续打包版本附带的完整构建手册，含工具安装、构建命令、产物与重新打包步骤。
 - `evidence/`：本次构建与容器验证结果。范围以验证报告为准。
@@ -46,7 +48,7 @@ docker compose up --no-build --pull never --wait --wait-timeout 240
 
 ## 4. 备份、升级与恢复
 
-已有数据库不能直接用新库 schema 覆盖。升级前停止业务写入，备份数据库、图片和 `.env`，并在副本验证恢复。`TOKEN_LOOKUP_KEY` 随有效买家口令保持稳定。旧版数据库升级到本版（挑战需求 B）请使用随包 `scripts/migrate_challenge_b.py`（需要 Python 3 和 Docker；容器内须有 `MYSQL_ROOT_PASSWORD`，如官方 mysql 镜像）：它先识别库的当前版本、备份，再按需执行 V4～V8，部分结构会被拒绝。V6 将既有商品设为一口价并新增拍卖表；V7 新增订单、收藏、购物车等表并把库存改为文本；V8 关闭一口价旧意向。**已有数据卷不会因为换镜像或重启而升级表**：必须先停写、运行该工具，再用新镜像启动。步骤、异常处理与恢复见 `database/B-042-数据库字典与升级运维说明.md`。V2/V3 的适用条件及迁移与回退边界参见随包 `database/database-guide.md` 与 `database/runbook.md`。
+已有数据库不能直接用新库 schema 覆盖。升级前停止业务写入，备份数据库、图片和 `.env`，并在副本验证恢复。`TOKEN_LOOKUP_KEY` 随有效买家口令保持稳定。**旧版数据库升级到本版（挑战需求 C）请使用随包 `scripts/migrate_challenge_c.py`**（需要 Python 3 和 Docker；容器内须有 `MYSQL_ROOT_PASSWORD`）：它先识别库的当前版本（挑战 B 及更早都可以）、停写检查、备份并证明备份可恢复，再执行 V9（更早的版本先执行各自的 B 期迁移），最后核对历史数据逐行未变；历史订单保持合同版本 B，不受 24 小时未付自动取消影响。步骤、异常与恢复见 `database/C-040-数据库字典与升级运维说明.md`。下面一段是更早的 B 期升级说明，仍然适用于它所述的 V4～V8 部分：旧版数据库升级到挑战需求 B 请使用随包 `scripts/migrate_challenge_b.py`（需要 Python 3 和 Docker；容器内须有 `MYSQL_ROOT_PASSWORD`，如官方 mysql 镜像）：它先识别库的当前版本、备份，再按需执行 V4～V8，部分结构会被拒绝。V6 将既有商品设为一口价并新增拍卖表；V7 新增订单、收藏、购物车等表并把库存改为文本；V8 关闭一口价旧意向。**已有数据卷不会因为换镜像或重启而升级表**：必须先停写、运行该工具，再用新镜像启动。步骤、异常处理与恢复见 `database/B-042-数据库字典与升级运维说明.md`。V2/V3 的适用条件及迁移与回退边界参见随包 `database/database-guide.md` 与 `database/runbook.md`。
 
 更新程序镜像不自动执行数据库迁移。应用镜像回退和数据库恢复分别处理；DDL 隐式提交，不能假定换回旧镜像即可回退数据。
 
@@ -57,8 +59,8 @@ docker compose up --no-build --pull never --wait --wait-timeout 240
 从 GitHub Release 下载同版本源码 ZIP，安装 Docker 后，在源码根目录执行：
 
 ```powershell
-docker build --platform linux/amd64 -t oxstore/backend:0.1.0-iteration3-challenge-b.1 backend
-docker build --platform linux/amd64 -t oxstore/frontend:0.1.0-iteration3-challenge-b.1 frontend
+docker build --platform linux/amd64 -t oxstore/backend:0.1.0-iteration4-challenge-c.1 backend
+docker build --platform linux/amd64 -t oxstore/frontend:0.1.0-iteration4-challenge-c.1 frontend
 ```
 
 后端构建镜像使用 Maven 3.9 / Java 17 并执行全部 JUnit 测试；前端使用 Node.js 20 和锁文件安装并执行 TypeScript/Vite 构建。上游基础标签可能更新，本次实际构建 digest 和运行镜像 ID 留在构建日志及 manifest；下载包包含本次确定镜像。

@@ -13,10 +13,16 @@ import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.1.0-iteration3-challenge-b.1'
-SCRIPTS = ['verify_docker_release.py', 'verify_docker_challenge_b.py', 'migrate_iteration2.py', 'migrate_challenge_b.py']
-FIXTURES = ['v6-schema.sql']
-OPS_DOCS = ['B-042-数据库字典与升级运维说明.md', 'B-038-039-集成候选与部署验证.md']
+VERSION = '0.1.0-iteration4-challenge-c.1'
+# migrate_challenge_c.py imports the two B-era tools, so all three travel together.
+SCRIPTS = ['migrate_iteration2.py', 'migrate_challenge_b.py', 'migrate_challenge_c.py',
+           'verify_docker_challenge_c.py', 'verify_challenge_c_deploy.py', 'seed_challenge_c_demo.py']
+FIXTURES = ['v8-schema.sql']  # challenge-B layout, used to build an "existing B volume" for the upgrade check
+PUBLIC_DEPLOY_FILES = ['compose.yml', 'compose.https.yml', 'nginx.https.conf', '.env.example',
+                       'init-env.ps1', 'init-env.sh', 'init-tls.ps1', 'init-tls.sh', 'README.md']
+OPS_DOCS = [('iterationB', 'B-042-数据库字典与升级运维说明.md'), ('iterationC', 'C-040-数据库字典与升级运维说明.md'),
+            ('iterationC', 'C-039-配置HTTPS图片卷与模拟器运行交接.md'), ('iterationC', 'C-046-测试环境与演示数据说明.md')]
+FORBIDDEN_SUFFIXES = ('.key', '.pem', '.p12', '.pfx')
 IMAGES = ['oxstore/backend:' + VERSION, 'oxstore/frontend:' + VERSION, 'mysql:8.0.46']
 
 
@@ -25,28 +31,29 @@ def command(*args):
     return result.stdout.decode('utf-8', errors='replace')
 
 
-def prepare(folder: Path):
-    folder.mkdir(parents=True, exist_ok=False)
-    for name in ['compose.yml', '.env.example', 'init-env.ps1', 'init-env.sh', 'README.md']:
+def copy_public_files(folder: Path):
+    """Copy every file a deployment ships from the source tree; a missing source file is an error, never skipped."""
+    for name in PUBLIC_DEPLOY_FILES:
         shutil.copy2(ROOT / 'deploy/docker' / name, folder / name)
     shutil.copy2(ROOT / 'docs/build.md', folder / 'build-guide.md')
-    (folder / 'database').mkdir()
+    (folder / 'database').mkdir(exist_ok=True)
+    (folder / 'scripts/fixtures').mkdir(parents=True, exist_ok=True)
+    for name in SCRIPTS:
+        shutil.copy2(ROOT / 'scripts' / name, folder / 'scripts' / name)
+    for name in FIXTURES:
+        shutil.copy2(ROOT / 'docs/test/fixtures' / name, folder / 'scripts/fixtures' / name)
+    for directory, name in OPS_DOCS:
+        shutil.copy2(ROOT / 'docs' / directory / name, folder / 'database' / name)
+
+
+def prepare(folder: Path):
+    folder.mkdir(parents=True, exist_ok=False)
+    copy_public_files(folder)
     db = ROOT / 'backend/src/main/resources/db'
     shutil.copy2(db / 'schema.sql', folder / 'database/schema.sql')
     shutil.copytree(db / 'migrations', folder / 'database/migrations')
     shutil.copy2(ROOT / 'docs/design/database.md', folder / 'database/database-guide.md')
     shutil.copy2(ROOT / 'docs/runbook.md', folder / 'database/runbook.md')
-    (folder / 'scripts').mkdir()
-    for name in SCRIPTS:
-        shutil.copy2(ROOT / 'scripts' / name, folder / 'scripts' / name)
-    (folder / 'scripts/fixtures').mkdir(exist_ok=True)
-    for name in FIXTURES:
-        shutil.copy2(ROOT / 'docs/test/fixtures' / name, folder / 'scripts/fixtures' / name)
-    for name in OPS_DOCS:
-        if (ROOT / 'docs/iterationB' / name).exists():
-            shutil.copy2(ROOT / 'docs/iterationB' / name, folder / 'database' / name)
-    for name in ['docker_ui_smoke.js', 'verify_docker_ui.ps1']:
-        shutil.copy2(ROOT / 'scripts' / name, folder / 'scripts' / name)
     (folder / 'evidence').mkdir()
     (folder / 'build').mkdir()
 
@@ -64,19 +71,7 @@ def export(folder: Path, save_images=True):
     if (folder / '.env').exists():
         raise ValueError('Runtime .env must never be included in the release')
     # Refresh selected public files after final documentation changes.
-    for name in ['compose.yml', '.env.example', 'init-env.ps1', 'init-env.sh', 'README.md']:
-        shutil.copy2(ROOT / 'deploy/docker' / name, folder / name)
-    shutil.copy2(ROOT / 'docs/build.md', folder / 'build-guide.md')
-    for name in SCRIPTS:
-        shutil.copy2(ROOT / 'scripts' / name, folder / 'scripts' / name)
-    (folder / 'scripts/fixtures').mkdir(exist_ok=True)
-    for name in FIXTURES:
-        shutil.copy2(ROOT / 'docs/test/fixtures' / name, folder / 'scripts/fixtures' / name)
-    for name in OPS_DOCS:
-        if (ROOT / 'docs/iterationB' / name).exists():
-            shutil.copy2(ROOT / 'docs/iterationB' / name, folder / 'database' / name)
-    for name in ['docker_ui_smoke.js', 'verify_docker_ui.ps1']:
-        shutil.copy2(ROOT / 'scripts' / name, folder / 'scripts' / name)
+    copy_public_files(folder)
     if save_images:
         extract(IMAGES[0], '/app/app.jar', folder / 'build/shop-0.1.0.jar')
         dist = folder / 'build/frontend-dist'
@@ -101,7 +96,10 @@ def export(folder: Path, save_images=True):
     manifest = {'version': VERSION, 'created_at': datetime.now().astimezone().isoformat(),
                 'repository': 'https://github.com/Wen5555/OxStore',
                 'source_commit': command('git', '-C', str(ROOT), 'rev-parse', 'HEAD').strip(),
-                'working_tree_clean': not command('git', '-C', str(ROOT), 'status', '--porcelain').strip(),
+                # backend/ and frontend/ tree hashes identify the code inside the images independently of merge commits
+                'source_trees': {name: command('git', '-C', str(ROOT), 'rev-parse', 'HEAD:' + name).strip()
+                                 for name in ('backend', 'frontend')},
+                'tracked_files_clean': not command('git', '-C', str(ROOT), 'status', '--porcelain', '--untracked-files=no').strip(),
                 'docker_version': command('docker', 'version', '--format', '{{.Server.Version}}').strip(),
                 'compose_version': command('docker', 'compose', 'version', '--short').strip(), 'images': images}
     (folder / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -111,6 +109,8 @@ def export(folder: Path, save_images=True):
             rel = file.relative_to(folder).as_posix()
             if file.name.startswith('.env') and file.name != '.env.example':
                 raise ValueError('Unexpected runtime configuration')
+            if file.suffix.lower() in FORBIDDEN_SUFFIXES or 'certs' in file.relative_to(folder).parts:
+                raise ValueError('Private keys or certificates must never be included: ' + rel)
             with file.open('rb') as stream:
                 digest = hashlib.file_digest(stream, 'sha256').hexdigest()
             lines.append(digest + '  ' + rel)
