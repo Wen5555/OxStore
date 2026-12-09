@@ -35,6 +35,9 @@ def copy_public_files(folder: Path):
     """Copy every file a deployment ships from the source tree; a missing source file is an error, never skipped."""
     for name in PUBLIC_DEPLOY_FILES:
         shutil.copy2(ROOT / 'deploy/docker' / name, folder / name)
+        if name.endswith('.sh'):  # a Windows checkout may have CRLF; a CR breaks `sh` on Linux
+            target = folder / name
+            target.write_bytes(target.read_bytes().replace(b'\r\n', b'\n'))
     shutil.copy2(ROOT / 'docs/build.md', folder / 'build-guide.md')
     (folder / 'database').mkdir(exist_ok=True)
     (folder / 'scripts/fixtures').mkdir(parents=True, exist_ok=True)
