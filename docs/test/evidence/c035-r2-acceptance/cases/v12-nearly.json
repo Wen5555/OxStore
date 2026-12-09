@@ -1,0 +1,19 @@
+{
+  "orderNo": "00004601-0000-4000-8000-a4f9d2e951f7",
+  "stockBeforeNearly": 49,
+  "before": {
+    "id": "12",
+    "status": "PENDING_PAYMENT",
+    "cancelledBy": "",
+    "createdAt": "2026-12-08T14:41:44.713203",
+    "ageSec": "86310"
+  },
+  "after": {
+    "id": "12",
+    "status": "PENDING_PAYMENT",
+    "cancelledBy": "",
+    "createdAt": "2026-12-08T14:41:44.713203",
+    "ageSec": "86318"
+  },
+  "expect": "still PENDING_PAYMENT"
+}

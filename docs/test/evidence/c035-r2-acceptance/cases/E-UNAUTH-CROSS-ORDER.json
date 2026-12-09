@@ -1,0 +1,9 @@
+{
+  "case_id": "E-UNAUTH-CROSS-ORDER",
+  "status": "PASS",
+  "detail": "越权拒绝 ui=true apiMsg=无权操作该订单 http=403",
+  "vw": "auth",
+  "mode": "browser+api",
+  "httpStatus": 403,
+  "ts": "2026-12-09T06:40:14.224Z"
+}

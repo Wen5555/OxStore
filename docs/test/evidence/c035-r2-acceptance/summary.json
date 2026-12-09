@@ -1,0 +1,195 @@
+[
+  {
+    "case_id": "E-V10-W13-payment",
+    "status": "PASS",
+    "detail": "真实前端支付：发起支付→支付处理中→模拟成功",
+    "vw": "V10/W13",
+    "mode": "browser",
+    "ts": "2026-12-09T06:39:37.931Z"
+  },
+  {
+    "case_id": "E-V15-W18-address-checkout",
+    "status": "PASS",
+    "detail": "真实前端下单选址/确认清单",
+    "vw": "V15/W18",
+    "mode": "browser",
+    "ts": "2026-12-09T06:39:37.931Z"
+  },
+  {
+    "case_id": "E-V14-W17-fulfill-ship",
+    "status": "PASS",
+    "detail": "商家前端履约发货 tracking=C035Tmxfrczit",
+    "vw": "V14/W17",
+    "mode": "browser",
+    "orderId": "9",
+    "ts": "2026-12-09T06:39:40.477Z"
+  },
+  {
+    "case_id": "E-V16-W19-logistics-query",
+    "status": "PASS",
+    "detail": "买家前端查物流见运单",
+    "vw": "V16/W19",
+    "mode": "browser",
+    "orderId": "9",
+    "ts": "2026-12-09T06:39:41.193Z"
+  },
+  {
+    "case_id": "E-V11-W14-receipt-before-delivered",
+    "status": "PASS",
+    "detail": "未签收即可确认收货→已完成",
+    "vw": "V11/W14",
+    "mode": "browser",
+    "orderId": "9",
+    "ts": "2026-12-09T06:39:41.647Z"
+  },
+  {
+    "case_id": "E-V17-W20-missing-title-keep",
+    "status": "PASS",
+    "detail": "缺标题→请填写标题，描述保留",
+    "vw": "V17/W20",
+    "mode": "browser",
+    "orderId": "9",
+    "ts": "2026-12-09T06:39:42.259Z"
+  },
+  {
+    "case_id": "E-V17-W20-aftersale-submit",
+    "status": "PASS",
+    "detail": "售后申请提交 title=C035售后-mxfrczit",
+    "vw": "V17/W20",
+    "mode": "browser",
+    "orderId": "9",
+    "orderItemId": "9",
+    "ts": "2026-12-09T06:39:42.564Z"
+  },
+  {
+    "case_id": "E-V18-W21-register-result",
+    "status": "PASS",
+    "detail": "商家前端登记结果→行状态已处理; firstToast=ok",
+    "vw": "V18/W21",
+    "mode": "browser",
+    "orderId": "9",
+    "durable_signal": "已处理+详情",
+    "first_register_toast": "ok",
+    "note": "成功 toast 可能为 ok（API message）；「售后结果已登记」是重复登记拒绝文案",
+    "ts": "2026-12-09T06:39:43.756Z"
+  },
+  {
+    "case_id": "E-MAIN-FLOW",
+    "status": "PASS",
+    "detail": "主路径完成 orderId=9; buyer after-sale detail 已处理 captured",
+    "vw": "V10～V18/W13～W21",
+    "mode": "browser",
+    "orderId": "9",
+    "orderItemId": "9",
+    "productName": "C035主流程商品-mxfrczit",
+    "trackingNo": "C035Tmxfrczit",
+    "afterSaleTitle": "C035售后-mxfrczit",
+    "afterSaleId": "3",
+    "buyer_dialog_shot": "main-buyer-result-dialog.png",
+    "pageErrors": [],
+    "ts": "2026-12-09T06:39:45.035Z"
+  },
+  {
+    "case_id": "E-V11-W14-delivered-before-receipt",
+    "status": "PASS",
+    "detail": "真实模拟器先DELIVERED且订单仍SHIPPED，再前端确认收货→COMPLETED",
+    "vw": "V11/W14+V16/W19",
+    "mode": "browser+real-logistics-simulator",
+    "orderId": "10",
+    "ts": "2026-12-09T06:40:10.938Z"
+  },
+  {
+    "case_id": "E-V13-W16-cancelled-pay",
+    "status": "PASS",
+    "detail": "已取消后支付拒绝 msg=订单已取消 (HTTP 409)",
+    "vw": "V13/W16",
+    "mode": "browser+api",
+    "orderId": "11",
+    "httpStatus": 409,
+    "ts": "2026-12-09T06:40:13.580Z"
+  },
+  {
+    "case_id": "E-UNAUTH-CROSS-ORDER",
+    "status": "PASS",
+    "detail": "越权拒绝 ui=true apiMsg=无权操作该订单 http=403",
+    "vw": "auth",
+    "mode": "browser+api",
+    "httpStatus": 403,
+    "ts": "2026-12-09T06:40:14.224Z"
+  },
+  {
+    "case_id": "E-FIXED-MSG-SPOT",
+    "status": "PASS",
+    "detail": "点验固定提示均已观察到: 下单成功/支付处理中/请填写标题/订单已取消/售后结果已登记",
+    "vw": "fixed-messages",
+    "mode": "browser+api",
+    "messages": [
+      "下单成功",
+      "支付处理中",
+      "请填写标题",
+      "订单已取消",
+      "售后结果已登记"
+    ],
+    "observations": {
+      "下单成功": {
+        "observed": true,
+        "where": "failures dialog title=下单成功"
+      },
+      "支付处理中": {
+        "observed": true,
+        "where": "pay button label 支付处理中"
+      },
+      "请填写标题": {
+        "observed": true,
+        "where": "after-sale form validation toast",
+        "shot": "main-missing-title.png"
+      },
+      "订单已取消": {
+        "observed": true,
+        "where": "pay-after-cancel API message",
+        "http": 409
+      },
+      "售后结果已登记": {
+        "observed": true,
+        "where": "HTTP duplicate register (PROCESSED 无登记结果按钮; fetch 不经 axios toast)",
+        "http": 409,
+        "code": 41012,
+        "note": "apiMsg=售后结果已登记; uiFetch={\"http\":409,\"code\":41012,\"message\":\"售后结果已登记\"}; uiToast=false"
+      }
+    },
+    "missing": [],
+    "ts": "2026-12-09T06:40:14.225Z"
+  },
+  {
+    "case_id": "E-V12-W15-timeout",
+    "status": "PASS",
+    "detail": "nearly(00004601-0000-4000-8000-a4f9d2e951f7) PENDING_PAYMENT/-; overdue(00004601-0000-4000-8000-b22fa0c3c922) CANCELLED/SYSTEM stock 49->48->49 refunds=0",
+    "vw": "V12/W15",
+    "mode": "add-boundary-order+job-scan",
+    "database": "oxstore_c030_local",
+    "nearly": {
+      "orderNo": "00004601-0000-4000-8000-a4f9d2e951f7",
+      "id": "12",
+      "status": "PENDING_PAYMENT",
+      "cancelledBy": "",
+      "createdAt": "2026-12-08T14:41:44.713203",
+      "ageSec": "86318",
+      "orderId": "12"
+    },
+    "overdue": {
+      "orderNo": "00004601-0000-4000-8000-b22fa0c3c922",
+      "id": "13",
+      "status": "CANCELLED",
+      "cancelledBy": "SYSTEM",
+      "createdAt": "2026-12-08T14:40:31.626434",
+      "ageSec": "86401",
+      "orderId": "13",
+      "stockBeforeOverdue": 49,
+      "stockRightAfterCreate": 48,
+      "stockAfter": 49,
+      "refundCnt": 0
+    },
+    "method": "seed_challenge_c_demo.py add-boundary-order",
+    "ts": "2026-12-09T06:40:33.412Z"
+  }
+]

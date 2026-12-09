@@ -1,0 +1,43 @@
+{
+  "case_id": "E-FIXED-MSG-SPOT",
+  "status": "PASS",
+  "detail": "点验固定提示均已观察到: 下单成功/支付处理中/请填写标题/订单已取消/售后结果已登记",
+  "vw": "fixed-messages",
+  "mode": "browser+api",
+  "messages": [
+    "下单成功",
+    "支付处理中",
+    "请填写标题",
+    "订单已取消",
+    "售后结果已登记"
+  ],
+  "observations": {
+    "下单成功": {
+      "observed": true,
+      "where": "failures dialog title=下单成功"
+    },
+    "支付处理中": {
+      "observed": true,
+      "where": "pay button label 支付处理中"
+    },
+    "请填写标题": {
+      "observed": true,
+      "where": "after-sale form validation toast",
+      "shot": "main-missing-title.png"
+    },
+    "订单已取消": {
+      "observed": true,
+      "where": "pay-after-cancel API message",
+      "http": 409
+    },
+    "售后结果已登记": {
+      "observed": true,
+      "where": "HTTP duplicate register (PROCESSED 无登记结果按钮; fetch 不经 axios toast)",
+      "http": 409,
+      "code": 41012,
+      "note": "apiMsg=售后结果已登记; uiFetch={\"http\":409,\"code\":41012,\"message\":\"售后结果已登记\"}; uiToast=false"
+    }
+  },
+  "missing": [],
+  "ts": "2026-12-09T06:40:14.225Z"
+}

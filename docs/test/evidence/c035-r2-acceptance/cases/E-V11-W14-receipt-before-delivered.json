@@ -1,0 +1,9 @@
+{
+  "case_id": "E-V11-W14-receipt-before-delivered",
+  "status": "PASS",
+  "detail": "未签收即可确认收货→已完成",
+  "vw": "V11/W14",
+  "mode": "browser",
+  "orderId": "9",
+  "ts": "2026-12-09T06:39:41.647Z"
+}

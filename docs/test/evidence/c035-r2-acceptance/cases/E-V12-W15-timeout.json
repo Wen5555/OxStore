@@ -1,0 +1,32 @@
+{
+  "case_id": "E-V12-W15-timeout",
+  "status": "PASS",
+  "detail": "nearly(00004601-0000-4000-8000-a4f9d2e951f7) PENDING_PAYMENT/-; overdue(00004601-0000-4000-8000-b22fa0c3c922) CANCELLED/SYSTEM stock 49->48->49 refunds=0",
+  "vw": "V12/W15",
+  "mode": "add-boundary-order+job-scan",
+  "database": "oxstore_c030_local",
+  "nearly": {
+    "orderNo": "00004601-0000-4000-8000-a4f9d2e951f7",
+    "id": "12",
+    "status": "PENDING_PAYMENT",
+    "cancelledBy": "",
+    "createdAt": "2026-12-08T14:41:44.713203",
+    "ageSec": "86318",
+    "orderId": "12"
+  },
+  "overdue": {
+    "orderNo": "00004601-0000-4000-8000-b22fa0c3c922",
+    "id": "13",
+    "status": "CANCELLED",
+    "cancelledBy": "SYSTEM",
+    "createdAt": "2026-12-08T14:40:31.626434",
+    "ageSec": "86401",
+    "orderId": "13",
+    "stockBeforeOverdue": 49,
+    "stockRightAfterCreate": 48,
+    "stockAfter": 49,
+    "refundCnt": 0
+  },
+  "method": "seed_challenge_c_demo.py add-boundary-order",
+  "ts": "2026-12-09T06:40:33.412Z"
+}
