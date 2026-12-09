@@ -1,0 +1,36 @@
+{
+  "first": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "69",
+        "orderId": "246",
+        "orderNo": "bcea3506-e677-4cdc-9dd9-58f469f21676",
+        "orderItemId": "251",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "dup-result",
+        "description": "C033",
+        "images": [],
+        "status": "PROCESSED",
+        "submittedAt": "2026-12-09T10:11:12.232525",
+        "result": "RETURN",
+        "processedAt": "2026-12-09T10:11:12.476307",
+        "refund": null
+      }
+    }
+  ],
+  "second": [
+    409,
+    {
+      "code": 41012,
+      "message": "售后结果已登记",
+      "data": null
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "PENDING_PAYMENT": {
+    "http": 409,
+    "response": {
+      "code": 41009,
+      "message": "当前订单状态不可申请售后",
+      "data": null
+    },
+    "orderItemId": "223",
+    "afterSaleId": null,
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "223",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "PAID": {
+    "http": 409,
+    "response": {
+      "code": 41009,
+      "message": "当前订单状态不可申请售后",
+      "data": null
+    },
+    "orderItemId": "224",
+    "afterSaleId": null,
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "224",
+        "productId": "2",
+        "productName": "C030-在售足库存-5",
+        "unitPrice": "8.00",
+        "quantity": "1",
+        "lineAmount": "8.00",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "CONFIRMED": {
+    "http": 409,
+    "response": {
+      "code": 41009,
+      "message": "当前订单状态不可申请售后",
+      "data": null
+    },
+    "orderItemId": "225",
+    "afterSaleId": null,
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "225",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "PREPARED": {
+    "http": 409,
+    "response": {
+      "code": 41009,
+      "message": "当前订单状态不可申请售后",
+      "data": null
+    },
+    "orderItemId": "225",
+    "afterSaleId": null,
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "225",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "CANCELLED": {
+    "http": 409,
+    "response": {
+      "code": 40911,
+      "message": "订单已取消",
+      "data": null
+    },
+    "orderItemId": "226",
+    "afterSaleId": null,
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "226",
+        "productId": "2",
+        "productName": "C030-在售足库存-5",
+        "unitPrice": "8.00",
+        "quantity": "1",
+        "lineAmount": "8.00",
+        "afterSaleId": null
+      }
+    ]
+  }
+}

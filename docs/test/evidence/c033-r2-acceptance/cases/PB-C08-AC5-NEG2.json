@@ -1,0 +1,18 @@
+{
+  "other": [
+    403,
+    {
+      "code": 40302,
+      "message": "无权操作",
+      "data": null
+    }
+  ],
+  "seller": [
+    403,
+    {
+      "code": 40301,
+      "message": "无权操作",
+      "data": null
+    }
+  ]
+}

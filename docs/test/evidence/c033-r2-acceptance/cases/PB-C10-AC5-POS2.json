@@ -1,0 +1,105 @@
+{
+  "refund": {
+    "result": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "72",
+          "orderId": "249",
+          "orderNo": "2ba67f5d-86da-40da-9a66-1a526b7deb29",
+          "orderItemId": "254",
+          "productId": "1",
+          "productName": "C030-在售足库存-10",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "refund-only",
+          "description": "C033",
+          "images": [],
+          "status": "PROCESSED",
+          "submittedAt": "2026-12-09T10:11:17.746170",
+          "result": "REFUND",
+          "processedAt": "2026-12-09T10:11:17.986707",
+          "refund": {
+            "refundId": "40",
+            "source": "AFTER_SALE",
+            "sourceId": "72",
+            "amount": "12.50",
+            "status": "REFUNDED",
+            "refundedAt": "2026-12-09T10:11:17.986707",
+            "description": "原路退回"
+          }
+        }
+      }
+    ],
+    "s0": {
+      "id": 1,
+      "name": "C030-在售足库存-10",
+      "stock": "9",
+      "status": "ONLINE",
+      "offline_reason": null
+    },
+    "s1": {
+      "id": 1,
+      "name": "C030-在售足库存-10",
+      "stock": "9",
+      "status": "ONLINE",
+      "offline_reason": null
+    },
+    "refunds": [
+      {
+        "id": 40,
+        "source_type": "AFTER_SALE",
+        "source_id": 72,
+        "order_id": 249,
+        "amount": "12.50",
+        "status": "REFUNDED",
+        "refunded_at": "2026-12-09 10:11:17.986707"
+      }
+    ]
+  },
+  "exchange": {
+    "result": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "afterSaleId": "73",
+          "orderId": "250",
+          "orderNo": "57d12ce9-7486-4934-9905-0069f2c119f4",
+          "orderItemId": "255",
+          "productId": "2",
+          "productName": "C030-在售足库存-5",
+          "customerId": "1",
+          "customerName": "c030_buyer_a",
+          "quantity": "1",
+          "title": "exchange",
+          "description": "C033",
+          "images": [],
+          "status": "PROCESSED",
+          "submittedAt": "2026-12-09T10:11:19.454234",
+          "result": "EXCHANGE",
+          "processedAt": "2026-12-09T10:11:19.725214",
+          "refund": null
+        }
+      }
+    ],
+    "s0": {
+      "id": 2,
+      "name": "C030-在售足库存-5",
+      "stock": "4",
+      "status": "ONLINE",
+      "offline_reason": null
+    },
+    "s1": {
+      "id": 2,
+      "name": "C030-在售足库存-5",
+      "stock": "4",
+      "status": "ONLINE",
+      "offline_reason": null
+    }
+  }
+}

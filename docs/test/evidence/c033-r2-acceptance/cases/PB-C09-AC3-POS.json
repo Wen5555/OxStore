@@ -1,0 +1,69 @@
+{
+  "upload": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "attachmentId": "6",
+        "url": "/api/after-sale-attachments/6/content",
+        "originalName": "seed.png"
+      }
+    }
+  },
+  "with_file": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "58",
+        "orderId": "234",
+        "orderNo": "007fb435-fb36-4622-8cd9-344ac90852e0",
+        "orderItemId": "239",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "with-file",
+        "description": "C033",
+        "images": [
+          {
+            "attachmentId": "6",
+            "url": "/api/after-sale-attachments/6/content",
+            "originalName": "seed.png"
+          }
+        ],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:49.589056",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "239",
+    "afterSaleId": "58",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "239",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "link_attempt": [
+    400,
+    {
+      "code": 40002,
+      "message": "请求包含未知字段",
+      "data": null
+    }
+  ],
+  "link_ok": true
+}

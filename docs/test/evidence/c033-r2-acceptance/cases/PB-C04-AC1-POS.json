@@ -1,0 +1,114 @@
+{
+  "place": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "下单成功",
+      "data": {
+        "orderId": "201",
+        "orderNo": "fc91a3b1-57d4-432c-886b-674dd5559d3e",
+        "customerId": "1",
+        "status": "PENDING_PAYMENT",
+        "items": [
+          {
+            "orderItemId": "204",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-09T10:10:00.502073",
+        "cancelledBy": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "allowedActions": [
+          "PAY",
+          "CANCEL"
+        ],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": null,
+        "payment": {
+          "status": "UNPAID",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    },
+    "tokenA": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjMDMwX2J1eWVyX2EiLCJyb2xlIjoiQ1VTVE9NRVIiLCJ1c2VySWQiOjEsImlhdCI6MTc5Njc4MjIwMCwiZXhwIjoxNzk2Nzg5NDAwfQ.Rdggm1m6DC77o0BT-AEAwnJQ7R2tpYaFfoaOR-VcN3zYm4idN4XGXN7BBMVGx_dmXEmVx2LkSTnn4WxhlQg9Kw",
+    "addressId": "1",
+    "orderId": "201",
+    "note": "status must be 待支付 same instant; C-000 addressId required"
+  },
+  "cancel": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "201",
+        "orderNo": "fc91a3b1-57d4-432c-886b-674dd5559d3e",
+        "customerId": "1",
+        "status": "CANCELLED",
+        "items": [
+          {
+            "orderItemId": "204",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-09T10:10:00.502073",
+        "cancelledBy": "CUSTOMER",
+        "cancelledAt": "2026-12-09T10:10:00.777915",
+        "cancelReason": "C033",
+        "allowedActions": [],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": null,
+        "payment": {
+          "status": "UNPAID",
+          "method": null,
+          "paidAt": null,
+          "activeAttempt": null
+        },
+        "refunds": [],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    }
+  ],
+  "order": {
+    "id": 201,
+    "order_no": "fc91a3b1-57d4-432c-886b-674dd5559d3e",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": "2026-12-09 10:10:00.777915",
+    "cancelled_by": "CUSTOMER",
+    "active_payment_attempt_id": null,
+    "contract_version": "C"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "cancel": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "orderId": "208",
+        "orderNo": "dc462be8-087f-49ba-b28d-bc3ad6bc3503",
+        "customerId": "1",
+        "status": "CANCELLED",
+        "items": [
+          {
+            "orderItemId": "211",
+            "productId": "1",
+            "productName": "C030-在售足库存-10",
+            "unitPrice": "12.50",
+            "quantity": "1",
+            "lineAmount": "12.50",
+            "afterSaleId": null
+          }
+        ],
+        "totalAmount": "12.50",
+        "createdAt": "2026-12-09T10:10:08.749066",
+        "cancelledBy": "CUSTOMER",
+        "cancelledAt": "2026-12-09T10:10:09.333230",
+        "cancelReason": "C033",
+        "allowedActions": [],
+        "contractVersion": "C",
+        "deliveryAddress": {
+          "recipient": "测买家A",
+          "phone": "13803001001",
+          "region": "浙江省杭州市拱墅区",
+          "detail": "C030默认地址1号"
+        },
+        "paidAt": "2026-12-09T10:10:09.018352",
+        "payment": {
+          "status": "PAID",
+          "method": "ALIPAY",
+          "paidAt": "2026-12-09T10:10:09.018352",
+          "activeAttempt": {
+            "attemptId": "160",
+            "orderId": "208",
+            "method": "ALIPAY",
+            "status": "SUCCEEDED",
+            "createdAt": "2026-12-09T10:10:08.998971",
+            "finishedAt": "2026-12-09T10:10:09.018352"
+          }
+        },
+        "refunds": [
+          {
+            "refundId": "32",
+            "source": "CANCELLATION",
+            "sourceId": "208",
+            "amount": "12.50",
+            "status": "REFUNDED",
+            "refundedAt": "2026-12-09T10:10:09.333230",
+            "description": "原路退回"
+          }
+        ],
+        "hasAfterSale": false,
+        "logistics": null
+      }
+    }
+  ],
+  "refunds": [
+    {
+      "id": 32,
+      "source_type": "CANCELLATION",
+      "source_id": 208,
+      "order_id": 208,
+      "amount": "12.50",
+      "status": "REFUNDED",
+      "refunded_at": "2026-12-09 10:10:09.333230"
+    }
+  ],
+  "stock0": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "10",
+    "status": "ONLINE",
+    "offline_reason": null
+  },
+  "stock1": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE",
+    "offline_reason": null
+  },
+  "stock2": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "10",
+    "status": "ONLINE",
+    "offline_reason": null
+  },
+  "order": {
+    "id": 208,
+    "order_no": "dc462be8-087f-49ba-b28d-bc3ad6bc3503",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 10:10:09.018352",
+    "cancelled_at": "2026-12-09 10:10:09.333230",
+    "cancelled_by": "CUSTOMER",
+    "active_payment_attempt_id": 160,
+    "contract_version": "C"
+  }
+}

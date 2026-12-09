@@ -1,0 +1,154 @@
+{
+  "auto": {
+    "cancel": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "orderId": "214",
+          "orderNo": "108d657b-10ed-428f-8bf2-c4723677ae6c",
+          "customerId": "1",
+          "status": "CANCELLED",
+          "items": [
+            {
+              "orderItemId": "217",
+              "productId": "3",
+              "productName": "C030-低库存-1",
+              "unitPrice": "3.30",
+              "quantity": "1",
+              "lineAmount": "3.30",
+              "afterSaleId": null
+            }
+          ],
+          "totalAmount": "3.30",
+          "createdAt": "2026-12-09T10:10:16.777804",
+          "cancelledBy": "CUSTOMER",
+          "cancelledAt": "2026-12-09T10:10:17.038932",
+          "cancelReason": "C033",
+          "allowedActions": [],
+          "contractVersion": "C",
+          "deliveryAddress": {
+            "recipient": "测买家A",
+            "phone": "13803001001",
+            "region": "浙江省杭州市拱墅区",
+            "detail": "C030默认地址1号"
+          },
+          "paidAt": null,
+          "payment": {
+            "status": "UNPAID",
+            "method": null,
+            "paidAt": null,
+            "activeAttempt": null
+          },
+          "refunds": [],
+          "hasAfterSale": false,
+          "logistics": null
+        }
+      }
+    ],
+    "before": {
+      "id": 3,
+      "name": "C030-低库存-1",
+      "stock": "0",
+      "status": "OFFLINE",
+      "offline_reason": "AUTO_ZERO"
+    },
+    "after": {
+      "id": 3,
+      "name": "C030-低库存-1",
+      "stock": "1",
+      "status": "ONLINE",
+      "offline_reason": null
+    }
+  },
+  "manual": {
+    "offline": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "productId": 2,
+          "name": "C030-在售足库存-5",
+          "price": 8.0,
+          "category2Id": 2,
+          "category2Name": "手机数码",
+          "stock": "4",
+          "descriptionHtml": "<p>多商品同单/分别售后</p>",
+          "images": [
+            "/api/images/5f8d709a-0402-4922-b92b-ea1ffd5e0893.png"
+          ],
+          "mainImagePath": "/api/images/5f8d709a-0402-4922-b92b-ea1ffd5e0893.png",
+          "status": "OFFLINE",
+          "canPurchase": false,
+          "publishedAt": "2026-12-08T23:06:21.7835",
+          "statusUpdatedAt": "2026-12-09T10:10:17.573490537",
+          "sellingMode": "FIXED_PRICE",
+          "auction": null
+        }
+      }
+    ],
+    "cancel": [
+      200,
+      {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "orderId": "215",
+          "orderNo": "1e276f8f-4954-49b9-b5a4-0f0bd1c41d5a",
+          "customerId": "1",
+          "status": "CANCELLED",
+          "items": [
+            {
+              "orderItemId": "218",
+              "productId": "2",
+              "productName": "C030-在售足库存-5",
+              "unitPrice": "8.00",
+              "quantity": "1",
+              "lineAmount": "8.00",
+              "afterSaleId": null
+            }
+          ],
+          "totalAmount": "8.00",
+          "createdAt": "2026-12-09T10:10:17.321920",
+          "cancelledBy": "CUSTOMER",
+          "cancelledAt": "2026-12-09T10:10:17.830704",
+          "cancelReason": "C033",
+          "allowedActions": [],
+          "contractVersion": "C",
+          "deliveryAddress": {
+            "recipient": "测买家A",
+            "phone": "13803001001",
+            "region": "浙江省杭州市拱墅区",
+            "detail": "C030默认地址1号"
+          },
+          "paidAt": null,
+          "payment": {
+            "status": "UNPAID",
+            "method": null,
+            "paidAt": null,
+            "activeAttempt": null
+          },
+          "refunds": [],
+          "hasAfterSale": false,
+          "logistics": null
+        }
+      }
+    ],
+    "mid": {
+      "id": 2,
+      "name": "C030-在售足库存-5",
+      "stock": "4",
+      "status": "OFFLINE",
+      "offline_reason": "MANUAL"
+    },
+    "after": {
+      "id": 2,
+      "name": "C030-在售足库存-5",
+      "stock": "5",
+      "status": "OFFLINE",
+      "offline_reason": "MANUAL"
+    }
+  }
+}

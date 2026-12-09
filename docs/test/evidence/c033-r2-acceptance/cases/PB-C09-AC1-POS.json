@@ -1,0 +1,68 @@
+{
+  "with_desc_helper": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "56",
+        "orderId": "231",
+        "orderNo": "0b64da1b-84fe-40f3-ba90-1d44fbe29362",
+        "orderItemId": "236",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "有标题",
+        "description": null,
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:44.330764",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "236",
+    "afterSaleId": "56",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "236",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "title_only": [
+    201,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "57",
+        "orderId": "232",
+        "orderNo": "8b543b2a-07c3-40b9-9f57-176d85a22f3b",
+        "orderItemId": "237",
+        "productId": "2",
+        "productName": "C030-在售足库存-5",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "仅标题",
+        "description": null,
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:46.060149",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    }
+  ]
+}

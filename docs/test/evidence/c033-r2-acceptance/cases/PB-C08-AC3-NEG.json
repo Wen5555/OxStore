@@ -1,0 +1,104 @@
+{
+  "a1": {
+    "http": 201,
+    "response": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "afterSaleId": "52",
+        "orderId": "224",
+        "orderNo": "240342fa-f7f2-4611-9118-ab66963c125a",
+        "orderItemId": "229",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "customerId": "1",
+        "customerName": "c030_buyer_a",
+        "quantity": "1",
+        "title": "first",
+        "description": "C033",
+        "images": [],
+        "status": "PENDING",
+        "submittedAt": "2026-12-09T10:10:32.146328",
+        "result": null,
+        "processedAt": null,
+        "refund": null
+      }
+    },
+    "orderItemId": "229",
+    "afterSaleId": "52",
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "229",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": null
+      }
+    ]
+  },
+  "a2": {
+    "http": 409,
+    "response": {
+      "code": 41010,
+      "message": "该商品已申请过售后",
+      "data": null
+    },
+    "orderItemId": "229",
+    "afterSaleId": null,
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "229",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": "52"
+      }
+    ]
+  },
+  "a3": {
+    "http": 409,
+    "response": {
+      "code": 41010,
+      "message": "该商品已申请过售后",
+      "data": null
+    },
+    "orderItemId": "229",
+    "afterSaleId": null,
+    "orderHttp": 200,
+    "items": [
+      {
+        "orderItemId": "229",
+        "productId": "1",
+        "productName": "C030-在售足库存-10",
+        "unitPrice": "12.50",
+        "quantity": "1",
+        "lineAmount": "12.50",
+        "afterSaleId": "52"
+      }
+    ]
+  },
+  "order": {
+    "id": 224,
+    "order_no": "240342fa-f7f2-4611-9118-ab66963c125a",
+    "status": "SHIPPED",
+    "total_amount": "12.50",
+    "paid_at": "2026-12-09 10:10:31.342690",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "active_payment_attempt_id": 171,
+    "contract_version": "C"
+  },
+  "stock": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "9",
+    "status": "ONLINE",
+    "offline_reason": null
+  }
+}
