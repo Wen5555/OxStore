@@ -1,0 +1,93 @@
+{
+  "seed": {
+    "id": 273,
+    "order_no": "9428f578-eeb0-4a1b-96e5-ed85c97ee863",
+    "status": "PENDING_PAYMENT",
+    "created_at": "2026-12-08 10:31:07.254769",
+    "cancelled_at": null,
+    "cancelled_by": null,
+    "paid_at": null,
+    "contract_version": "C"
+  },
+  "final": {
+    "id": 273,
+    "order_no": "9428f578-eeb0-4a1b-96e5-ed85c97ee863",
+    "status": "CANCELLED",
+    "total_amount": "12.50",
+    "paid_at": null,
+    "cancelled_at": "2026-12-09 10:31:13.288179",
+    "cancelled_by": "SYSTEM",
+    "active_payment_attempt_id": null,
+    "contract_version": "C",
+    "created_at": "2026-12-08 10:31:07.254769"
+  },
+  "stock0": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "10",
+    "status": "ONLINE"
+  },
+  "stock2": {
+    "id": 1,
+    "name": "C030-在售足库存-10",
+    "stock": "10",
+    "status": "ONLINE"
+  },
+  "snap": {
+    "order": {
+      "id": 273,
+      "status": "CANCELLED",
+      "paid_at": null,
+      "cancelled_at": "2026-12-09 10:31:13.288179",
+      "cancelled_by": "SYSTEM",
+      "active_payment_attempt_id": null,
+      "contract_version": "C"
+    },
+    "payment_attempt": [],
+    "payment_success": [],
+    "refund_record": [],
+    "after_sale_application": [],
+    "order_item": [
+      {
+        "id": 278,
+        "product_id": 1,
+        "quantity": "1",
+        "unit_price": "12.50",
+        "line_amount": "12.50"
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "C030-在售足库存-10",
+        "stock": "10",
+        "status": "ONLINE"
+      },
+      {
+        "id": 2,
+        "name": "C030-在售足库存-5",
+        "stock": "5",
+        "status": "ONLINE"
+      },
+      {
+        "id": 3,
+        "name": "C030-低库存-1",
+        "stock": "1",
+        "status": "ONLINE"
+      },
+      {
+        "id": 4,
+        "name": "C030-零库存自动下架",
+        "stock": "0",
+        "status": "OFFLINE"
+      },
+      {
+        "id": 5,
+        "name": "C030-人工下架-库存5",
+        "stock": "5",
+        "status": "OFFLINE"
+      }
+    ],
+    "innodb_trx_sample": []
+  }
+}
