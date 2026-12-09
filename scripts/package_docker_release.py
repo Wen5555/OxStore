@@ -21,7 +21,8 @@ FIXTURES = ['v8-schema.sql']  # challenge-B layout, used to build an "existing B
 PUBLIC_DEPLOY_FILES = ['compose.yml', 'compose.https.yml', 'nginx.https.conf', '.env.example',
                        'init-env.ps1', 'init-env.sh', 'init-tls.ps1', 'init-tls.sh', 'README.md']
 OPS_DOCS = [('iterationB', 'B-042-数据库字典与升级运维说明.md'), ('iterationC', 'C-040-数据库字典与升级运维说明.md'),
-            ('iterationC', 'C-039-配置HTTPS图片卷与模拟器运行交接.md'), ('iterationC', 'C-046-测试环境与演示数据说明.md')]
+            ('iterationC', 'C-039-配置HTTPS图片卷与模拟器运行交接.md'), ('iterationC', 'C-046-测试环境与演示数据说明.md'),
+            ('iterationC', 'C-041-候选版本与部署验证.md')]
 FORBIDDEN_SUFFIXES = ('.key', '.pem', '.p12', '.pfx')
 IMAGES = ['oxstore/backend:' + VERSION, 'oxstore/frontend:' + VERSION, 'mysql:8.0.46']
 
