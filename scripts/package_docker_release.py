@@ -117,7 +117,8 @@ def export(folder: Path, save_images=True):
             with file.open('rb') as stream:
                 digest = hashlib.file_digest(stream, 'sha256').hexdigest()
             lines.append(digest + '  ' + rel)
-    (folder / 'SHA256SUMS').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    # bytes, not write_text: text mode would turn LF into CRLF on Windows and break sha256sum -c on Linux
+    (folder / 'SHA256SUMS').write_bytes(('\n'.join(lines) + '\n').encode('utf-8'))
     archive = folder.parent / (folder.name + '.zip')
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for file in sorted(folder.rglob('*')):
