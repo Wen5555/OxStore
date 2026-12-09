@@ -1,0 +1,26 @@
+{
+  "on_paid": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单不允许跳步、回退或重复推进",
+      "data": null
+    }
+  ],
+  "on_confirmed_pre": [
+    409,
+    {
+      "code": 40904,
+      "message": "订单状态已变化，请刷新后重试",
+      "data": null
+    }
+  ],
+  "on_confirmed": [
+    409,
+    {
+      "code": 40911,
+      "message": "订单不允许跳步、回退或重复推进",
+      "data": null
+    }
+  ]
+}

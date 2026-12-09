@@ -1,0 +1,32 @@
+{
+  "history": [
+    200,
+    {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "items": [],
+        "page": 1,
+        "size": 10,
+        "total": 0,
+        "pages": 0
+      }
+    }
+  ],
+  "admin_intents_fixed": [
+    409,
+    {
+      "code": 40917,
+      "message": "一口价旧购买意向已关闭，请查看只读归档",
+      "data": null
+    }
+  ],
+  "trade_start_probe": [
+    404,
+    {
+      "code": 40403,
+      "message": "意向不存在",
+      "data": null
+    }
+  ]
+}
