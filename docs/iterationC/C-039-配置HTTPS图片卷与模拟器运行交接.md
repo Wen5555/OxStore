@@ -119,7 +119,7 @@ FROM shop_order WHERE cancelled_by = 'SYSTEM' ORDER BY id;
 ## 6. 验证方法
 
 ```powershell
-$env:OXSTORE_VERSION = 'c039-dev'   # 或本次候选镜像的版本标签
+$env:OXSTORE_VERSION = 'c039-dev'   # 本地用其他标签构建时才需要；C 候选包的默认标签是 0.1.0-iteration4-challenge-c.1
 python scripts/verify_challenge_c_deploy.py --output docs/test/evidence/r5-challenge-c-deploy
 ```
 
