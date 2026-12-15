@@ -2,70 +2,68 @@
 
 [需求规格说明书](agent-srs.md) · [产品待办](agent-backlog.md) · [流程伪代码](agent-pseudocode.md)
 
-定稿日期：2026-12-13（北京时间） · 协议版本：`2026-11-19` · 基线：`main@2b382f1`
-
-除明确标注的课程原文及通用规范外，以下规则是 OxStore 第 11 组的实现与测试约定，不代表课程评分标准。课程如发布新的正式说明，以新说明为准。
+依据：《Agent+ 智能体架构升级需求》《接入协议》（`API-Version: 2026-11-19`）及[《Agent+ 需求与协议 · 补充澄清》](https://github.com/sebestp/coursewise/wiki/Agent%2B-需求与协议-·-补充澄清)。课程要求以三份文件合读为准；OxStore 的具体实现、异常细节和内部测试门槛不作为课程评分规则。
 
 ## 决策总览
 
-| 编号 | 决策主题 | 定稿组内规则（已闭环，对应[组内决策](agent-ac-clarifications.md#组内决策)） | 状态 |
-| --- | --- | --- | --- |
-| **T-01** | 发现文档与 `Chat` 请求头规范 | **遵循第 0 节通用条款（未单列不等于豁免）**：默认所有接口（含 `/.well-known/acp.json`、`POST /api/agent/chat`）校验 `Authorization` 与 `API-Version: 2026-11-19`，所有 POST（含 `Chat`）要求 `Idempotency-Key`；**不将免鉴权或缺键放行列为默认**；缺/错 `API-Version` 或非法 `Idempotency-Key` 返 `400 INVALID_PARAMS`（`param` 填 Header 名）；平台实测发包差异另列 `E-02` | 已定稿（`D-U08`/`D-U21`/`D-U22`） |
-| **T-02** | `Chat` 同键重放 vs 同问不同键 | 在默认要求 `Idempotency-Key` 前提下，**同键重复**返缓存响应 + `Idempotent-Replayed: true`（遵循第 0 节通用条款）；**同问不同键**（携带新 `Idempotency-Key`）一律实时查库并调用 DeepSeek，严禁按问题文本缓存 | 已定稿（`D-U22`） |
-| **T-03** | 幂等冲突矩阵与并发仲裁 | 同键同体返缓存 + `Idempotent-Replayed: true`（**明文**）；并发/重复下单靠会话行锁保**至多 1 单 1 扣库**（**明文**）；以下均为**组内定稿规则（非课程必验/非明文）**：同键异体下单返 `409 ORDER_ALREADY_EXISTS`、非下单 POST 返 `400 INVALID_PARAMS`；异键重复/并发 `complete` 败者返 `409 ORDER_ALREADY_EXISTS`（`message` 含原订单号，维持 4 字段结构）；已 `canceled` 再更新/`complete` 返 `405`；仅 2xx 缓存 24h | 已定稿（`D-U06`/`D-U07`/`D-U09`/`D-U10`/`D-U30`） |
-| **T-04** | Feed 过滤、分页异常与非核心字段 | 仅返回 `ONLINE + FIXED_PRICE`（排除主动下架与拍卖，售罄自动下架者自然排除，缺货测试由 `quantity > stock` 覆盖）；`category/description/images/attributes/created_at/updated_at` 始终输出合法非空值；非法分页参数（≤0、>100、非整数）返 `400 INVALID_PARAMS`，超末页返 `200` + `products: []` | 已定稿（`D-U13`/`D-U14`） |
-| **T-05** | Cart 加购校验取舍、生命周期与 URL | 严格对齐 3.1 示例 Schema 且默认返回 `continue_url`；**采纳方案 B**：`POST/PUT` 提前校验商品存在（`404`）、数量正整数（`400`）、在售且 `quantity ≤ 实时库存`（`409 STOCK_NOT_ENOUGH`），单行失败整次原子回滚，**全程不扣库存**；`PUT /carts/{id}` 允许 `line_items: []` 清空、TTL 24h 续期；Web 混合接手列为可选（P1） | 已定稿（`D-U15`/`D-U16`/`D-U23`/`D-U24`/`D-U29`） |
-| **T-06** | Checkout 更新、改价/下架与响应字段 | `POST /checkout_sessions/{id}` 按全量替换 `line_items` 处理；`complete` 时若商品下架或**改价**则拒绝静默按新价建单（单行不满足则**整单回滚**）；取消已 `completed` 会话（405）**不得影响商城订单**；`complete`/`cancel` 均完整返回权威状态字段（含 `currency/messages/links/order.permalink_url`） | 已定稿（`D-U05`/`D-U06`/`D-U25`/`D-U26`） |
-| **T-07** | 买家归属验证与 `permalink_url` 权限 | 主路径为管理员后台/部署脚本**受控预绑定** `buyer.id`（**严禁普通用户自行输入 `buyer.id` 绑定**，个人中心仅只读展示已生效绑定）；未绑定单落托管态 `UNCLAIMED`，**绝不假设平台透传自定义凭证**——仅支持「商家带外核实身份后现场签发 8 位一次性高熵核验码（连错 5 次锁 15 分钟）」或「平台提供可信身份回调/私密透传（外部依赖 `E-02`）」；无可信凭证时恒返 **403 Fail-Closed** 隐明细，严禁凭登录/URL/`buyer.name` 认领，满 24h 自动取消回库 | 已定稿（`D-U01`/`D-U03`） |
-| **T-08** | 收货地址冲突与 24h 规则（挑战 C 衔接） | 有默认地址则 `complete` 直接固化；无默认地址则于 V10 以 `contract_version = 'A'` 建单（`address_status='PENDING_ADDRESS'`），回 Web 认领后一次性固化收货地址，未补址禁支付（409 `ADDRESS_REQUIRED`）；**V10 受控扩展 V9 的 4 个 CHECK 约束与 4 个触发器以放行 `'A'` 类一次性过户/一次性补址/支付退款售后与 24h `SYSTEM` 取消，严格保持挑战 C（`'C'`/`'B'`）行为与约束语义 100% 不变（行为零回归，非 DDL 不动）** | 已定稿（`D-U02`/`D-U04`） |
-| **T-09** | 阶段 4 `Chat` 入参/出参与降级护栏 | `context/product_id/history` 均可选，响应始终返回 `{answer, products}`（无关联返 `[]`）；DeepSeek 调用设 ≤7,000ms 硬超时，超时/429/5xx 触发确定性降级（返 200，不裸抛 500）；严守只读拒答代下单/改价/改库存，持久化脱敏 `agent_chat_audit_log` 备查 | 已定稿（`D-U17`/`D-U18`/`D-U27`） |
-| **T-10** | 后台管理 UI 裁剪 | SKU 属性、知识库与 API Key 属原文「团队自定」，优先以轻量配置/初始化脚本 + 最小可用卖家后台页落地，不阻塞 4 阶段 HTTP 接口交付 | 已定稿（`D-U11`/`D-U13`/`D-U17`） |
+| 编号 | 主题 | 课程边界与本组选择 |
+| --- | --- | --- |
+| **T-01** | 发现与鉴权 | 阶段 1 必验发现文档，平台按实际登记地址调用，商户统一 Bearer。 |
+| **T-02** | Chat 重放 | 相同有效请求重放；新键重新取事实并实际调用国产模型。 |
+| **T-03** | 幂等与并发 | 商户级、跨接口隔离；同一会话至多一笔订单，冲突返回原对象。 |
+| **T-04** | 商品目录 | 只分页，变体独立 ID；本组排除售罄，定制品可发现但需回 Web 下单。 |
+| **T-05** | Cart | 只估价不扣库，本组选择前置校验和可选的 24h 过期机制。 |
+| **T-06** | Checkout | 只在 complete 时直接扣 product.stock，整体失败可重试。 |
+| **T-07** | 顾客身份 | 手机号关联注册账号，Web 支持验证码和原用户名密码两种登录。 |
+| **T-08** | 订单履约 | 完成会话对应待支付订单；可缺址支付，发货前必须有有效地址。 |
+| **T-09** | 商家导购 | 真实国产模型答疑；定制、售后、规格细节三类按答案正确性验收。 |
+| **T-10** | 后台配置 | 本组采用迁移种子数据、轻量商品与政策维护、沙箱及脱敏审计。 |
 
 ## 组内决策
 
-每项决策列出理由、影响范围、对应的产品待办与验证方法。AC 编号对应各用户故事下验收标准的序号。
+“课程边界”标明协议与澄清规定；实现和验证列写的是 OxStore 的具体选择。未列为强制的细节由团队决定，平台侧以完整链路和已列要求为准，不逐字段强制校验。
 
-| 决策号 | 对应原项 | 正式组内决策（已定稿，除括号注明明文/通用条款外均非课程明文） | 决策理由 | 影响范围 | 对应 PB / AC | 可执行验证方式 |
-| --- | --- | --- | --- | --- | --- | --- |
-| **D-U01** | `U-01` | 以平台传入 `buyer.id` 为外部主键建 `agent_buyer_binding(platform_buyer_id UNIQUE, customer_id)`，**仅允许通过管理员后台或部署种子脚本执行受控预绑定（严禁普通用户自填 `buyer.id` 绑定）**；已预绑定账号直接归属本人下单（演示/验收主路径）；**未绑定账号允许 `complete` 落入系统托管账号 `agent_unclaimed_custodian` 并置 `claim_status='UNCLAIMED'`，须经安全归属核验过户后方可操作**（平台自身如何分配 `buyer.id` 及是否具备可信身份回调属外部依赖 `E-02`） | 杜绝恶意用户自填他人 `buyer.id` 劫持订单，同时确保演示主路径畅通与未绑定单安全托管 | V10 表 `agent_buyer_binding`、`agent_order_claim`；管理员预绑定工具；Checkout 服务 | `PB-AG08` AC-3、`PB-AG09` AC-2 | 集成测试：① 管理员预绑定 `buyer.id` 下单直接 `BOUND`；② 未绑定下单落 `UNCLAIMED`；③ 普通用户无法自填 `buyer.id` 写表 |
-| **D-U02** | `U-02` | **冲突裁定与 V9 DDL 实核（组内规则）**：绑定买家有默认 `customer_address` 时 `complete` 直接固化（`address_status='CONFIRMED'`）；**无默认地址或未认领单允许以 `contract_version='A'`、`address_status='PENDING_ADDRESS'` 建单，回 Web 认领后选择/新增地址一次性固化，未补址前严格禁支付（返 HTTP 409 `ADDRESS_REQUIRED`）**。实核挑战 C `V9__challenge_c_order_payment_address_aftersale.sql` 确认原 4 个 CHECK（`chk_shop_order_contract`/`cancel`/`delivery`/`paid`）与 4 个触发器（`trg_shop_order_guard`/`trg_payment_success_insert`/`trg_refund_record_insert`/`trg_after_sale_insert`）硬编码限制 `'C'` 及禁止 `customer_id`/`delivery_*` 变更，故 **V10 采用受控 `DROP + CREATE` 扩展上述约束与触发器放行 `'A'` 类一次性过户/一次性补址/支付退款售后与 24h `SYSTEM` 取消，同时保证 `'C'`/`'B'` 行为与约束语义 100% 不变（行为零回归，非 DDL 不动）** | 基于真实 V9 DDL 实证修正，避免迁移或运行时被 MySQL 触发器/CHECK 直接拒写，同时确保挑战 C 行为零回归 | Flyway `V10` 迁移（4 CHECK + 4 触发器受控扩展）、Web 补址接口与订单详情页 | `PB-AG09` AC-3、AC-4 | DB 约束与触发器测试：① `'C'` 空地址/改地址/改 `customer_id` 仍被 DB 100% 拒绝；② `'A'` 缺址建单、唯一一次过户、唯一一次补址固化成功，二次修改被 DB 触发器拒绝；③ 未补址支付被应用与 DB 双重拦截，补址后支付/退款/售后/24h `SYSTEM` 取消全通 |
-| **D-U03** | `U-03` | **`permalink_url` 严格四态 + Fail-Closed 可信凭证交付机制**：① 未登录 → 跳登录页（零泄漏明细）；② 受控预绑定本人 → 查看/补址/支付/取消/查物流；③ 他人账号 → 返 HTTP 403；④ **未绑定单（`UNCLAIMED`）→ 严禁凭登录态、URL、`buyer.name` 或用户自填 `buyer.id` 认领，且绝不假设平台会在 ACP 4.4 `complete` 响应中透传自定义字段给终端买家**！认领仅开放两条可信通道：**通道 A（人工受控带外核发）**——商家核实买家身份后在后台为该笔 `UNCLAIMED` 订单现场签发/重置 8 位 CSPRNG 一次性 `claim_code`（仅存 `SHA-256` 哈希，连错 5 次锁 15 分钟），买家登录 Web 凭 `order_no + claim_code` 一次性认领过户并立即作废旧码；**通道 B（外部依赖 `E-02`）**——仅当平台未来提供可信签名身份回调或私密透传通道时方自动下发。**无可信凭证时恒定 Fail-Closed 返 `403 ORDER_CLAIM_REQUIRED`**，隐藏全部商品/金额并阻断一切操作，满 24h 由挑战 C 定时任务自动取消并回补库存 | 彻底堵死“自填 `buyer.id` 抢单”与“假设平台透传自定义密钥”两个断点，确保零外部假设下依然安全闭环 | Web 订单详情鉴权、管理员签发核验码与认领核验接口、`agent_order_claim`、安全审计日志 | `PB-AG09` AC-2 | 安全测试：未登录/他人/未绑定无核发凭证均返 401/403 且零暴露明细；用户无法自填 `buyer.id`；输错核验码 5 次锁 15 分钟；商家签发正确核验码一次性过户后旧码失效 |
-| **D-U04** | `U-04` | **冲突裁定（组内规则）**：Agent 订单复用挑战 C 主状态机，下单同瞬间 `PLACED → PENDING_PAYMENT`，**沿用 24 小时未支付自动取消并按快照回补库存一次**（含未认领或未补址的待支付订单，到期自动取消并释放库存，托管单关闭） | 防止恶意或测试 Agent 订单永久占库，保持与挑战 C 定时任务完全一致 | `shop_order` 定时取消任务、`agent_order_claim` 状态联动 | `PB-AG08` AC-3、`PB-AG09` AC-4 | 时钟推进集成测试：创建 Agent 订单后推进 24h，验证订单转 `CANCELLED`、库存回补 1 次、未认领凭证失效 |
-| **D-U05** | `U-05` | `complete` 时按 `product_id` 升序加悲观锁校验实时状态、库存与单价：若商品下架或库存不足返 `409 STOCK_NOT_ENOUGH`（附 `param: "$.line_items[i].quantity"`）；**若创建/更新会话后商品价格发生变化，拒绝静默按新价建单，返 `409 INVALID_PARAMS`（提示价格已变更需重新确认会话）**；多件商品中任一行不满足时**整单原子回滚**（绝不部分建单或部分扣库） | 维护第 4 节「会话为权威价格载体」语义，避免静默多扣或半单脏数据 | `CheckoutSessionService.complete` 事务与 `agent_checkout_session_item` 快照单价 | `PB-AG08` AC-2 | 集成测试：2 件商品中第 2 件缺货或改价，断言 HTTP 409、第 1 件库存不变、无订单生成 |
-| **D-U06** | `U-06` | 对已 `completed` 会话再次调更新（`POST /checkout_sessions/{id}`）返 `405`；对已 `canceled` 会话调更新或 `complete` 均返 `405`；对已 `completed` 会话调 `cancel` 返 `405`（**明文**）且**严禁修改或取消已生成的商城 `shop_order`**（须回 Web 走挑战 C 取消规则） | 与 4.5 终态不可操作返回 `405` 保持一致，避免会话层越权破坏已落库订单 | `CheckoutSessionService` 状态机守卫 | `PB-AG07` AC-3、`PB-AG09` AC-1 | 状态机单测 + 集成测试：终态更新与取消、已取消会话的 `complete` 均返 405；已完成会话的重复下单按 `D-U09` 处理，并断言 `shop_order` 状态与库存零变动 |
-| **D-U07** | `U-07` | 异键并发 `complete` 同一会话：通过 `SELECT ... FOR UPDATE` 锁定 `agent_checkout_session` 行，**确保至多 1 笔订单、1 次扣库（明文要求）**；胜者提交返回 `200 completed` + `order`，败者在锁释放后读到 `completed` 返 `409 request_not_idempotent / ORDER_ALREADY_EXISTS`（败者返回码属组内规则，非明文） | 在 MySQL InnoDB 严格串行化同一会话完成动作，杜绝并发双单双扣 | `CheckoutSessionRepo.findByIdForUpdate`、并发测试 | `PB-AG08` AC-5、AC-6 | 10 线程并发压测（不同 `Idempotency-Key`）：断言 1 个 200、9 个 409、`shop_order` 行数=1、库存扣减=1 次 |
-| **D-U08** | `U-08` | **严格遵循第 0 节通用条款**：缺失或非 `2026-11-19` 的 `API-Version` 返 `400 invalid_request / INVALID_PARAMS`（`param: "API-Version"`）；POST 缺失、非 UUID v4 或超 255 字符的 `Idempotency-Key` 返 `400 invalid_request / INVALID_PARAMS`（`param: "Idempotency-Key"`）；`param` 统一规范：Header 错填 Header 名、Query 错填参数名、Body 错填 JSONPath（如 `$.line_items[0].quantity`）、无具体字段填 `null` | 给出确定可断言的错误码与 `param` 约定，消除测试歧义 | `AcpProtocolFilter`、`AcpExceptionHandler` | `PB-AG01` AC-2、`PB-AG02` AC-1 | 接口负例测试：缺/错 `API-Version` 与非法 `Idempotency-Key` 均断言 400 + 精确 `param` |
-| **D-U09** | `U-09` | 完整幂等矩阵（明确区分明文与组内规则）：① **同键同体** → 缓存响应 + `Idempotent-Replayed: true`（**原文明文**）；② **同键异体** → 下单端点返 `409 request_not_idempotent / ORDER_ALREADY_EXISTS`，非下单 POST（Cart 创建/取消、Checkout 创建/更新/取消、Chat）返 `400 invalid_request / INVALID_PARAMS`（`param: "Idempotency-Key"`）；③ **异键对已 `completed` 会话再 `complete`** → 返 `409 request_not_idempotent / ORDER_ALREADY_EXISTS`（②③属组内规则，非课程明文） | 解决非下单 POST 返 `ORDER_ALREADY_EXISTS` 的语义冲突，同时闭合全部幂等分支 | `agent_idempotency_record`、`AcpIdempotencyService` | `PB-AG02` AC-2、AC-3、`PB-AG08` AC-5 | 幂等矩阵集成测试覆盖全部 3 类场景 × 下单/非下单端点 |
-| **D-U10** | `U-10` | **仅 2xx 成功响应写入幂等缓存**（4xx/5xx 失败不写缓存，允许调用方修正或重试）；幂等作用域为 `(http_method, request_path, idempotency_key)`；缓存有效期 **24 小时**（定时清理过期记录） | 防止瞬时 500 或缺货 409 被永久锁死，同时避免跨端点键冲突 | `agent_idempotency_record` 唯一索引与清理任务 | `PB-AG02` AC-3 | 集成测试：先触发 409 库存不足，补库后同键重试成功 200；再同键重放命中缓存带 `Idempotent-Replayed: true` |
-| **D-U11** | `U-11` | 公共底座阶段即完整部署并开放 `GET /.well-known/acp.json`（先于阶段 1 交付）；平台「测试连接」具体调用清单、未完成 URL 能否留空及是否写真实数据属**外部不可代定（`E-01`）**，组内按阶段逐段上线并用独立可回收测试 SKU 应对实测 | 提前上线发现文档可消除阶段门槛不确定性；外部平台行为不臆测 | Nginx、`DiscoveryController`、测试数据池 | `PB-AG01` AC-1、[外部依赖](agent-ac-clarifications.md#外部依赖) `E-01` | `curl` 验证 `/.well-known/acp.json` JSON 合规 + 平台首次点击测试连接抓包验证 |
-| **D-U12** | `U-12` | **强制使用可信 CA 签发的正式 HTTPS 证书**（复用并更新线上 `https://oxstore.orionwen.cn/`，禁止自签证书）；平台是否放行自签属**外部不可代定（`E-03`）** | 消除平台服务端 TLS 校验证书链失败风险 | Nginx 与线上 HTTPS 配置 | `PB-AG02` AC-5、[外部依赖](agent-ac-clarifications.md#外部依赖) `E-03` | `curl -I https://oxstore.orionwen.cn/.well-known/acp.json` 无 `-k` 通过 TLS 验证 |
-| **D-U13** | `U-13` | Feed 仅输出 `status='ONLINE'` 且 `selling_mode='FIXED_PRICE'` 商品（排除已下架与既有拍卖商品，售罄自动下架者自然排除）；`category / description / images / attributes / created_at / updated_at` 均输出完整合法值（空集合返 `[]`/`{}`，不返回 `null` 破坏反序列化） | 保护智能体不推荐已下架/拍卖商品，同时保证全部示例字段稳定可读 | `AgentFeedService`、`Product` 增量字段 | `PB-AG04` AC-2、AC-3 | 集成测试：库内混合在售、下架、零库存自动下架、拍卖商品，验证 Feed 仅返回在售一口价且全部字段非 `null` |
-| **D-U14** | `U-14` | Feed 分页参数：`page` 默认 1、`size` 默认 50、上限 100；`page≤0`、`size≤0`、`size>100` 或非整数均返 `400 invalid_request / INVALID_PARAMS`（`param` 填 `page` 或 `size`）；超出末页返 `200` + `products: []` 与真实 `total` | 符合 REST 分页惯例与 ACP 参数校验规范 | `AgentFeedController` | `PB-AG04` AC-1、AC-4 | 参数边界单测覆盖 `page=0/-1/abc`、`size=0/101/abc`、`page=999` |
-| **D-U15** | `U-15` | **Cart 采用方案 B（已定稿）**：`POST /carts` 与 `PUT /carts/{id}` 提前校验每行商品存在（不存在返 `404 PRODUCT_NOT_FOUND`）、`ONLINE` 且 `FIXED_PRICE`、数量为正整数（非法返 `400 INVALID_PARAMS`）且 ≤ 实时剩余可售库存（下架/零库存/超库存返 `409 STOCK_NOT_ENOUGH`，`param: "$.line_items[i].quantity"`）；**单行失败整次原子回滚、原购物车不变；全程不扣库存、不锁库存**；`complete` 阶段再加锁二次校验并扣减 | 兼顾尽早向智能体暴露缺货/下架反馈，同时严格遵守 Cart 不扣库存与 `complete` 权威扣库 | `AgentCartService` | `PB-AG05` AC-2、AC-3 | 集成测试：不存在/下架/超库存加购分别返 404/409，原车行不变且商品库存零扣减 |
-| **D-U16** | `U-16` | `PUT /carts/{id}` 允许传 `line_items: []` 清空购物车（返 200 且 `totals` 为 0）；购物车默认 TTL **24 小时**，每次成功的 `PUT /carts/{id}` 顺延 `expires_at = now + 24h`；已过期或已取消的购物车再调 `GET`/`PUT`/`cancel` 一律返 `404 CART_NOT_FOUND` | 完整闭合 Cart 生命周期边界，与 3.4「之后访问该 id 返回 404」一致 | `agent_cart.expires_at`、`AgentCartService` | `PB-AG05` AC-3、AC-4 | 集成测试：PUT 空数组清空成功；PUT 续期 `expires_at` 延后；取消/过期后再调 GET/PUT/cancel 均返 404 |
-| **D-U17** | `U-17` | `POST /api/agent/chat` 始终返回 `{ "answer": "...", "products": [...] }`（无关联商品返 `[]`）；10 秒建议值从服务端收到 HTTP 请求起计时，内部调用 DeepSeek 硬超时设 **7,000ms**，超时/429/5xx 或事实核验失败触发**确定性降级（实时商品事实+政策模板，返 HTTP 200）**；持久化脱敏 `agent_chat_audit_log`（含 `provider='deepseek'`、模型名、耗时、Token、上游 `request_id`）备查（课程实际取证方式属外部不可代定 `E-04`） | 保障 SLA 稳定达标、零 500 裸错并留存完整国产大模型调用证据 | `MerchantAgentService`、`agent_chat_audit_log` | `PB-AG10` AC-2、AC-3、`PB-AG12` AC-2 | Mock DeepSeek 8s 超时与 429 测试验证降级返 200 且总耗时 ≤10s；查审计表核验脱敏记录且无 API Key |
-| **D-U18** | `U-18` | 课程「N 类深度咨询」官方题库与通过门槛属**外部评分不可代定（`E-04`）**；组内自建 **8 类共 32 条评测用例集**（材质工艺、定制规则、实时价/库、物流承运商、支付/24h取消、售后政策、多品对比、无货兜底与越权/注入拒答），设定内部上线门槛：事实准确率 100%、越权拦截率 100%、综合通过率 ≥90%、P95 ≤10s | 在外部评分未公布前以高标准内部 Eval 集兜底质量 | [需求规格说明书](agent-srs.md)第 7.3 节评测矩阵、自动化评测脚本 | `PB-AG12` AC-3、[外部依赖](agent-ac-clarifications.md#外部依赖) `E-04` | 运行阶段 4 离线/在线评测脚本，输出通过率与延迟报告 |
-| **D-U19** | `U-19` | 4 阶段权重、截止时间及阶段 4 失败连带影响属**外部评分不可代定（`E-05`）**；组内按 4 阶段独立 DoD 顺序推进，全部 4 阶段均按 P0/P1 完整交付 | 不因外部权重未知降低任何阶段交付质量 | 项目进度与四阶段 DoD | [外部依赖](agent-ac-clarifications.md#外部依赖) `E-05`、[产品待办](agent-backlog.md) 第 3 节 | 逐阶段通过 DoD 自查并登记平台自测 |
-| **D-U20** | `U-20` | 除平台实测外的增补交付清单与抽查回归范围属**外部评分不可代定（`E-05`）**；组内保底按《系统验收标准.md》（2026-09-22）全部五类成果物 + 新增智能体维度说明/评测报告 + **挑战 C 全量回归测试**准备交付 | 覆盖通用五方面与新增第六维度，零缺项风险 | 文档、打包脚本、Docker 部署与回归套件 | [外部依赖](agent-ac-clarifications.md#外部依赖) `E-05`、[需求规格说明书](agent-srs.md) 第七章 | 五类成果物核对 + 原有挑战 C 自动化测试套件 100% 通过 |
-| **D-U21** | `U-21` | **遵循第 0 节通用条款（未单列不等于豁免）**：`GET /.well-known/acp.json` 默认校验 `Authorization: Bearer` 与 `API-Version: 2026-11-19`（**不把免鉴权列默认**）；`capabilities.services` 与 `endpoints` 严格保留标准 3 项（`product_feed`/`carts`/`checkout_sessions`），不随意破坏标准字段结构；预留受环境变量控制的显式回退开关应对平台实测差异（`E-02`） | 严格遵守通用规范，同时为联调抓包发现的平台偏差预留受控回退能力 | `AcpProtocolFilter`、`DiscoveryController` | `PB-AG01` AC-1、AC-2、[外部依赖](agent-ac-clarifications.md#外部依赖) `E-02` | 默认配置下无 Bearer 返 401、错版本返 400、带正确头返 200 JSON |
-| **D-U22** | `U-22` | `PUT /carts/{id}` 不要求 `Idempotency-Key`；**`POST /api/agent/chat` 严格遵循第 0 节通用条款**——默认校验 `Authorization`、`API-Version: 2026-11-19` 与 `Idempotency-Key`（UUID v4）；**明确区分「同键重放」（返回缓存 + `Idempotent-Replayed: true`）与「同问不同键」（携带新键一律实时查库调模型）**；预留显式环境变量开关应对平台发包差异（`E-02`） | 既严格履约第 0 节通用条款，又彻底消除“同一问题冻结旧答案”的语义顾虑 | `AcpProtocolFilter`、`AcpIdempotencyService`、`MerchantAgentController` | `PB-AG02` AC-1、`PB-AG10` AC-1 | 集成测试：① 同键重放 `chat` 命中缓存且不重复调 LLM；② 相同问题换新键实时查库返回更新后的库存 |
-| **D-U23** | `U-23` | **严格分别对齐两套原文示例 Schema**：Cart 接口输出 `buyer: {email}`、`totals: [{type, amount}]`、嵌套 `item: {id, name, unit_amount}`；Checkout 接口输出 `buyer: {id, name}`、`totals: [{label, amount}]`、扁平 `unit_price / line_total`；`POST /carts` 中 `buyer` 可选，`POST /checkout_sessions` 与 `complete` 中 `buyer.id`/`buyer.name` 必填（平台解析严格度属 `E-02`） | 100% 忠实于《接入协议》第 3、4 节原文示例，杜绝字段名不匹配 | `AgentCartDto`、`AgentCheckoutDto` | `PB-AG05` AC-1、`PB-AG07` AC-2 | JSON Schema 契约测试分别校验 Cart 与 Checkout 全量响应结构 |
-| **D-U24** | `U-24` | `POST /carts` 要求 `line_items` 必填且至少 1 条（空数组返 `400 INVALID_PARAMS`，仅 `PUT` 支持空数组清空）；单次 `line_items` 出现重复商品 `id` 时返 `400 INVALID_PARAMS`（`param: "$.line_items[i].id"`），数量 ≤0 或非整数返 `400 INVALID_PARAMS` | 防止重复行导致数量歧义，明确空建车与清空的边界 | `AgentCartService.createCart` | `PB-AG05` AC-2 | 单测覆盖空 `line_items`、重复 `id`、数量 `0/-1/1.5` 均返 400 |
-| **D-U25** | `U-25` | `POST /checkout_sessions` 与 `POST /checkout_sessions/{id}` 均要求 `line_items` 非空、无重复 `id`、数量为正整数（否则返 `400 INVALID_PARAMS`）；**`POST /checkout_sessions/{id}` 更新语义定为全量替换 `line_items`**（与 Cart 3.3 保持一致，平台实际若发增量须联调验证 `E-02`） | 全量替换天然幂等且无状态漂移，契合《协议》4.2 仅传完整 `line_items` 示例 | `CheckoutSessionService.updateSession` | `PB-AG07` AC-1、AC-3 | 集成测试：更新 `line_items` 后验证新清单完整替换旧清单且重算权威 `totals` |
-| **D-U26** | `U-26` | `POST /checkout_sessions/{id}/cancel` 对不存在会话返 `404 SESSION_NOT_FOUND`、对已 `completed`/`canceled` 会话返 `405`（**原文明文**）；`complete` 与 `cancel` 成功（200）响应均**完整返回权威状态字段**（`id`、`status`、`currency`、`line_items`、`totals`、`messages`、`links`，`complete` 另附 `order`） | 对齐第 4 节「每次响应都返回完整最新状态」，最大化兼容任何客户端解析 | `CheckoutSessionResponse` 构建器 | `PB-AG07` AC-2、`PB-AG08` AC-4、`PB-AG09` AC-1 | 契约测试验证 4.1/4.2/4.3/4.4/4.5 全部响应字段齐全、404/405 准确 |
-| **D-U27** | `U-27` | `POST /api/agent/chat` 中 `context`、`context.product_id`、`context.history` 均可选；`session_id` 或 `question` 缺失/空白/`question` 超 2000 字符返 `400 INVALID_PARAMS`；遇资料不足如实告知“暂无该项说明”不编造；遇要求改价/代下单/改库存礼貌拒答且**断言业务表零变更** | 闭合阶段 4 入参校验、防幻觉与只读安全边界 | `MerchantAgentController`、`SafetyGuard` | `PB-AG10` AC-1、`PB-AG11` AC-3、AC-4 | 安全测试：注入/改价/代下单提问返 200 安全拒答，断言 `shop_order`/`product` 记录零变化 |
-| **D-U28** | `U-28` | 平台临时隧道域名稳定性属**外部不可代定（`E-03`）**；组内所有联调脚本与文档均将平台基址参数化（环境变量 `PLATFORM_BASE_URL`），不硬编码临时域名 | 临时隧道重启换域名时零改代码切换 | 测试脚本、部署配置 | [外部依赖](agent-ac-clarifications.md#外部依赖) `E-03` | 切换 `PLATFORM_BASE_URL` 运行冒烟脚本验证零硬编码 |
-| **D-U29** | `U-29` | Cart 响应**始终返回公网合法 `continue_url`**（`https://<PUBLIC_HOST>/cart/{cartId}`），Web 端提供只读/导入承接页（失效时展示过期/取消提示）；Checkout `complete` 响应**始终返回公网合法 `order.permalink_url`**（`https://<PUBLIC_HOST>/orders/{orderId}`）；混合流程双向 Web 建车映射保持可选（P1） | 无论平台是否强校验两类 URL 均稳定通过 | `AgentCartController`、`CheckoutSessionController`、前端 `/cart/:id` 与 `/orders/:id` | `PB-AG05` AC-1、`PB-AG06`、`PB-AG08` AC-4 | E2E 测试点击 `continue_url` 与 `permalink_url` 均正常渲染并遵守鉴权规则 |
-| **D-U30** | `U-30` | 返回 `409 { "type": "request_not_idempotent", "code": "ORDER_ALREADY_EXISTS", "message": "...", "param": "..." }` 时，**严格遵守第 0 节 / 第 7 节 4 字段错误对象结构**，将原订单号写入 `message`（如 `"该结算会话已完成下单，原订单号：ORD-2026-001"`），不擅自增加破坏 Schema 的顶层字段（平台若要求额外 `order` 字段属 `E-02` 联调核验项） | 避免破坏 ACP 统一 4 字段错误对象契约，同时满足「包含原订单信息」可读性 | `AcpErrorResponse`、`CheckoutSessionService` | `PB-AG08` AC-5、[外部依赖](agent-ac-clarifications.md#外部依赖) `E-02` | 契约测试断言 409 响应精确包含且仅包含 4 字段，`message` 含原 `order_no` |
+| 编号 | 课程边界 | 本组实现与理由 | 验证 | 关联待办 |
+| --- | --- | --- | --- | --- |
+| **D-U01** | 手机号是账号归属依据，订单必须有注册账号 | `complete` 按 `buyer.phone` 串行查找；新用户自动建号，用户名为手机号、随机初始密码仅存哈希。未传可用会话号码，均缺失返回 400。 | 旧号复用、新号建号、并发唯一；收件电话不得替代买家号码。 | PB-AG08 |
+| **D-U02** | `shipping_address` 可选，发货前须有有效地址 | 有效 `recipient/phone/address` 直接存快照，缺省允许支付。无效对象返 400；缺址发货返 409 ADDRESS_REQUIRED。 | 补齐前无运单，买家付款后补齐即可发货；原 B/C 约束不变。 | PB-AG09 |
+| **D-U03** | Web 新增手机号验证码登录，保留用户名密码 | 验证码通过才复用或自动建号，首次可引导设置密码。V4 手机号非唯一，迁移先处理历史重号、用户名冲突，再启用唯一约束。 | 验码失败不建号；非本人不得凭链接查看；冲突不自动合并账号。 | PB-AG09 |
+| **D-U04** | 会话 `completed`，订单待支付，沿用挑战 C 七态和 24h 取消 | 订单 `PENDING_PAYMENT`，未付满 24h 自动取消并回补 `product.stock`。支付、物流和售后沿用 Web。 | 模拟支付与超时并发，库存最多回补一次，会话不变。 | PB-AG08 |
+| **D-U05** | `complete` 直扣 `product.stock`，不使用 `reserved_stock` 预占 | 商品按 ID 升序锁定，全部通过才扣。改价退回确认，缺货指出商品和原行，整体失败后仍 `in_progress`。 | 第二行缺货返 409 STOCK_NOT_ENOUGH，首行库存及订单数不变；改量重试。 | PB-AG08 |
+| **D-U06** | 终态取消 `405 invalid_request / SESSION_NOT_CANCELABLE` | 不存在返 404。仅组内规定终态更新、已取消再下单返回 405 INVALID_PARAMS。 | 分开测 completed、canceled 的新取消请求及同键成功重放。 | PB-AG09 |
+| **D-U07** | 禁止重复创建订单 | 锁会话并用唯一 checkout_session_id 兜底。异键重复或并发败者按 D-U30 处理。 | 10 个异键同会话，一次 200，九次 409，仅一单一次扣减。 | PB-AG08 |
+| **D-U08** | 版本缺失或不匹配返 `400 INVALID_PARAMS`，`param=$.headers.API-Version` | POST 校验 UUID v4 且 ≤255 字符，错误指向 `$.headers.Idempotency-Key`。 | 分别省略和传错请求头，核对 JSON 路径。 | PB-AG01 |
+| **D-U09** | 商户级幂等，同键跨接口互不干扰 | 隔离商户、方法、实际资源路径、键。同体重放原 2xx；同键异体已成功下单走 D-U30，其他异体返 400。 | 跨商户、跨资源同键独立；串行及并发重放均不重复写入。 | PB-AG02 |
+| **D-U10** | 幂等缓存至少保留至对应会话终态，错误缓存由团队决定 | 成功回执与业务写入原子提交；终态后额外 24h，无会话时从成功起 24h。4xx/5xx 不缓存。 | 会话进行中超过 24h 仍可重放；失败修正后重试可成功。 | PB-AG02 |
+| **D-U11** | 阶段 1 必验 `GET /.well-known/acp.json` | 使用协议示例结构，业务路径与注册表一致，未完成阶段 URL 留空。 | 测试连接只查可达性和格式，不创建真实订单、不扣库存。 | PB-AG01 |
+| **D-U12** | 公网可达；HTTPS 建议、自签可接受 | 本组生产采用正规 CA，图片保证公网 HTTPS 浏览器可访问。 | 外网验证证书、路由与图片，无登录依赖。 | PB-AG01 |
+| **D-U13** | Feed 仅分页，售罄可留真实零库存或排除；变体独立 ID | 只列有库存的在售一口价商品；不供关键词搜索或过滤。定制品标注需回 Web 端下单。 | 核对售罄、拍卖、定制、同款变体与真实分价。 | PB-AG04 |
+| **D-U14** | page 默认 1，size 默认 50、上限 100，异常由团队自定 | 非法值 400，超末页 200 与空数组、真实总数。 | 检查 page=0、size=101、最后一页与超末页。 | PB-AG04 |
+| **D-U15** | Cart 不扣库存，不触发支付；加购异常团队自定 | 方案 B 提前检查可售性；定制返 400、不存在 404、下架或超库存 409。 | 混合多行，失败整车不变，库存不变。 | PB-AG05 |
+| **D-U16** | `expires_at` 可选，过期后 404 | 本组启用 24h 有效期，成功 PUT 续期，允许清空。取消返回取消前最终快照。 | 模拟到期、取消后访问，均为 404 CART_NOT_FOUND。 | PB-AG05 |
+| **D-U17** | 真实国产大模型必选，10 秒建议值，`products` 可选 | 自备 DeepSeek 密钥，正常咨询实际调用，检索仅增强。返回回答涉及的商品 ID，无关联返空数组。 | 核实模型调用证据与回答；异常模板不能代替模型。 | PB-AG10 |
+| **D-U18** | 正确回答 3 类：定制、售后、规格细节 | 三类分别核对；内部另用 8 类 32 题，事实与拦截 100%、综合 ≥90%、P95 ≤10 秒。 | 真模型答题，按商家资料核对，不用内部指标代替课程判定。 | PB-AG12 |
+| **D-U19** | 四阶段依序独立验收计分 | 各阶段自测后登记、测试连接并提交接入。 | 分别留存平台通过证据，不假设权重。 | PB-AG01 |
+| **D-U20** | 保持 Web 原有功能并增加智能体维度 | 覆盖需求、代码、构建、部署、运行及智能体能力。 | 回归挑战 C 支付、物流、售后与超时。 | PB-AG09 |
+| **D-U21** | 业务路径可自定；发现文档枚举由团队自定 | 沿用示例路径和 transports；Feed、Cart、Checkout 共用商户 Bearer，本组 Chat 也共用。无强制密钥格式或轮换周期。 | 错误 Bearer 401；登记、发现和实际入口一致。 | PB-AG01 |
+| **D-U22** | 所有 POST 均遵守幂等协议 | PUT 不强制带键。Chat 同体同键重放；同问不同键重取事实。 | 改变库存后换键咨询返回当前值。 | PB-AG02 |
+| **D-U23** | Cart、Checkout 的 `buyer` 统一为可选 `id/name/email/phone` 四字段 | 仅作顾客标识，不作认证。行项目采用各自价格结构，Cart 为估价，Checkout 为权威价。 | 不带 buyer 也能建车和会话；账号规则见 D-U01。 | PB-AG07 |
+| **D-U24** | 交易输入行只含 `{id, quantity}`，自由定制不可经 ACP 下单 | 数量必须正整数，拒绝重复 ID，创建非空；定制推荐引导回 Web。 | 检查空数组、重复、负数、自由参数及定制商品 ID。 | PB-AG05 |
+| **D-U25** | 创建、更新会话不动库存 | 本组全量替换非空明细，更新价格快照。 | 查回最新行、权威总价及原库存。 | PB-AG07 |
+| **D-U26** | 成功响应返回完整权威状态 | 携带 `currency/line_items/totals/messages/links`；完成附 `order`，取消不创建订单。 | 覆盖五个会话端点，核验 404、405 和整单失败。 | PB-AG07 |
+| **D-U27** | 商家智能体负责答疑，不代下单 | 前置守卫，检索只读，核验事实与越权承诺。检索 800 ms、模型 7000 ms 为组内预算。 | 请求改价或下单时拒绝，业务表零变化。 | PB-AG11 |
+| **D-U28** | 按平台实际入口登记 | 用 PLATFORM_BASE_URL 配置平台地址，密钥只由环境变量注入。 | 切换域名验证登记与联调，检查日志脱敏。 | PB-AG01 |
+| **D-U29** | 混合流程非独立验收项，`continue_url` 处理自定 | 提供导入本人购物车及 `order.permalink_url` 回商城支付；Web 建车后 Agent 接手仅可选演示。 | 未登录先登录，非本人不可查看订单。 | PB-AG06 |
+| **D-U30** | `409 request_not_idempotent / ORDER_ALREADY_EXISTS` 携原订单对象和 `Idempotent-Replayed: true` | 保留错误四字段，另在 `order` 返回原 4.4 对象 `id/checkout_session_id/permalink_url`，不重复建单。 | 深比较首次 200 与冲突 409 的 order，核对响应头和库存。 | PB-AG08 |
 
 ## 外部依赖
 
-以下是联调和评分前仍需确认的事项。默认假设用于准备测试，不是平台实测结论。
+以下是上线前核对项，不改变课程已明确的协议与评分要求。
 
-| 编号 | 不可代定事项（绝不编造外部事实） | 默认对接假设 | 联调验证步骤 | 失败回退策略 | 是否真实外部阻塞 |
-| --- | --- | --- | --- | --- | --- |
-| **E-01** | 平台「测试连接」实际调用端点清单、未完成阶段 URL 能否留空、是否创建测试车/单或扣库存（`U-11`） | 假设平台仅调用已登记非空 URL 且测试连接优先读接口（若写数据会用极小数量） | 首次登记前在演示库配置独立测试 SKU；点击「测试连接」同时核查 Nginx 与 Spring Boot 的脱敏请求和响应日志 | 若平台拒绝留空未完成 URL，则先部署后续阶段 501/占位或合并联调；若测试连接扣库，事后按测试 SKU 复位或回收 | **局部阻塞**（需首次平台实测抓包确认，不阻塞本地开发与单测） |
-| **E-02** | 平台客户端实际发包请求头（调 `acp.json`/`chat` 是否带 Bearer/`API-Version`/`Idempotency-Key`、是否实测重放）、Cart/Checkout 字段解析严格度、`POST /checkout_sessions/{id}` 发全量还是增量、`409` 反序列化是否要求额外 `order` 字段，以及**平台是否提供可信买家身份映射/签名回调或私密透传通道**（`U-01`/`U-03`/`U-21`/`U-22`/`U-23`/`U-25`/`U-29`/`U-30`） | 假设平台严格遵循《接入协议》第 0 节与 1～7 节全部约定，且**不假设平台透传任何自定义认领字段给终端买家** | 首次联调开启请求头/请求体脱敏日志（不打明文 Key），核对每个端点的真实发包头、Body 结构及平台侧 `buyer.id` 分配规则 | 请求头预留**默认关闭**的显式环境变量开关（如 `ACP_DISCOVERY_ALLOW_ANONYMOUS`、`ACP_CHAT_REQUIRE_IDEMPOTENCY`）；身份归属默认采用**受控预绑定 + 商家带外核发一次性核验码**，未绑定无核发凭证时保持 403 Fail-Closed 并在 24h 后自动取消回库 | **局部阻塞**（联调首轮抓包即可确认发包头与 `buyer.id`；若平台无私密身份通道，则未绑定自动线上认领持续受外部限制，须走受控预绑定或人工带外核发） |
-| **E-03** | 平台服务端 TLS 证书策略与临时隧道域名可用性（`U-12`/`U-28`） | 假设平台校验证书链（拒绝自签）；临时隧道域名可能随平台重启变更 | 部署前用公网 `curl` 校验正规 CA 证书链；登记前访问课程群/Wiki 确认最新平台入口 | 全程使用可信 CA 签发的 `https://oxstore.orionwen.cn/`，绝不使用自签证书；脚本读取 `PLATFORM_BASE_URL` 环境变量 | **真实外部运维依赖**（若平台临时隧道宕机将阻塞在线联调，但可通过本地模拟客户端跑通全量自动化测试） |
-| **E-04** | 阶段 4「N 类深度咨询」N 值、官方题库、判错条件、通过门槛、评测方式、平台 10 秒超时硬阈值与国产大模型取证方式（`U-17`/`U-18`） | 假设人工或脚本围绕商品规格、定制、库存价格、物流、支付、售后、对比与拒答提问，且可通过源码配置与脱敏调用日志证明使用 DeepSeek | 上线前用组内 8 类 32 题内部评测集跑通自动化评测，并核验 `agent_chat_audit_log` 完整落库 | 若课程公布官方题库或额外取证字段，按需补充知识库条目与日志展示页（架构无需大改） | **真实外部评分未明项**（不阻塞阶段 4 开发，但最终得分门槛依赖课程公布） |
-| **E-05** | 4 阶段计分权重、各阶段截止时间、阶段 4 失败是否连带扣前 3 阶段分、除平台实测外的增补交付物清单与原 Web 商城抽查回归范围（`U-19`/`U-20`） | 假设按 4 阶段独立验收顺序推进，除智能体维度外沿用《系统验收标准.md》五类成果物与挑战 C 全量回归 | 关注课程 Wiki 更新与课堂通知；每阶段完成后即刻归档对应文档、源码、构建、部署与测试录屏 | 按全量五类成果物 + 第 6 维度专项报告 + 挑战 C 全量回归最高标准交付，避免缺件 | **真实外部评分未明项**（依赖课程正式发布时间表与评分细则） |
+| 编号 | 依赖 | 验证与处理 |
+| --- | --- | --- |
+| **E-01** | 平台接入服务 | 当前阶段登记后测试可达性、响应格式，故障保留脱敏错误待重试。 |
+| **E-02** | 平台端点配置 | 核对登记地址、商户 key 和版本头；有差异时修正配置，不跳过鉴权。 |
+| **E-03** | 公网域名与证书 | 部署前检查域名、证书有效期和图片公网可访问性。 |
+| **E-04** | 国产模型服务与额度 | 由学生申请，联调前检查额度和真实调用；故障恢复后重测三类题。 |
+| **E-05** | 课程验收安排 | 各阶段独立留存证据；具体时间和分值以课程通知为准。 |

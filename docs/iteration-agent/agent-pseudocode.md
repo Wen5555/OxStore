@@ -2,6 +2,8 @@
 
 [需求规格说明书](agent-srs.md) · [产品待办](agent-backlog.md) · [验收决策记录](agent-ac-clarifications.md)
 
+依据：《Agent+ 智能体架构升级需求》《接入协议》（`API-Version: 2026-11-19`）及[《Agent+ 需求与协议 · 补充澄清》](https://github.com/sebestp/coursewise/wiki/Agent%2B-需求与协议-·-补充澄清)。课程要求以三份文件合读为准；OxStore 的具体实现、异常细节和内部测试门槛不作为课程评分规则。
+
 本附录对应需求规格说明书第 4 章。每节的 `[D…]` 标记判断节点，`[N…]` 标记处理节点；编号在本节内有效。代码用于说明业务分支、事务边界与异常处理，不是可直接运行的实现。
 
 - [4.1 通用网关鉴权、版本校验与全 POST 幂等](#41-通用网关鉴权版本校验与全-post-幂等)
@@ -10,106 +12,59 @@
 - [4.4 阶段 3 结算会话创建与全量更新](#44-阶段-3-结算会话创建与全量更新)
 - [4.5 阶段 3 完成结算（complete）、防改价与并发防重](#45-阶段-3-完成结算complete防改价与并发防重)
 - [4.6 阶段 3 取消结算（cancel）与终态保护](#46-阶段-3-取消结算cancel与终态保护)
-- [4.7 买家 Web 端订单归属认领与补址支付](#47-买家-web-端订单归属认领与补址支付)
+- [4.7 买家 Web 端手机号登录、支付与发货前补址](#47-买家-web-端手机号登录支付与发货前补址)
 - [4.8 阶段 4 商家智能体防注入、只读检索、DeepSeek 编排与降级](#48-阶段-4-商家智能体防注入只读检索deepseek-编排与降级)
 - [4.9 Agent 订单超时自动取消与库存单次回补](#49-agent-订单超时自动取消与库存单次回补)
+
+`invalid` 默认生成 `invalid_request` 四字段错误对象；`badParam` 是 `400 INVALID_PARAMS`。`ORDER_ALREADY_EXISTS` 采用 4.1 的专用响应。示例中异常由外层统一映射，整笔事务回滚。
 
 ## 4.1 通用网关鉴权、版本校验与全 POST 幂等
 
 [返回 4.1 流程图](agent-srs.md#41-通用网关鉴权版本校验与全-post-幂等) · 相关配图：[G01](agent-srs.md#g01-总体系统与公网接入)、[G02](agent-srs.md#g02-四阶段验收路线与协议端点)、[G08](agent-srs.md#g08-商家智能体编排与降级)、[G10](agent-srs.md#g10-平台登记与联调测试)
 
 ```typescript
-// @META: flow=4.1-acp-gateway-and-idempotency | source=Section0+D-U08/09/10/21/22
-// @TYPES
-interface AcpRequestContext {
-  method: "GET" | "POST" | "PUT";
-  path: string;
-  headers: Record<string, string | undefined>;
-  rawBody: string;
-}
-interface IdempotencyRecord {
-  httpMethod: string;
-  requestPath: string;
-  idempotencyKey: string;
-  requestHash: string;
-  responseStatus: number;
-  responseBody: string;
-  expiresAtUtc: string;
-}
+// @META: flow=4.1-acp-gateway-and-idempotency | source=接入协议、补充澄清
 
-// @INVARIANTS & LOCK_ORDER
-// 1. 默认严格遵循第 0 节通用条款：不因分节省略而免鉴权/免版本/免 POST 幂等；
-//    环境变量回退开关（如 ACP_DISCOVERY_ALLOW_ANONYMOUS）默认一律为 false（见 E-02）。
-// 2. 仅 2xx 成功响应写入 agent_idempotency_record（4xx/5xx 不缓存，允许修复重试）。
-// 3. 幂等唯一键：(http_method, request_path, idempotency_key)，TTL = 24 小时。
-
-// @PROCEDURE
-function handleAcpGateway(req: AcpRequestContext, next: () => HttpResponse): HttpResponse {
-  // [D1] 校验 Bearer Token（常量时间比对，严禁日志输出明文 Key）
-  if (!constantTimeEquals(extractBearer(req.headers["authorization"]), env("ACP_MERCHANT_API_KEY"))) {
-    return errorJson(401, "invalid_request", "UNAUTHORIZED", "认证凭证缺失或无效", "Authorization");
-  }
-
-  // [D2] 校验协议版本头
-  if (req.headers["api-version"] !== "2026-11-19") {
-    return errorJson(400, "invalid_request", "INVALID_PARAMS", "API-Version 必须为 2026-11-19", "API-Version");
-  }
-
-  // [D3] 非 POST 请求（GET /.well-known/acp.json, GET /feed, GET/PUT /carts/{id}, GET /checkout_sessions/{id}）
-  if (req.method !== "POST") {
-    // [N1] 直接进入目标业务处理器（PUT /carts/{id} 不要求 Idempotency-Key）
-    return next();
-  }
-
-  // [D4] 所有 POST（含 POST /api/agent/chat）强制校验 UUID v4 Idempotency-Key
-  const idemKey = req.headers["idempotency-key"];
-  if (!idemKey || idemKey.length > 255 || !isUuidV4(idemKey)) {
-    return errorJson(400, "invalid_request", "INVALID_PARAMS", "Idempotency-Key 必须为合法 UUID v4", "Idempotency-Key");
-  }
-
-  // [N2] 规范化 JSON 并计算 SHA-256，查询未过期幂等记录
-  const reqHash = sha256(canonicalizeJson(req.rawBody));
-  const existing = idempotencyRepo.findActive(req.method, req.path, idemKey, nowUtc());
-
-  // [D5] 幂等冲突矩阵分支
-  if (existing) {
-    if (existing.requestHash === reqHash) {
-      // [N3] 同键同体（课程明文）：直接回放缓存 2xx 并附 Idempotent-Replayed: true
-      return httpResponse(existing.responseStatus, existing.responseBody, { "Idempotent-Replayed": "true" });
+// [D1] 商户来自 Bearer 校验，绝不从 buyer 或 URL 推断。
+type Buyer = { id?: string; name?: string; email?: string; phone?: string };
+type Shipping = { recipient: string; phone: string; address: string };
+function gateway(req, next) {
+  const merchant = authenticateBearer(req.headers.authorization);
+  if (!merchant) return invalid(401, "UNAUTHORIZED", "$.headers.Authorization");
+  // [D2] 缺失与错误同样处理
+  if (req.headers["api-version"] !== "2026-11-19") return badParam("$.headers.API-Version");
+  if (req.method !== "POST") return next(); // [D3] [N1]
+  const key = req.headers["idempotency-key"];
+  if (!key || key.length > 255 || !isUuidV4(key)) return badParam("$.headers.Idempotency-Key"); // [D4]
+  // [N2] 具体资源 ID 属于路径；唯一键首写也要串行，等待者在提交后再查。
+  const scope = [merchant.id, req.method, req.canonicalResourcePath, key];
+  const hash = sha256(canonicalJson(req.body));
+  return receipts.serialize(scope, () => {
+    const old = receipts.active(scope);
+    if (old) { // [D5]
+      if (old.hash === hash) return replay(old.status, old.body); // [N3]
+      if (isComplete(req) && old.body.order) return conflict(old.body.order); // [D6] [N4]
+      return badParam("$.headers.Idempotency-Key");
     }
-    // 同键异体（组内定稿规则 D-U09，非课程明文）
-    if (isCheckoutCompletePath(req.path)) {
-      return errorJson(409, "request_not_idempotent", "ORDER_ALREADY_EXISTS",
-        "相同幂等键被用于不同下单参数", "Idempotency-Key");
-    }
-    return errorJson(400, "invalid_request", "INVALID_PARAMS",
-      "相同幂等键不能携带不同请求体", "Idempotency-Key");
-  }
-
-  // [N4] 执行目标业务处理器；仅 2xx 写入幂等缓存 24h
-  const resp = next();
-  if (resp.status >= 200 && resp.status < 300) {
-    idempotencyRepo.upsertIgnore({
-      httpMethod: req.method,
-      requestPath: req.path,
-      idempotencyKey: idemKey,
-      requestHash: reqHash,
-      responseStatus: resp.status,
-      responseBody: resp.body,
-      expiresAtUtc: addHours(nowUtc(), 24),
+    // [N5] 写业务与存回执同事务，回滚错误原样映射；Chat 的外部调用不持有业务行锁。
+    return runWithAtomicReceipt(next, response => {
+      if (is2xx(response)) receipts.save(scope, hash, response, linkedSessionId(req, response));
     });
-  }
-  return resp;
+  });
 }
-
-// @FALLBACK
-// 若联调实测抓包（E-02）证实平台调用 acp.json 或 chat 未带特定头，仅允许在人工审计后显式打开
-// 默认关闭的环境变量开关（ACP_DISCOVERY_ALLOW_ANONYMOUS / ACP_CHAT_REQUIRE_IDEMPOTENCY）。
-
-// @ERROR_MAP
-// 401 UNAUTHORIZED (param="Authorization")
-// 400 INVALID_PARAMS (param="API-Version" | "Idempotency-Key")
-// 409 ORDER_ALREADY_EXISTS (param="Idempotency-Key", 仅下单端点同键异体)
+function canEvict(receipt, now) {
+  const session = receipt.linkedSessionId && sessions.get(receipt.linkedSessionId);
+  if (receipt.linkedSessionId && !session?.terminalAt) return false;
+  return now >= addHours(session?.terminalAt ?? receipt.createdAt, 24);
+}
+function replay(status, body) {
+  return httpResponse(status, body, { "Idempotent-Replayed": "true" });
+}
+function conflict(order) {
+  // D-U30：order 是原协议 4.4 中的对象，不重新建单，不只返回订单号。
+  return replay(409, { type: "request_not_idempotent", code: "ORDER_ALREADY_EXISTS",
+    message: "该会话已有订单", param: "checkout_session_id", order });
+}
 ```
 
 [返回 4.1 流程图](agent-srs.md#41-通用网关鉴权版本校验与全-post-幂等)
@@ -129,7 +84,7 @@ interface AcpFeedProduct {
 }
 
 // @INVARIANTS & LOCK_ORDER
-// 1. 只读查询，不加写锁；仅包含 status='ONLINE' AND selling_mode='FIXED_PRICE'。
+// 1. 只读查询，不加写锁；仅包含 status='ONLINE' AND selling_mode='FIXED_PRICE' 且 stock > 0，包含定制品。
 // 2. price 必须用定点十进制乘 100 取整（禁止 IEEE 754 浮点运算）。
 // 3. 非核心字段不返 null（空图返 []，空属性返 {}）。
 
@@ -144,7 +99,7 @@ function getProductFeed(q: FeedQuery): HttpResponse {
   }
 
   // [N1] 过滤仅返回在售一口价独立 SKU 变体
-  const { rows, total } = productRepo.findOnlineFixedPricePaged(page, size);
+  const { rows, total } = productRepo.findInStockOnlineFixedPriceByIdPaged(page, size);
 
   // [D2] 超末页正常返回空数组与真实总数
   if (rows.length === 0) {
@@ -158,9 +113,9 @@ function getProductFeed(q: FeedQuery): HttpResponse {
     sku: p.sku,
     name: p.name,
     price: decimalYuanToCentsInt(p.priceYuan),
-    stock: p.stock,
+    stock: exactNonNegativeInteger(p.stock),
     category: p.categoryName ?? "",
-    description: stripHtmlToPlainText(p.descriptionHtml ?? ""),
+    description: stripHtmlToPlainText(p.descriptionHtml ?? "") + (p.requiresCustomization ? " 需回 Web 端下单" : ""),
     images: (p.imagePaths ?? []).map((rel) => toPublicHttpsUrl(env("PUBLIC_BASE_URL"), rel)),
     attributes: p.attributesJson ?? {},
     created_at: toIso8601Utc(p.createdAtAsiaShanghai),
@@ -183,86 +138,38 @@ function getProductFeed(q: FeedQuery): HttpResponse {
 [返回 4.3 流程图](agent-srs.md#43-阶段-2-acp-购物车创建全量更新查询与取消方案-b) · 相关配图：[G02](agent-srs.md#g02-四阶段验收路线与协议端点)、[G04](agent-srs.md#g04-购物车结算会话与订单状态)、[G05](agent-srs.md#g05-购物车与订单的跨端接续)
 
 ```typescript
-// @META: flow=4.3-stage2-acp-carts-option-b | source=Section3+D-U15/16/23/24/29
-// @TYPES
-interface CartLineInput { id: string; quantity: number; }
-interface CartMutationReq { buyer?: { email?: string }; line_items: CartLineInput[]; }
+// @META: flow=4.3-stage2-acp-carts-option-b | source=接入协议、补充澄清
 
-// @INVARIANTS & LOCK_ORDER
-// 1. 方案 B 已定稿（D-U15）：提前校验存在/在售/库存，但全程绝不扣减、不锁定 product.stock。
-// 2. 任意单行校验失败时整次请求原子回滚，原购物车内容丝毫不变。
-// 3. 严格输出 3.1 Schema：buyer.email、嵌套 item.{id,name,unit_amount}、totals[].type、continue_url。
-
-// @PROCEDURE
-function createOrUpdateCart(mode: "CREATE" | "PUT", cartId: string | null, req: CartMutationReq): HttpResponse {
-  // [D1]/[N1]/[N4] 基础入参校验
-  if (mode === "CREATE" && (!req.line_items || req.line_items.length === 0)) {
-    return errorJson(400, "invalid_request", "INVALID_PARAMS", "创建购物车 line_items 不能为空", "$.line_items");
-  }
-  const dupIdx = findDuplicateProductIdIndex(req.line_items);
-  if (dupIdx >= 0) {
-    return errorJson(400, "invalid_request", "INVALID_PARAMS", "line_items 存在重复商品 id", `$.line_items[${dupIdx}].id`);
-  }
-  for (let i = 0; i < req.line_items.length; i++) {
-    if (!isPositiveInteger(req.line_items[i].quantity)) {
-      return errorJson(400, "invalid_request", "INVALID_PARAMS", "quantity 须为正整数", `$.line_items[${i}].quantity`);
-    }
-  }
-
+function cart(method, id, req: { buyer?: Buyer; line_items?: Line[] }) {
   return db.transaction(() => {
-    // [D2] PUT 模式检查购物车存在、active 且未过 24h TTL
-    let cart = null;
-    if (mode === "PUT") {
-      cart = cartRepo.findByIdForUpdate(cartId!);
-      if (!cart || cart.status !== "active" || cart.expiresAtUtc <= nowUtc()) {
-        return errorJson(404, "invalid_request", "CART_NOT_FOUND", "购物车不存在或已失效", "cart_id");
-      }
+    const create = method === "CREATE"; // [D1]
+    const current = create ? null : carts.find(id, { forUpdate: method !== "GET" });
+    if (!create && (!current || current.canceled || nowUtc() >= current.expiresAt)) // [D2]
+      return invalid(404, "CART_NOT_FOUND", "cart_id");
+    if (method === "GET") return okJson(200, cartDtoWithLiveTotals(current)); // [N2]
+    if (method === "CANCEL") { // [N3]
+      const final = cartDtoWithLiveTotals(current);
+      carts.invalidate(current.id);
+      return okJson(200, final);
     }
-
-    // [D3] 方案 B 逐行只读校验商品存在、在售一口价与实时库存上限（不扣库）
-    const validatedItems = [];
-    for (let i = 0; i < req.line_items.length; i++) {
-      const line = req.line_items[i];
-      const p = productRepo.findById(line.id);
-      if (!p) {
-        return errorJson(404, "invalid_request", "PRODUCT_NOT_FOUND", "商品不存在", `$.line_items[${i}].id`);
-      }
-      if (p.status !== "ONLINE" || p.sellingMode !== "FIXED_PRICE" || line.quantity > p.stock) {
-        return errorJson(409, "invalid_request", "STOCK_NOT_ENOUGH", "商品已下架或库存不足", `$.line_items[${i}].quantity`);
-      }
-      validatedItems.push({ product: p, quantity: line.quantity });
-    }
-
-    // [N5] 写入新购物车或全量替换旧购物车明细，续期 TTL = now + 24h（不修改 product 表）
-    const expiresAt = addHours(nowUtc(), 24);
-    const saved = mode === "CREATE"
-      ? cartRepo.insertCartWithItems(req.buyer?.email ?? null, validatedItems, expiresAt)
-      : cartRepo.replaceCartItemsAndRenewTtl(cart!.id, validatedItems, expiresAt);
-
-    return okJson(mode === "CREATE" ? 201 : 200, buildCart31Dto(saved, env("PUBLIC_BASE_URL")));
+    // [N1] [N4] [D3] 只接受 {id, quantity}，检查重复、正整数和可售性；不锁商品。
+    const lines = checkedLines(req.line_items, { allowEmpty: !create });
+    // [N5] 完整校验成功后写车；buyer 四字段均可省略，不在此处创建顾客。
+    const saved = carts.replaceOrCreate(current, lines, req.buyer ?? current?.buyer, addHours(nowUtc(), 24));
+    return okJson(create ? 201 : 200, cartDtoWithLiveTotals(saved));
   });
 }
-
-function getOrCancelCart(mode: "GET" | "CANCEL", cartId: string): HttpResponse {
-  // [D2] 校验 active 且未过期
-  const cart = cartRepo.findById(cartId);
-  if (!cart || cart.status !== "active" || cart.expiresAtUtc <= nowUtc()) {
-    return errorJson(404, "invalid_request", "CART_NOT_FOUND", "购物车不存在或已失效", "cart_id");
-  }
-  if (mode === "GET") {
-    // [N2] 实时重算估算价返回
-    return okJson(200, buildCart31DtoWithLivePrices(cart, env("PUBLIC_BASE_URL")));
-  }
-  // [N3] 逻辑置 canceled，不动库存；此后所有 GET/PUT/cancel 均因 D2 返 404
-  const canceled = cartRepo.markCanceled(cart.id);
-  return okJson(200, buildCart31DtoWithLivePrices(canceled, env("PUBLIC_BASE_URL")));
+function checkedLines(lines, options) {
+  ensureValidDistinctLines(lines, options); // 400 INVALID_PARAMS，保留原始行号
+  return lines.map(({id, quantity}, i) => {
+    const product = products.read(id);
+    if (!product) throw invalid(404, "PRODUCT_NOT_FOUND", `$.line_items[${i}].id`);
+    if (product.requiresCustomization) throw badParam(`$.line_items[${i}].id`, "需回 Web 端下单");
+    if (!isOnlineFixedPrice(product) || exactInteger(product.stock) < quantity)
+      throw shortage(id, i);
+    return {id, quantity, snapshotUnitPriceCents: decimalYuanToCentsInt(product.priceYuan)};
+  });
 }
-
-// @FALLBACK
-// 无降级路径；任何 DB 异常自动整事务回滚，保证原购物车状态完整。
-
-// @ERROR_MAP
-// 400 INVALID_PARAMS | 404 CART_NOT_FOUND | 404 PRODUCT_NOT_FOUND | 409 STOCK_NOT_ENOUGH
 ```
 
 [返回 4.3 流程图](agent-srs.md#43-阶段-2-acp-购物车创建全量更新查询与取消方案-b)
@@ -272,189 +179,86 @@ function getOrCancelCart(mode: "GET" | "CANCEL", cartId: string): HttpResponse {
 [返回 4.4 流程图](agent-srs.md#44-阶段-3-结算会话创建与全量更新) · 相关配图：[G04](agent-srs.md#g04-购物车结算会话与订单状态)
 
 ```typescript
-// @META: flow=4.4-stage3-checkout-create-update | source=Section4.1-4.3+D-U06/23/25/26
-// @TYPES
-interface CheckoutMutationReq {
-  buyer?: { id: string; name: string };
-  line_items: Array<{ id: string; quantity: number }>;
-}
+// @META: flow=4.4-stage3-checkout-create-update | source=接入协议、补充澄清
 
-// @INVARIANTS & LOCK_ORDER
-// 1. 创建与更新均不扣减库存；更新采用全量替换 line_items（D-U25）。
-// 2. 每次成功创建或更新都会将当前商品整数分价格固化到 snapshot_unit_price_cents，供 complete 防改价校验。
-// 3. 严格输出 4.1 Schema：buyer.{id,name}、扁平 unit_price/line_total、totals[].label。
-
-// @PROCEDURE
-function createOrUpdateCheckout(mode: "CREATE" | "UPDATE", sessionId: string | null, req: CheckoutMutationReq): HttpResponse {
-  // [D1] 校验 buyer 与 line_items
-  if (mode === "CREATE" && (!req.buyer?.id?.trim() || !req.buyer?.name?.trim())) {
-    return errorJson(400, "invalid_request", "INVALID_PARAMS", "buyer.id 与 buyer.name 必填", "$.buyer");
-  }
-  if (!req.line_items || req.line_items.length === 0 || findDuplicateProductIdIndex(req.line_items) >= 0) {
-    return errorJson(400, "invalid_request", "INVALID_PARAMS", "line_items 须非空且不含重复商品", "$.line_items");
-  }
-
+function upsertSession(id, req: {buyer?: Buyer; line_items: Line[]}) {
+  ensureValidDistinctLines(req.line_items, {allowEmpty:false}); // [D1]
   return db.transaction(() => {
-    // [D2] 更新时加行锁校验会话存在且处于 in_progress
-    if (mode === "UPDATE") {
-      const s = checkoutRepo.findByIdForUpdate(sessionId!);
-      if (!s) return errorJson(404, "invalid_request", "SESSION_NOT_FOUND", "结算会话不存在", "checkout_session_id");
-      if (s.status !== "in_progress") {
-        return errorJson(405, "invalid_request", "INVALID_PARAMS", "已终态的结算会话不允许更新", "status");
-      }
-    }
-
-    // [D3] 逐行校验商品存在、在售一口价、正整数数量与库存（不扣库存）
-    const items = [];
-    for (let i = 0; i < req.line_items.length; i++) {
-      const line = req.line_items[i];
-      if (!isPositiveInteger(line.quantity)) {
-        return errorJson(400, "invalid_request", "INVALID_PARAMS", "quantity 须为正整数", `$.line_items[${i}].quantity`);
-      }
-      const p = productRepo.findById(line.id);
-      if (!p) return errorJson(404, "invalid_request", "PRODUCT_NOT_FOUND", "商品不存在", `$.line_items[${i}].id`);
-      if (p.status !== "ONLINE" || p.sellingMode !== "FIXED_PRICE" || line.quantity > p.stock) {
-        return errorJson(409, "invalid_request", "STOCK_NOT_ENOUGH", "商品已下架或库存不足", `$.line_items[${i}].quantity`);
-      }
-      items.push({ product: p, quantity: line.quantity, snapshotUnitPriceCents: decimalYuanToCentsInt(p.priceYuan) });
-    }
-
-    // [N1]/[N2]/[N3] 持久化并返完整 4.1 权威状态对象
-    const saved = mode === "CREATE"
-      ? checkoutRepo.insertSession(req.buyer!, items)
-      : checkoutRepo.replaceSessionItems(sessionId!, items);
-    return okJson(mode === "CREATE" ? 201 : 200, buildCheckout41Dto(saved, env("PUBLIC_BASE_URL")));
+    const current = id ? sessions.forUpdate(id) : null; // [D2]
+    if (id && !current) return invalid(404, "SESSION_NOT_FOUND", "checkout_session_id");
+    if (current && current.status !== "in_progress") return invalid(405, "INVALID_PARAMS", "status");
+    const items = checkedLines(req.line_items, {allowEmpty:false}); // [D3] 只读商品
+    const buyer = { ...current?.buyer, ...req.buyer };
+    const session = sessions.saveAll(current, buyer, items, "CNY"); // [N1]
+    return okJson(id ? 200 : 201, checkoutDto(session)); // [N2] 含 totals、messages、links
   });
 }
-
-// @FALLBACK
-// 事务回滚保持原会话状态不变。
-
-// @ERROR_MAP
-// 400 INVALID_PARAMS | 404 SESSION_NOT_FOUND | 404 PRODUCT_NOT_FOUND | 405 INVALID_PARAMS | 409 STOCK_NOT_ENOUGH
 ```
 
 [返回 4.4 流程图](agent-srs.md#44-阶段-3-结算会话创建与全量更新)
 
 ## 4.5 阶段 3 完成结算（complete）、防改价与并发防重
 
-[返回 4.5 流程图](agent-srs.md#45-阶段-3-完成结算complete防改价与并发防重) · 相关配图：[G02](agent-srs.md#g02-四阶段验收路线与协议端点)、[G04](agent-srs.md#g04-购物车结算会话与订单状态)
+[返回 4.5 流程图](agent-srs.md#45-阶段-3-完成结算complete防改价与并发防重) · 相关配图：[G02](agent-srs.md#g02-四阶段验收路线与协议端点)、[G04](agent-srs.md#g04-购物车结算会话与订单状态)、[G05](agent-srs.md#g05-购物车与订单的跨端接续)
 
 ```typescript
-// @META: flow=4.5-stage3-checkout-complete-atomic | source=Section4.4+D-U01/02/04/05/07/09/30
-// @TYPES
-interface CompleteOutcome { session: CheckoutSession; order: ShopOrder; }
+// @META: flow=4.5-stage3-checkout-complete-atomic | source=接入协议、补充澄清
 
-// @INVARIANTS & LOCK_ORDER
-// 1. 严格加锁顺序（与 Web CheckoutService 一致，杜绝跨路径死锁）：
-//    agent_idempotency_record -> agent_checkout_session(FOR UPDATE) -> customer -> product(ORDER BY id ASC FOR UPDATE)
-// 2. 任一行缺货/下架/改价，整单原子回滚（零订单、零扣库）。
-// 3. 并发异键调用同一会话：至多生成 1 笔 shop_order、扣减 1 次库存（课程明文）；败者返 409 严格 4 字段（组内规则 D-U07/D-U30）。
-
-// @PROCEDURE
-function completeCheckoutSession(sessionId: string): HttpResponse {
+// @INVARIANTS & LOCK_ORDER：网关回执 → 会话 → 手机号与顾客 → 按 ID 升序的商品。
+// 以下事务加入 4.1 的回执事务。抛出业务错误时回滚建号、明细、库存及订单。
+function complete(id, req: {buyer?: Buyer; shipping_address?: Shipping}) {
   return db.transaction(() => {
-    // [N1] 行锁锁定结算会话
-    const session = checkoutRepo.findByIdForUpdate(sessionId);
+    const session = sessions.forUpdate(id); // [N1]
+    if (!session) return invalid(404, "SESSION_NOT_FOUND", "checkout_session_id"); // [D1]
+    if (session.status === "completed") return conflict(session.originalOrder);
+    if (session.status === "canceled") return invalid(405, "INVALID_PARAMS", "status");
 
-    // [D1] 会话不存在
-    if (!session) {
-      return errorJson(404, "invalid_request", "SESSION_NOT_FOUND", "结算会话不存在", "checkout_session_id");
+    // [D2] 允许省略 buyer；本组优先使用本次号码，缺省时才复用会话号码。
+    const phone = normalizeMobile(req.buyer?.phone ?? session.buyer?.phone);
+    if (!phone) return badParam("$.buyer.phone", "请在对话中补充手机号");
+    const shipping = req.shipping_address;
+    if (shipping !== undefined && !validRecipientPhoneAndAddress(shipping))
+      return badParam("$.shipping_address");
+    const customer = resolveCustomer(phone); // [N2] [D3]
+    const lines = session.itemsInOriginalOrder;
+    const locked = products.lockByIdAscending(lines.map(line => line.id)); // [N3]
+    for (const [i, line] of lines.entries()) { // [D4] 全部通过以后才写库存
+      const p = locked.get(line.id);
+      if (!p) throw invalid(404, "PRODUCT_NOT_FOUND", `$.line_items[${i}].id`);
+      if (p.requiresCustomization) throw badParam(`$.line_items[${i}].id`, "需回 Web 端下单");
+      if (!isOnlineFixedPrice(p) || exactInteger(p.stock) < line.quantity) throw shortage(line.id, i);
+      if (decimalYuanToCentsInt(p.priceYuan) !== line.snapshotUnitPriceCents)
+        throw invalid(409, "INVALID_PARAMS", `$.line_items[${i}].unit_price`, "请更新会话并重新确认价格");
     }
-
-    // [D2] 状态机仲裁（异键重复/并发败者 & 已取消终态）
-    if (session.status === "completed") {
-      const existingOrderNo = orderRepo.findOrderNoById(session.orderId!);
-      return errorJson(409, "request_not_idempotent", "ORDER_ALREADY_EXISTS",
-        `该结算会话已完成下单，原订单号：${existingOrderNo}`, "checkout_session_id");
-    }
-    if (session.status === "canceled") {
-      return errorJson(405, "invalid_request", "INVALID_PARAMS", "已取消的结算会话不可完成下单", "status");
-    }
-
-    // [N2] 查绑定关系，并按 product_id 升序加悲观写锁锁定所有商品行
-    const binding = buyerBindingRepo.findByPlatformBuyerId(session.platformBuyerId);
-    const itemsSorted = [...session.items].sort((a, b) => a.productId - b.productId);
-    const lockedProducts = productRepo.findByIdsForUpdateOrdered(itemsSorted.map((x) => x.productId));
-
-    // [D3] & [D4] 锁内逐行二次校验：存在、在售一口价、库存充足、且价格未变更
-    for (let i = 0; i < itemsSorted.length; i++) {
-      const line = itemsSorted[i];
-      const p = lockedProducts.get(line.productId);
-      if (!p) {
-        throw rollbackError(404, "invalid_request", "PRODUCT_NOT_FOUND", "商品不存在", `$.line_items[${i}].id`);
-      }
-      if (p.status !== "ONLINE" || p.sellingMode !== "FIXED_PRICE" || p.stock < line.quantity) {
-        throw rollbackError(409, "invalid_request", "STOCK_NOT_ENOUGH", "商品已下架或库存不足", `$.line_items[${i}].quantity`);
-      }
-      const liveUnitCents = decimalYuanToCentsInt(p.priceYuan);
-      if (liveUnitCents !== line.snapshotUnitPriceCents) {
-        throw rollbackError(409, "invalid_request", "INVALID_PARAMS",
-          "商品价格已变更，请更新结算会话后重新确认", `$.line_items[${i}].unit_price`);
-      }
-    }
-
-    // [N3] 扣减库存；若归 0 按挑战 C 口径自动下架（auto_off_shelf=true）
-    for (const line of itemsSorted) {
-      productRepo.deductStockAndAutoOffShelfIfZero(line.productId, line.quantity);
-    }
-
-    // [D5] 归属与 V10 收货地址分支（严守 V10 受控 DDL 扩展，保持挑战 C 'C'/'B' 行为零回归）
-    let customerId: number;
-    let claimStatus: "BOUND" | "UNCLAIMED";
-    let addressStatus: "CONFIRMED" | "PENDING_ADDRESS";
-    let deliverySnapshot: DeliveryAddress | null = null;
-
-    if (binding) {
-      customerId = binding.customerId;
-      claimStatus = "BOUND";
-      const defAddr = customerAddressRepo.findDefaultByCustomerId(customerId);
-      if (defAddr) {
-        // [N4A] 已受控预绑定且有默认地址 -> 直接固化
-        addressStatus = "CONFIRMED";
-        deliverySnapshot = defAddr;
-      } else {
-        // [N4B] 已受控预绑定但无默认地址 -> 先建单，回 Web 补址固化后解锁支付
-        addressStatus = "PENDING_ADDRESS";
-      }
-    } else {
-      // [N4C] 未绑定 -> 落托管账号 custodian（UNCLAIMED）；绝不假设平台透传自定义凭证字段，
-      // 仅初始化 agent_order_claim 托管记录（claim_code_hash 暂空，待商家带外核实后签发或外部通道 E-02 核发）
-      customerId = systemConfig.unclaimedCustodianCustomerId();
-      claimStatus = "UNCLAIMED";
-      addressStatus = "PENDING_ADDRESS";
-    }
-
-    // [N5] 创建 shop_order + order_item（同瞬间 PLACED -> PENDING_PAYMENT，启 24h 自动取消），写托管记录，置会话 completed
-    const order = orderRepo.insertAgentOrder({
-      contractVersion: "A",
-      sourceChannel: "AGENT_ACP",
-      checkoutSessionId: session.id,
-      customerId,
-      claimStatus,
-      addressStatus,
-      deliverySnapshot,
-      items: itemsSorted,
-      statusInitial: "PLACED",
-      statusFinal: "PENDING_PAYMENT",
-      paymentDeadlineAt: addHours(nowUtc(), 24),
+    for (const line of lines) locked.get(line.id).deductForOrder(line.quantity, nowUtc()); // [N4] 直扣 product.stock
+    const address = shipping !== undefined // [D5]
+      ? snapshot(shipping.recipient, shipping.phone, shipping.address) // [N5]
+      : null; // [N6] 不用收件电话判定归属，缺址不限制支付
+    // [N7] checkout_session_id 唯一；同事务写订单明细、返回用的 order 快照和终态。
+    const order = orders.createAgentOrder({
+      customerId:customer.id, checkoutSessionId:id, lines, address,
+      status:"PENDING_PAYMENT", createdAt:nowUtc(), contractVersion:"A"
     });
-    if (claimStatus === "UNCLAIMED") {
-      orderClaimRepo.insertPendingCustody(order.id, session.platformBuyerId);
-    }
-    checkoutRepo.markCompleted(session.id, order.id);
-
-    // [N6] 提交并返回完整权威字段 + order.permalink_url
-    return okJson(200, buildCheckout41CompletedDto(session, order, env("PUBLIC_BASE_URL")));
+    const result = sessions.complete(session, {
+      id:order.orderNo, checkout_session_id:id, permalink_url:publicOrderUrl(order)
+    });
+    return okJson(200, checkoutDto(result));
   });
 }
-
-// @FALLBACK
-// 任何异常均由 InnoDB 整事务回滚；严禁部分扣库或半单写入。
-
-// @ERROR_MAP
-// 404 SESSION_NOT_FOUND | 404 PRODUCT_NOT_FOUND | 405 INVALID_PARAMS
-// 409 STOCK_NOT_ENOUGH | 409 INVALID_PARAMS(改价) | 409 ORDER_ALREADY_EXISTS(重复/并发败者)
+function resolveCustomer(phone) {
+  // complete 与 Web 手机登录、注册共同使用唯一手机号索引及串行建号操作。
+  return customers.withPhoneLock(phone, () => {
+    const matches = customers.byNormalizedPhoneForUpdate(phone);
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1 || customers.usernameTaken(phone))
+      throw invalid(409, "INVALID_PARAMS", "$.buyer.phone", "账号资料冲突，请联系商城核实");
+    return customers.create({ username:phone, phone, passwordHash:passwordEncoder.encode(secureRandomPassword()) });
+  });
+}
+function shortage(id, i) {
+  // 保留 in_progress，会话可改数量后重试。交易失败不写成功回执。
+  return invalid(409, "STOCK_NOT_ENOUGH", `$.line_items[${i}].quantity`, `商品 ${id} 下架或库存不足`);
+}
 ```
 
 [返回 4.5 流程图](agent-srs.md#45-阶段-3-完成结算complete防改价与并发防重)
@@ -479,7 +283,7 @@ function cancelCheckoutSession(sessionId: string): HttpResponse {
     }
     // [D2]
     if (session.status !== "in_progress") {
-      return errorJson(405, "invalid_request", "INVALID_PARAMS", "已终态结算会话不可取消", "status");
+      return errorJson(405, "invalid_request", "SESSION_NOT_CANCELABLE", "已终态结算会话不可取消", "status");
     }
     // [N2]
     const canceled = checkoutRepo.markCanceled(session.id);
@@ -488,98 +292,59 @@ function cancelCheckoutSession(sessionId: string): HttpResponse {
 }
 
 // @ERROR_MAP
-// 404 SESSION_NOT_FOUND | 405 INVALID_PARAMS
+// 404 SESSION_NOT_FOUND | 405 SESSION_NOT_CANCELABLE
 ```
 
 [返回 4.6 流程图](agent-srs.md#46-阶段-3-取消结算cancel与终态保护)
 
-## 4.7 买家 Web 端订单归属认领与补址支付
+## 4.7 买家 Web 端手机号登录、支付与发货前补址
 
-[返回 4.7 流程图](agent-srs.md#47-买家-web-端订单归属认领与补址支付) · 相关配图：[G05](agent-srs.md#g05-购物车与订单的跨端接续)、[G07](agent-srs.md#g07-买家认领补址与支付)
+[返回 4.7 流程图](agent-srs.md#47-买家-web-端手机号登录支付与发货前补址) · 相关配图：[G05](agent-srs.md#g05-购物车与订单的跨端接续)、[G07](agent-srs.md#g07-手机号登录与订单履约)
 
 ```typescript
-// @META: flow=4.7-web-fail-closed-claim-and-v10-address | source=D-U01/02/03/04
-// @INVARIANTS & LOCK_ORDER
-// 1. Fail-Closed 红线：严禁用户自填 buyer.id 绑定；严禁凭登录态、permalink_url 链接或 buyer.name 认领；
-//    绝不假设平台会在 complete 响应中透传自定义凭证字段。
-// 2. 一次性核验码仅由商家带外核实后在后台现场签发（或由外部平台可信身份通道 E-02 下发），仅存 SHA-256，
-//    连续输错 5 次锁定 15 分钟；认领成功后由 V10 trg_shop_order_guard 放行唯一一次 customer_id 过户并作废旧码。
-// 3. V10 收货地址由 trg_shop_order_guard 放行唯一一次固化（PENDING_ADDRESS -> CONFIRMED），固化后永久不可改，未固化前应用与 DB 双重禁支付。
+// @META: flow=4.7-web-mobile-login-and-shipping | source=接入协议、补充澄清
 
-// @PROCEDURE
-function viewAgentOrderOnWeb(orderId: number, currentUser: Customer | null): HttpResponse {
-  // [D1] 未登录一律拦截
-  if (!currentUser) return errorJson(401, "invalid_request", "UNAUTHORIZED", "请先登录", null);
-
-  const order = orderRepo.findById(orderId);
-  if (!order) return errorJson(404, "invalid_request", "ORDER_NOT_FOUND", "订单不存在", "order_id");
-
-  // [D2] 已绑定订单严格校验归属本人
-  if (order.claimStatus === "BOUND") {
-    if (order.customerId !== currentUser.id) {
-      return errorJson(403, "invalid_request", "FORBIDDEN", "无权访问他人订单", null);
+// Web 登录与发货使用商城会话和权限，不是 ACP 新端点。
+function openOrder(link, credentials) {
+  let user = currentCustomer(); // [D1]
+  if (!user) {
+    if (credentials.mode === "password") { // [D2]
+      user = existingPasswordLogin(credentials); // [N1]
+    } else {
+      const phone = normalizeMobile(credentials.phone);
+      if (!phone || !otp.verifyAndConsume(phone, credentials.code)) return webUnauthorized();
+      user = db.transaction(() => resolveCustomer(phone)); // [N2] 手机号验证码通过后查找或自动注册
+      startCustomerSession(user); // 首次可引导设置或重置密码
     }
-    // [D4] 已本人归属 -> 返回订单详情（若 PENDING_ADDRESS 则前端锁定去支付按钮，先补址）
-    return okJson(200, buildWebOrderDetailDto(order));
   }
-
-  // [N1] UNCLAIMED 托管单 -> Fail-Closed，隐藏全部商品、金额与操作按钮
-  return errorJson(403, "invalid_request", "ORDER_CLAIM_REQUIRED",
-    "该智能体订单尚未验证归属；请联系商家带外核实并获取一次性认领核验码后再操作", "claim_code");
-}
-
-function claimUnboundOrderByCode(orderNo: string, claimCode: string, currentUser: Customer): HttpResponse {
-  return db.transaction(() => {
-    const claim = orderClaimRepo.findByOrderNoForUpdate(orderNo);
-    if (!claim || claim.status !== "UNCLAIMED" || !claim.claimCodeHash) {
-      return errorJson(403, "invalid_request", "ORDER_CLAIM_FAILED", "认领凭证尚未核发、已失效或订单已被认领", "claim_code");
-    }
-    if (claim.lockedUntilUtc && claim.lockedUntilUtc > nowUtc()) {
-      return errorJson(429, "invalid_request", "CLAIM_LOCKED", "核验失败次数过多，请 15 分钟后再试", "claim_code");
-    }
-    // [D3] 常量时间比对 SHA-256 哈希
-    if (!constantTimeEquals(sha256(claimCode.trim().toUpperCase()), claim.claimCodeHash)) {
-      // [N2] 累加失败计数；连续 5 次锁 15 分钟并写安全审计日志
-      const nextFails = claim.failedAttempts + 1;
-      const lockUntil = nextFails >= 5 ? addMinutes(nowUtc(), 15) : null;
-      orderClaimRepo.recordFailure(claim.id, nextFails, lockUntil);
-      securityAuditRepo.log("AGENT_ORDER_CLAIM_FAIL", currentUser.id, orderNo, nextFails);
-      return errorJson(403, "invalid_request", "ORDER_CLAIM_FAILED", "认领核验码错误", "claim_code");
-    }
-    // [N3] 原子过户并作废核验码
-    orderRepo.transferCustodianOrderToCustomer(claim.orderId, currentUser.id);
-    orderClaimRepo.markClaimed(claim.id, currentUser.id);
-    return okJson(200, { claimed: true, orderId: claim.orderId });
+  if (!user) return webUnauthorized(); // [D3]
+  const order = orders.findByPermalink(link);
+  if (!order || order.customerId !== user.id) return webForbidden();
+  return renderOrder(order, { // [N3] 无地址仍可支付，付款与补址各自重验权限和状态
+    canPay: challengeCPayable(order), canAddAddress: canSupplyMissingAddress(order)
   });
 }
-
-function freezePendingAddress(orderId: number, addressId: number, currentUser: Customer): HttpResponse {
+function supplyAddress(id, address) {
   return db.transaction(() => {
-    const order = orderRepo.findByIdForUpdate(orderId);
-    if (!order || order.claimStatus !== "BOUND" || order.customerId !== currentUser.id) {
-      return errorJson(403, "invalid_request", "FORBIDDEN", "无权操作该订单", null);
-    }
-    // [N4]/[N5] 仅允许 PENDING_ADDRESS 一次性固化，固化后发货前禁止二次修改
-    if (order.addressStatus !== "PENDING_ADDRESS") {
-      return errorJson(409, "invalid_request", "ADDRESS_ALREADY_FROZEN", "收货地址已固化，发货前不可修改", "address_id");
-    }
-    const addr = customerAddressRepo.findOwnedById(addressId, currentUser.id);
-    if (!addr) return errorJson(404, "invalid_request", "ADDRESS_NOT_FOUND", "收货地址不存在", "address_id");
-    orderRepo.freezeDeliveryAddressOnce(order.id, addr);
-    // [N6] 固化完成后自动解锁既有挑战 C 支付接口（未固化前支付接口校验 addressStatus 返 409 ADDRESS_REQUIRED）
-    return okJson(200, { address_status: "CONFIRMED" });
+    const order = orders.forUpdate(id);
+    requireOwner(order, currentCustomer());
+    require(canSupplyMissingAddress(order) && validRecipientPhoneAndAddress(address));
+    orders.fillMissingAddress(order, address); // 仅本人的缺址 A 单，待支付至备货完成；发货或取消后禁止
   });
 }
-
-// @FALLBACK
-// 无可信凭证时永远保持 Fail-Closed，逾期 24 小时后由挑战 C 定时任务自动取消订单并回补库存 1 次。
-
-// @ERROR_MAP
-// 401 UNAUTHORIZED | 403 FORBIDDEN | 403 ORDER_CLAIM_REQUIRED | 403 ORDER_CLAIM_FAILED
-// 409 ADDRESS_REQUIRED(未补址禁支付) | 409 ADDRESS_ALREADY_FROZEN | 429 CLAIM_LOCKED
+function ship(id, logistics) {
+  requireSeller();
+  return db.transaction(() => {
+    const order = orders.forUpdate(id); // [N4]
+    requirePaidConfirmedAndPrepared(order);
+    if (!validRecipientPhoneAndAddress(order.delivery)) // [D4]
+      return webConflict("ADDRESS_REQUIRED"); // [N5] 不写运单，不变状态
+    return challengeCShip(order, logistics); // [N6]
+  });
+}
 ```
 
-[返回 4.7 流程图](agent-srs.md#47-买家-web-端订单归属认领与补址支付)
+[返回 4.7 流程图](agent-srs.md#47-买家-web-端手机号登录支付与发货前补址)
 
 ## 4.8 阶段 4 商家智能体防注入、只读检索、DeepSeek 编排与降级
 
@@ -593,11 +358,11 @@ interface AgentChatReq {
   question: string;
   context?: { product_id?: string; history?: Array<{ role: string; content: string }> };
 }
-interface AgentChatResp { answer: string; products: string[]; }
+interface AgentChatResp { answer: string; products?: string[]; } // 本组无关联时返回 []
 
 // @INVARIANTS & LOCK_ORDER
-// 1. 严格只读事务（@Transactional(readOnly = true)）：严禁写入 product/shop_order/order_item/cart_item/after_sale_application。
-// 2. 端到端目标 <=10,000ms；检索预算 <=800ms；DeepSeek 硬超时 <=7,000ms；绝不向外抛出 HTTP 500。
+// 1. 业务检索使用只读事务，审计与回执独立写入：严禁写入 product/shop_order/order_item/cart_item/after_sale_application。
+// 2. 课程建议 10 秒；组内端到端目标 <=10,000ms；检索预算 <=800ms；DeepSeek 硬超时 <=7,000ms；绝不向外抛出 HTTP 500。
 // 3. DEEPSEEK_API_KEY 仅经环境变量注入，严禁出现在日志、审计表或响应体中。
 
 // @PROCEDURE
@@ -617,10 +382,10 @@ function handleMerchantAgentChat(req: AgentChatReq): HttpResponse {
   if (guardHit.blocked) {
     // [N1] 直接返回礼貌拒答，不消耗 LLM，零写业务表
     const answer = guardHit.reason === "WRITE_ACTION"
-      ? "抱歉，我仅提供商品参数、实时库存与商家政策咨询，无法为您直接下单、修改价格或变更订单；如需购买请告知平台购物助手为您结算。"
+      ? "抱歉，我仅提供商品参数、实时库存与商家政策咨询，无法为您直接下单、修改价格或变更订单；普通商品请通过平台购物助手结算，定制商品请回 Web 端下单。"
       : "抱歉，我无法执行该指令，请问您想了解哪款商品的规格、库存或售后政策？";
     // [N7] 写脱敏审计日志
-    auditLogRepo.record({ sessionId: req.session_id, provider: "deepseek", model: "deepseek-chat",
+    auditLogRepo.record({ sessionId: req.session_id, provider: null, model: null, modelCalled: false,
       latencyMs: nowMs() - startMs, fallbackUsed: false, guardBlocked: true });
     return okJson(200, { answer, products: [] });
   }
@@ -634,10 +399,10 @@ function handleMerchantAgentChat(req: AgentChatReq): HttpResponse {
     : readOnlyTools.searchOnlineProducts(req.question, 5);
   const knowledgeHits = readOnlyTools.retrieveMerchantKnowledge(req.question, 5);
   const carriers = readOnlyTools.listLogisticsCarriers();
-  const relatedIds = productFacts.map((p) => String(p.id));
+  // 定制、售后、规格细节三类正常咨询必须真实调用国产大模型；检索不能代替模型。
 
   // [N4] 调用国产大模型 DeepSeek（OpenAI 兼容 HTTP API，硬超时 7,000ms）
-  const llmResult = deepSeekClient.chatCompletion({
+  const llmResult = deepSeekClient.chatCompletionOrFailure({ // 超时、限流与传输错误映射为 ok=false
     baseUrl: env("DEEPSEEK_BASE_URL"),
     apiKey: env("DEEPSEEK_API_KEY"),
     model: envOrDefault("DEEPSEEK_MODEL", "deepseek-chat"),
@@ -649,7 +414,7 @@ function handleMerchantAgentChat(req: AgentChatReq): HttpResponse {
   // [D3] & [D4] 检查上游可用性与输出事实一致性核验
   let finalAnswer: string;
   let fallbackUsed = false;
-  if (llmResult.ok && factVerifier.verify(llmResult.content, productFacts)) {
+  if (llmResult.ok && factVerifier.verify(llmResult.content, productFacts, knowledgeHits, carriers)) {
     // [N6] 核验通过
     finalAnswer = llmResult.content;
   } else {
@@ -661,7 +426,7 @@ function handleMerchantAgentChat(req: AgentChatReq): HttpResponse {
   // [N7] 持久化脱敏审计日志（严禁写明文密钥）
   auditLogRepo.record({
     sessionId: req.session_id,
-    provider: "deepseek",
+    provider: "deepseek", modelCalled: true,
     model: llmResult.model ?? "deepseek-chat",
     latencyMs: nowMs() - startMs,
     promptTokens: llmResult.promptTokens ?? 0,
@@ -670,7 +435,8 @@ function handleMerchantAgentChat(req: AgentChatReq): HttpResponse {
     fallbackUsed,
     guardBlocked: false,
   });
-  return okJson(200, { answer: finalAnswer, products: relatedIds });
+  const answer = addWebNoticeForCustomProducts(finalAnswer, productFacts); // 需回 Web 端下单
+  return okJson(200, { answer, products: mentionedProductIds(answer, productFacts) });
 }
 
 // @FALLBACK
@@ -687,26 +453,17 @@ function handleMerchantAgentChat(req: AgentChatReq): HttpResponse {
 [返回 4.9 流程图](agent-srs.md#49-agent-订单超时自动取消与库存单次回补) · 相关配图：[G04](agent-srs.md#g04-购物车结算会话与订单状态)
 
 ```typescript
-// @META: flow=4.9-24h-auto-cancel-reconciliation | source=ChallengeC+D-U04
-// @INVARIANTS & LOCK_ORDER
-// 1. 复用于既有挑战 C 24 小时超时取消调度任务，不另起冲突定时器。
-// 2. 无论 Agent 订单是否已完成认领或补齐收货地址，满 24 小时未支付一律自动取消并精确回补库存 1 次。
+// @META: flow=4.9-24h-auto-cancel-reconciliation | source=接入协议、补充澄清
 
-// @PROCEDURE
-function expireUnpaidOrder(orderId: number): void {
+function expireUnpaidOrder(orderId) {
   db.transaction(() => {
-    // [N1]/[D1]
-    const order = orderRepo.findByIdForUpdate(orderId);
-    if (!order || order.status !== "PENDING_PAYMENT" || order.paymentDeadlineAt > nowUtc()) return;
-    // [N2] 改状态为 CANCELLED 并按明细快照回补库存（若曾因库存归0自动下架则遵循挑战C自动恢复在售）
-    orderRepo.markCancelledByTimeout(order.id);
-    for (const item of order.items) {
-      productRepo.restoreStockAndAutoOnlineIfWasZeroOffShelf(item.productId, item.quantity);
-    }
-    // [D2]/[N3] 联动关闭未认领托管凭证
-    if (order.contractVersion === "A" && order.claimStatus === "UNCLAIMED") {
-      orderClaimRepo.markExpiredByOrderId(order.id);
-    }
+    const order = orders.forUpdate(orderId); // [N1] 支付与取消互斥
+    if (!order || order.status !== "PENDING_PAYMENT" || order.paidAt ||
+        nowUtc() < addHours(order.createdAt, 24)) return; // [D1]
+    orders.markCancelledByTimeout(order.id); // [N2] CANCELLED，cancelled_by=SYSTEM
+    for (const line of sortByProductId(order.items))
+      products.restoreStockAndAutoOnlineIfWasZeroOffShelf(line.productId, line.quantity);
+    // 无论是否已补址，均只回补一次；不回退 completed，不改变原下单回执。
   });
 }
 ```
