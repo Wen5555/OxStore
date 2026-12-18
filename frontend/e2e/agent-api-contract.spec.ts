@@ -1,0 +1,88 @@
+import { expect, test } from '@playwright/test'
+
+test('Agent API 添加协议请求头并解析标准错误对象', async ({ page }) => {
+  let feedHeaders: Record<string, string> | undefined
+  let cartHeaders: Record<string, string> | undefined
+  await page.addInitScript(() => {
+    localStorage.setItem('customer_token', 'customer-token')
+    localStorage.setItem('seller_token', 'seller-token')
+  })
+  await page.route('**/api/agent/feed*', async (route) => {
+    feedHeaders = route.request().headers()
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ products: [], total: 0, page: 1, size: 50 }),
+    })
+  })
+  await page.route('**/carts', async (route) => {
+    cartHeaders = route.request().headers()
+    await route.fulfill({
+      status: 400,
+      contentType: 'application/json',
+      headers: { 'Idempotent-Replayed': 'true' },
+      body: JSON.stringify({
+        type: 'invalid_request',
+        code: 'INVALID_PARAMS',
+        message: '购物车明细无效。',
+        param: '$.line_items',
+      }),
+    })
+  })
+
+  await page.goto('/agent')
+  await expect(page.getByText('Agent+ 买家功能准备中')).toBeVisible()
+
+  const result = await page.evaluate(async () => {
+    const { createAgentApi } = await import('/src/api/agent.ts')
+    const api = createAgentApi({ merchantToken: 'test-merchant-token' })
+    await api.request({
+      url: '/api/agent/feed',
+      method: 'GET',
+      params: { page: 1, size: 50 },
+    })
+
+    try {
+      await api.request({
+        url: '/carts',
+        method: 'POST',
+        data: { line_items: [] },
+      })
+      return null
+    } catch (error) {
+      const { AgentApiError } = await import('/src/api/agent.ts')
+      if (!(error instanceof AgentApiError)) return { name: 'UnexpectedError' }
+      return {
+        name: error.name,
+        type: error.type,
+        code: error.code,
+        message: error.message,
+        param: error.param,
+        status: error.status,
+        replayed: error.replayed,
+      }
+    }
+  })
+
+  expect(feedHeaders).toMatchObject({
+    authorization: 'Bearer test-merchant-token',
+    'api-version': '2026-11-19',
+  })
+  expect(feedHeaders).not.toHaveProperty('idempotency-key')
+  expect(cartHeaders).toMatchObject({
+    authorization: 'Bearer test-merchant-token',
+    'api-version': '2026-11-19',
+  })
+  expect(cartHeaders?.['idempotency-key']).toMatch(
+    /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i,
+  )
+  expect(result).toEqual({
+    name: 'AgentApiError',
+    type: 'invalid_request',
+    code: 'INVALID_PARAMS',
+    message: '购物车明细无效。',
+    param: '$.line_items',
+    status: 400,
+    replayed: true,
+  })
+})
