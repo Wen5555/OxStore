@@ -38,7 +38,8 @@ import java.util.List;
  */
 @Entity
 @Table(name = "shop_order", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_shop_order_no", columnNames = "order_no")})
+        @UniqueConstraint(name = "uk_shop_order_no", columnNames = "order_no"),
+        @UniqueConstraint(name = "uk_shop_order_checkout_session", columnNames = "checkout_session_id")})
 public class ShopOrder {
 
     @Id
@@ -95,6 +96,10 @@ public class ShopOrder {
     /** 固化的收货地址；C 订单必有，B 订单为 null */
     @Embedded
     private OrderDeliveryAddress deliveryAddress;
+
+    /** The Agent+ checkout session this order was created from (V11); null for every Web order. Unique, set once. */
+    @Column(name = "checkout_session_id", updatable = false)
+    private Long checkoutSessionId;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     @OrderBy("id ASC")
@@ -167,6 +172,17 @@ public class ShopOrder {
     public boolean isChallengeC() { return contractVersion == ContractVersion.C; }
 
     public Long getId() { return id; }
+
+    public Long getCheckoutSessionId() { return checkoutSessionId; }
+
+    /** Link a not-yet-saved order to its checkout session; the link is written once and never changes. */
+    public void linkCheckoutSession(Long sessionId) {
+        if (id != null || checkoutSessionId != null) {
+            throw new IllegalStateException("the checkout session of an order is set once, before it is saved");
+        }
+        if (sessionId == null) throw new IllegalArgumentException("sessionId");
+        this.checkoutSessionId = sessionId;
+    }
     public String getOrderNo() { return orderNo; }
     public Customer getCustomer() { return customer; }
     public OrderStatus getStatus() { return status; }
