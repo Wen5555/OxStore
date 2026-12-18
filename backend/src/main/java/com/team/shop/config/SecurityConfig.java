@@ -1,6 +1,9 @@
 package com.team.shop.config;
 
 import com.team.shop.security.JwtAuthFilter;
+import com.team.shop.agent.AgentIdempotencyFilter;
+import com.team.shop.agent.AgentSecurityFilter;
+import org.springframework.core.annotation.Order;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -26,9 +29,14 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final AgentSecurityFilter agentSecurityFilter;
+    private final AgentIdempotencyFilter agentIdempotencyFilter;
 
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter, AgentSecurityFilter agentSecurityFilter,
+                          AgentIdempotencyFilter agentIdempotencyFilter) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.agentSecurityFilter = agentSecurityFilter;
+        this.agentIdempotencyFilter = agentIdempotencyFilter;
     }
 
     @Bean
@@ -37,6 +45,20 @@ public class SecurityConfig {
     }
 
     @Bean
+    @Order(1)
+    public SecurityFilterChain agentFilterChain(HttpSecurity http) throws Exception {
+        http.securityMatcher("/.well-known/acp.json", "/api/agent/**", "/carts/**", "/checkout_sessions/**")
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .addFilterBefore(agentSecurityFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(agentIdempotencyFilter, AgentSecurityFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
