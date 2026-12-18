@@ -14,9 +14,19 @@ import java.io.IOException;
 @Component
 public class AgentSecurityFilter extends OncePerRequestFilter {
     private final String merchantApiKey;
+    /** Public, non-secret identity of the merchant; this is what idempotency receipts store (never the key). */
+    private final String merchantId;
 
-    public AgentSecurityFilter(@Value("${agent.merchant-api-key:${AGENT_MERCHANT_API_KEY:}}") String merchantApiKey) {
+    public AgentSecurityFilter(@Value("${agent.merchant-api-key:${AGENT_MERCHANT_API_KEY:}}") String merchantApiKey,
+                               @Value("${agent.merchant-id:acp-platform}") String merchantId) {
         this.merchantApiKey = merchantApiKey == null ? "" : merchantApiKey.trim();
+        this.merchantId = merchantId == null ? "" : merchantId.trim();
+        if (this.merchantId.isEmpty() || this.merchantId.length() > 64) {
+            throw new IllegalStateException("agent.merchant-id must be 1..64 characters");
+        }
+        if (!this.merchantApiKey.isEmpty() && this.merchantId.equals(this.merchantApiKey)) {
+            throw new IllegalStateException("agent.merchant-id must not be the merchant API key");
+        }
     }
 
     @Override
@@ -39,7 +49,7 @@ public class AgentSecurityFilter extends OncePerRequestFilter {
                     AgentErrorResponse.invalid("INVALID_PARAMS", "API-Version 必须为 2026-11-19", "$.headers.API-Version"));
             return;
         }
-        request.setAttribute(AgentProtocol.MERCHANT_ATTRIBUTE, merchantApiKey);
+        request.setAttribute(AgentProtocol.MERCHANT_ATTRIBUTE, merchantId);
         request.setAttribute(AgentProtocol.AGENT_REQUEST_ATTRIBUTE, Boolean.TRUE);
         if ("POST".equalsIgnoreCase(request.getMethod())) {
             String key = request.getHeader("Idempotency-Key");
