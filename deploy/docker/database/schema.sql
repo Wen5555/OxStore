@@ -43,11 +43,26 @@ CREATE TABLE product (
     published_at DATETIME(6) NOT NULL,
     status_updated_at DATETIME(6) NULL,
     sold_at DATETIME(6) NULL,
+    -- Agent+ catalog (V10, AG-013): one row = one purchasable variant; id is the variant id, sku the merchant code,
+    -- spu_code groups the rows of one model. attributes_json is a flat JSON object of single string values
+    -- (value shape is checked by the application). updated_at moves on every UPDATE of the row.
+    sku VARCHAR(64) NOT NULL DEFAULT (CONCAT('OX-', UUID_SHORT())),
+    spu_code VARCHAR(64) NOT NULL DEFAULT (CONCAT('SPU-', UUID_SHORT())),
+    attributes_json LONGTEXT NOT NULL DEFAULT ('{}'),
+    requires_customization TINYINT(1) NOT NULL DEFAULT 0,
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     PRIMARY KEY (id),
+    UNIQUE KEY uk_product_sku (sku),
     KEY idx_product_category_status (category2_id, status, published_at, id),
     KEY idx_product_status_time (status, published_at, id),
     KEY idx_product_mode_status_time (selling_mode, status, published_at, id),
+    KEY idx_product_spu (spu_code, id),
+    KEY idx_product_updated (updated_at, id),
     CONSTRAINT fk_product_category2 FOREIGN KEY (category2_id) REFERENCES category (id),
+    CONSTRAINT chk_product_sku CHECK (CHAR_LENGTH(TRIM(sku)) > 0 AND sku = TRIM(sku)),
+    CONSTRAINT chk_product_spu CHECK (CHAR_LENGTH(TRIM(spu_code)) > 0 AND spu_code = TRIM(spu_code)),
+    CONSTRAINT chk_product_attributes CHECK (JSON_VALID(attributes_json) AND JSON_TYPE(attributes_json) = 'OBJECT'),
+    CONSTRAINT chk_product_customization CHECK (requires_customization IN (0, 1)),
     CONSTRAINT chk_product_price CHECK (price > 0),
     -- Stock is an unbounded canonical non-negative decimal string (B-003); no int/JS-safe-integer cap.
     CONSTRAINT chk_product_stock CHECK (
