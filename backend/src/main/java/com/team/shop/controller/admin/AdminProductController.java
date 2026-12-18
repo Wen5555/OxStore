@@ -98,7 +98,8 @@ public class AdminProductController {
     @PatchMapping("/{productId}")
     public ApiResponse<ProductDetailResponse> update(@PathVariable Long productId,
                                                      @Valid @RequestBody ProductUpdateRequest request) {
-        return ApiResponse.ok(products.update(productId, request.parsedStock(), request.category2Id()));
+        return ApiResponse.ok(products.update(productId, request.parsedStock(), request.category2Id(),
+                request.sku(), request.spuCode(), request.attributes(), request.requiresCustomization()));
     }
 
     @PostMapping("/{productId}/offline")

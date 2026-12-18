@@ -8,6 +8,7 @@ import com.team.shop.domain.SellingMode;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.List;
+import java.util.Map;
 import java.time.LocalDateTime;
 
 public interface ProductService {
@@ -24,6 +25,8 @@ public interface ProductService {
                                   String descriptionHtml, List<String> imagePaths, SellingMode sellingMode,
                                   BigDecimal startPrice, BigDecimal minIncrement, LocalDateTime endsAt);
     ProductDetailResponse update(Long productId, BigInteger stock, Long category2Id);
+    ProductDetailResponse update(Long productId, BigInteger stock, Long category2Id, String sku, String spuCode,
+                                 Map<String, String> attributes, Boolean requiresCustomization);
     ProductDetailResponse takeOffline(Long productId);
     ProductDetailResponse putOnline(Long productId);
 }
