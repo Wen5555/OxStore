@@ -35,6 +35,12 @@ payment:
   provider: ${PAYMENT_PROVIDER:simulated}
   require-https: ${PAYMENT_REQUIRE_HTTPS:true}
 
+# Agent+ 网关（AG-003）。密钥只来自环境变量，不得写入代码、日志、数据库或响应；
+# merchant-id 是公开的商户标识，幂等回执存的是它而不是密钥。
+agent:
+  merchant-api-key: ${AGENT_MERCHANT_API_KEY:}
+  merchant-id: ${AGENT_MERCHANT_ID:acp-platform}
+
 # 应用自定义配置
 shop:
   upload-dir: uploads
