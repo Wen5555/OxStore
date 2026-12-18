@@ -14,6 +14,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -31,12 +32,16 @@ import com.team.shop.exception.BizException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 
 /**
  * 商品。状态迁移必须走领域方法（内部经 ProductStateMachine 校验）。
  */
 @Entity
-@Table(name = "product")
+@Table(name = "product", uniqueConstraints = @UniqueConstraint(name = "uk_product_sku", columnNames = "sku"))
 public class Product {
 
     @Id
@@ -91,6 +96,26 @@ public class Product {
     @Column(name = "sold_at")
     private LocalDateTime soldAt;
 
+    /** Agent+ catalog (V10). One row is one purchasable variant: id is the variant id, sku the merchant code. */
+    @Column(nullable = false, length = 64)
+    private String sku;
+
+    /** Rows of one model share an spu_code; an ungrouped product is its own group. */
+    @Column(name = "spu_code", nullable = false, length = 64)
+    private String spuCode;
+
+    /** Flat JSON object of single string values, e.g. {"color":"red","capacity":"256GB"}. */
+    @Column(name = "attributes_json", nullable = false, columnDefinition = "LONGTEXT")
+    private String attributesJson = "{}";
+
+    /** Free-form custom items stay on the Web: Feed lists them but Agent checkout refuses them. */
+    @Column(name = "requires_customization", nullable = false)
+    private boolean requiresCustomization;
+
+    /** Last change of this row; MySQL also maintains it (ON UPDATE), this keeps H2 and JPA writes the same. */
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
     protected Product() {
     }
 
@@ -107,7 +132,42 @@ public class Product {
         p.offlineReason = stock.signum() == 0 ? OfflineReason.AUTO_ZERO : null;
         p.publishedAt = BusinessTime.now();
         p.statusUpdatedAt = p.publishedAt;
+        p.sku = newCode("OX-");
+        p.spuCode = newCode("SPU-");
+        p.updatedAt = p.publishedAt;
         return p;
+    }
+
+    /** A collision-free default code for a product created without one; the seller may replace it. */
+    private static String newCode(String prefix) {
+        return prefix + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
+    }
+
+    /**
+     * Set the Agent+ catalog fields. SKU and SPU code are trimmed, non-blank and at most 64 characters;
+     * {@code attributes} must be flat (non-blank keys, non-null string values).
+     */
+    public void assignCatalog(String sku, String spuCode, Map<String, String> attributes, boolean requiresCustomization) {
+        // Validate everything first: a rejected call must leave the product exactly as it was.
+        String newSku = requireCode(sku, "SKU");
+        String newSpu = requireCode(spuCode, "SPU 编码");
+        String newAttributes = CatalogAttributes.toJson(attributes);
+        this.sku = newSku;
+        this.spuCode = newSpu;
+        this.attributesJson = newAttributes;
+        this.requiresCustomization = requiresCustomization;
+    }
+
+    private static String requireCode(String value, String label) {
+        String v = value == null ? "" : value.trim();
+        if (v.isEmpty() || v.length() > 64) throw new BizException(label + "不能为空且不超过 64 个字符。");
+        return v;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void touchUpdatedAt() {
+        updatedAt = BusinessTime.now();
     }
 
     /** Create an auction item: the start price is the listed price and inventory is fixed at 1. */
@@ -292,4 +352,17 @@ public class Product {
     public LocalDateTime getSoldAt() {
         return soldAt;
     }
+
+    public String getSku() { return sku; }
+
+    public String getSpuCode() { return spuCode; }
+
+    public String getAttributesJson() { return attributesJson; }
+
+    /** The attributes as an insertion-ordered map; stored text that is not a flat string object is rejected. */
+    public Map<String, String> getAttributes() { return CatalogAttributes.fromJson(attributesJson); }
+
+    public boolean isRequiresCustomization() { return requiresCustomization; }
+
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
 }
