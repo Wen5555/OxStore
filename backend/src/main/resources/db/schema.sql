@@ -43,11 +43,26 @@ CREATE TABLE product (
     published_at DATETIME(6) NOT NULL,
     status_updated_at DATETIME(6) NULL,
     sold_at DATETIME(6) NULL,
+    -- Agent+ catalog (V10, AG-013): one row = one purchasable variant; id is the variant id, sku the merchant code,
+    -- spu_code groups the rows of one model. attributes_json is a flat JSON object of single string values
+    -- (value shape is checked by the application). updated_at moves on every UPDATE of the row.
+    sku VARCHAR(64) NOT NULL DEFAULT (CONCAT('OX-', UUID_SHORT())),
+    spu_code VARCHAR(64) NOT NULL DEFAULT (CONCAT('SPU-', UUID_SHORT())),
+    attributes_json LONGTEXT NOT NULL DEFAULT ('{}'),
+    requires_customization TINYINT(1) NOT NULL DEFAULT 0,
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     PRIMARY KEY (id),
+    UNIQUE KEY uk_product_sku (sku),
     KEY idx_product_category_status (category2_id, status, published_at, id),
     KEY idx_product_status_time (status, published_at, id),
     KEY idx_product_mode_status_time (selling_mode, status, published_at, id),
+    KEY idx_product_spu (spu_code, id),
+    KEY idx_product_updated (updated_at, id),
     CONSTRAINT fk_product_category2 FOREIGN KEY (category2_id) REFERENCES category (id),
+    CONSTRAINT chk_product_sku CHECK (CHAR_LENGTH(TRIM(sku)) > 0 AND sku = TRIM(sku)),
+    CONSTRAINT chk_product_spu CHECK (CHAR_LENGTH(TRIM(spu_code)) > 0 AND spu_code = TRIM(spu_code)),
+    CONSTRAINT chk_product_attributes CHECK (JSON_VALID(attributes_json) AND JSON_TYPE(attributes_json) = 'OBJECT'),
+    CONSTRAINT chk_product_customization CHECK (requires_customization IN (0, 1)),
     CONSTRAINT chk_product_price CHECK (price > 0),
     -- Stock is an unbounded canonical non-negative decimal string (B-003); no int/JS-safe-integer cap.
     CONSTRAINT chk_product_stock CHECK (
@@ -298,19 +313,21 @@ CREATE TABLE shop_order (
         total_amount NOT REGEXP '[^0-9.]' AND total_amount REGEXP '^[0-9]+[.][0-9]{2}$' AND
         (total_amount NOT LIKE '0%' OR total_amount LIKE '0.%')),
     CONSTRAINT chk_shop_order_contract CHECK (
-          contract_version IN ('B', 'C') AND
-          (contract_version = 'C' OR status IN ('PLACED', 'CONFIRMED', 'PREPARED', 'SHIPPED', 'COMPLETED', 'CANCELLED'))),
+          contract_version IN ('A', 'B', 'C') AND
+          (contract_version <> 'B' OR status IN ('PLACED', 'CONFIRMED', 'PREPARED', 'SHIPPED', 'COMPLETED', 'CANCELLED'))),
     CONSTRAINT chk_shop_order_delivery CHECK (
-          (contract_version = 'C' AND
+          (contract_version IN ('A', 'C') AND
            delivery_recipient IS NOT NULL AND CHAR_LENGTH(TRIM(delivery_recipient)) > 0 AND
            delivery_phone IS NOT NULL AND CHAR_LENGTH(TRIM(delivery_phone)) > 0 AND
            delivery_detail IS NOT NULL AND CHAR_LENGTH(TRIM(delivery_detail)) > 0 AND
            (delivery_region IS NULL OR CHAR_LENGTH(TRIM(delivery_region)) > 0)) OR
           (contract_version = 'B' AND delivery_recipient IS NULL AND delivery_phone IS NULL AND
-           delivery_region IS NULL AND delivery_detail IS NULL)),
+           delivery_region IS NULL AND delivery_detail IS NULL) OR
+          (contract_version = 'A' AND status NOT IN ('SHIPPED', 'COMPLETED') AND delivery_recipient IS NULL AND
+           delivery_phone IS NULL AND delivery_region IS NULL AND delivery_detail IS NULL)),
     CONSTRAINT chk_shop_order_paid CHECK (
           (contract_version = 'B' AND paid_at IS NULL AND active_payment_attempt_id IS NULL) OR
-          (contract_version = 'C' AND
+          (contract_version IN ('A', 'C') AND
            ((status IN ('PLACED', 'PENDING_PAYMENT') AND paid_at IS NULL) OR
             (status IN ('PAID', 'CONFIRMED', 'PREPARED', 'SHIPPED', 'COMPLETED') AND paid_at IS NOT NULL) OR
             status = 'CANCELLED') AND
@@ -319,7 +336,7 @@ CREATE TABLE shop_order (
           (status = 'CANCELLED' AND cancelled_by IS NOT NULL AND cancelled_by IN ('CUSTOMER', 'SELLER', 'SYSTEM') AND
            cancelled_at IS NOT NULL AND cancelled_at >= created_at AND
            (cancelled_by <> 'SYSTEM' OR
-            (contract_version = 'C' AND paid_at IS NULL AND cancelled_at >= created_at + INTERVAL 24 HOUR))) OR
+            (contract_version IN ('A', 'C') AND paid_at IS NULL AND cancelled_at >= created_at + INTERVAL 24 HOUR))) OR
           (status <> 'CANCELLED' AND cancelled_by IS NULL AND cancelled_at IS NULL AND cancel_reason IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -718,9 +735,16 @@ BEGIN
      OR NEW.total_amount <> OLD.total_amount OR NEW.created_at <> OLD.created_at THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'order identity, owner, total and creation time are immutable';
   END IF;
-  IF NEW.contract_version <> OLD.contract_version
-     OR NOT (NEW.delivery_recipient <=> OLD.delivery_recipient) OR NOT (NEW.delivery_phone <=> OLD.delivery_phone)
-     OR NOT (NEW.delivery_region <=> OLD.delivery_region) OR NOT (NEW.delivery_detail <=> OLD.delivery_detail) THEN
+  IF NEW.contract_version <> OLD.contract_version THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'order contract version and delivery address are immutable';
+  END IF;
+  -- The delivery address never changes, with one exception (V12): an Agent order created without an address may be
+  -- given one, once, until it ships or ends. chk_shop_order_delivery then requires the new address to be complete.
+  IF (NOT (NEW.delivery_recipient <=> OLD.delivery_recipient) OR NOT (NEW.delivery_phone <=> OLD.delivery_phone)
+      OR NOT (NEW.delivery_region <=> OLD.delivery_region) OR NOT (NEW.delivery_detail <=> OLD.delivery_detail))
+     AND NOT (OLD.contract_version = 'A' AND OLD.delivery_recipient IS NULL AND OLD.delivery_phone IS NULL
+              AND OLD.delivery_region IS NULL AND OLD.delivery_detail IS NULL
+              AND OLD.status NOT IN ('SHIPPED', 'COMPLETED', 'CANCELLED')) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'order contract version and delivery address are immutable';
   END IF;
   IF OLD.paid_at IS NOT NULL AND NOT (NEW.paid_at <=> OLD.paid_at) THEN
@@ -794,8 +818,8 @@ BEGIN
   SELECT total_amount, created_at, contract_version INTO o_total, o_created, o_contract
     FROM shop_order WHERE id = NEW.order_id;
   SELECT order_id, method INTO a_order, a_method FROM payment_attempt WHERE id = NEW.attempt_id;
-  IF o_contract IS NULL OR o_contract <> 'C' THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'payments exist only for challenge-C orders';
+  IF o_contract IS NULL OR o_contract NOT IN ('A', 'C') THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'payments exist only for challenge-C and Agent orders';
   END IF;
   IF a_order IS NULL OR a_order <> NEW.order_id OR a_method <> NEW.method THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'payment success must match its attempt order and method';
@@ -826,8 +850,8 @@ BEGIN
   DECLARE o_contract CHAR(1);
   DECLARE s_order BIGINT;
   SELECT total_amount, contract_version INTO o_total, o_contract FROM shop_order WHERE id = NEW.order_id;
-  IF o_contract IS NULL OR o_contract <> 'C' THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refunds exist only for challenge-C orders';
+  IF o_contract IS NULL OR o_contract NOT IN ('A', 'C') THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refunds exist only for challenge-C and Agent orders';
   END IF;
   IF NEW.source_type = 'CANCELLATION' AND NEW.amount <> o_total THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cancellation refund must equal the order total';
@@ -884,8 +908,8 @@ BEGIN
   IF o_customer IS NULL OR o_customer <> NEW.customer_id THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'after-sale applicant must own the order';
   END IF;
-  IF o_contract <> 'C' THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'after-sale applies to challenge-C orders only';
+  IF o_contract IS NULL OR o_contract NOT IN ('A', 'C') THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'after-sale applies to challenge-C and Agent orders only';
   END IF;
   IF NOT (CHAR_LENGTH(NEW.quantity) < CHAR_LENGTH(i_quantity) OR
           (CHAR_LENGTH(NEW.quantity) = CHAR_LENGTH(i_quantity) AND NEW.quantity <= i_quantity)) THEN
@@ -939,3 +963,181 @@ BEGIN
   END IF;
 END//
 DELIMITER ;
+
+-- ======================= Agent+ idempotency and checkout sessions (V11, AG-015) =======================
+-- agent_idempotency_record: one successful (2xx) response per (merchant, method, resource path, key); never edited,
+-- kept until its retention time (24 h after the session ends, or after the write when there is no session).
+-- agent_checkout_session: the authoritative session, immutable once COMPLETED/CANCELED and never deleted.
+-- shop_order.checkout_session_id: unique, so one session creates at most one order. Contract version 'A' for Agent
+-- orders is NOT part of this version (V9's order CHECKs and trg_shop_order_guard only know B and C).
+CREATE TABLE agent_checkout_session (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    public_id VARCHAR(40) NOT NULL,
+    merchant_id VARCHAR(64) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS',
+    currency CHAR(3) NOT NULL DEFAULT 'CNY',
+    buyer_json LONGTEXT NOT NULL DEFAULT ('{}'),
+    lines_json LONGTEXT NOT NULL,
+    total_cents BIGINT NOT NULL,
+    order_id BIGINT NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    completed_at DATETIME(6) NULL,
+    canceled_at DATETIME(6) NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_agent_session_public (public_id),
+    UNIQUE KEY uk_agent_session_order (order_id),
+    KEY idx_agent_session_merchant (merchant_id, id),
+    CONSTRAINT fk_agent_session_order FOREIGN KEY (order_id) REFERENCES shop_order (id),
+    CONSTRAINT chk_agent_session_public CHECK (public_id REGEXP '^[A-Za-z0-9_-]{3,40}$'),
+    CONSTRAINT chk_agent_session_merchant CHECK (CHAR_LENGTH(TRIM(merchant_id)) > 0),
+    CONSTRAINT chk_agent_session_currency CHECK (currency = 'CNY'),
+    CONSTRAINT chk_agent_session_buyer CHECK (JSON_VALID(buyer_json) AND JSON_TYPE(buyer_json) = 'OBJECT'),
+    CONSTRAINT chk_agent_session_lines CHECK (
+        JSON_VALID(lines_json) AND JSON_TYPE(lines_json) = 'ARRAY' AND JSON_LENGTH(lines_json) > 0),
+    CONSTRAINT chk_agent_session_total CHECK (total_cents > 0),
+    CONSTRAINT chk_agent_session_state CHECK (
+        (status = 'IN_PROGRESS' AND order_id IS NULL AND completed_at IS NULL AND canceled_at IS NULL) OR
+        (status = 'COMPLETED' AND order_id IS NOT NULL AND completed_at IS NOT NULL AND canceled_at IS NULL) OR
+        (status = 'CANCELED' AND order_id IS NULL AND canceled_at IS NOT NULL AND completed_at IS NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE agent_idempotency_record (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    merchant_id VARCHAR(64) NOT NULL,
+    http_method VARCHAR(7) NOT NULL,
+    resource_path VARCHAR(255) NOT NULL,
+    idempotency_key CHAR(36) NOT NULL,
+    request_digest CHAR(64) NOT NULL,
+    response_status SMALLINT NOT NULL,
+    response_body LONGTEXT NOT NULL,
+    checkout_session_id BIGINT NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    expires_at DATETIME(6) NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_agent_idem_scope (merchant_id, http_method, resource_path, idempotency_key),
+    KEY idx_agent_idem_session (checkout_session_id),
+    KEY idx_agent_idem_expiry (expires_at),
+    CONSTRAINT fk_agent_idem_session FOREIGN KEY (checkout_session_id) REFERENCES agent_checkout_session (id),
+    CONSTRAINT chk_agent_idem_merchant CHECK (CHAR_LENGTH(TRIM(merchant_id)) > 0),
+    CONSTRAINT chk_agent_idem_method CHECK (REGEXP_LIKE(http_method, '^[A-Z]{3,7}$', 'c')),
+    CONSTRAINT chk_agent_idem_path CHECK (LEFT(resource_path, 1) = '/' AND resource_path NOT LIKE '%?%'),
+    CONSTRAINT chk_agent_idem_key CHECK (idempotency_key REGEXP
+        '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'),
+    CONSTRAINT chk_agent_idem_digest CHECK (request_digest REGEXP '^[0-9a-fA-F]{64}$'),
+    CONSTRAINT chk_agent_idem_status CHECK (response_status BETWEEN 200 AND 299),
+    CONSTRAINT chk_agent_idem_body CHECK (JSON_VALID(response_body)),
+    CONSTRAINT chk_agent_idem_expiry CHECK (checkout_session_id IS NOT NULL OR expires_at IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE shop_order ADD COLUMN checkout_session_id BIGINT NULL,
+  ADD UNIQUE KEY uk_shop_order_checkout_session (checkout_session_id),
+  ADD CONSTRAINT fk_shop_order_checkout_session FOREIGN KEY (checkout_session_id) REFERENCES agent_checkout_session (id);
+
+DELIMITER //
+-- A session is always opened IN_PROGRESS.
+CREATE TRIGGER trg_agent_session_insert BEFORE INSERT ON agent_checkout_session
+FOR EACH ROW
+BEGIN
+  IF NEW.status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a checkout session starts IN_PROGRESS';
+  END IF;
+END//
+-- Identity never changes; a terminal session is frozen; COMPLETED must point at the order created from it.
+CREATE TRIGGER trg_agent_session_update BEFORE UPDATE ON agent_checkout_session
+FOR EACH ROW
+BEGIN
+  IF NEW.public_id <> OLD.public_id OR NEW.merchant_id <> OLD.merchant_id OR NEW.created_at <> OLD.created_at THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'checkout session identity is immutable';
+  END IF;
+  IF OLD.status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a terminal checkout session cannot change';
+  END IF;
+  IF NEW.status = 'COMPLETED' AND NOT EXISTS (
+       SELECT 1 FROM shop_order WHERE id = NEW.order_id AND checkout_session_id = NEW.id) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a completed session must point at the order created from it';
+  END IF;
+END//
+-- Retention: once a session ends, its receipts live 24 h longer, counted from the terminal time.
+CREATE TRIGGER trg_agent_session_after_update AFTER UPDATE ON agent_checkout_session
+FOR EACH ROW
+BEGIN
+  IF OLD.status = 'IN_PROGRESS' AND NEW.status <> 'IN_PROGRESS' THEN
+    UPDATE agent_idempotency_record
+       SET expires_at = COALESCE(NEW.completed_at, NEW.canceled_at) + INTERVAL 24 HOUR
+     WHERE checkout_session_id = NEW.id;
+  END IF;
+END//
+CREATE TRIGGER trg_agent_session_delete BEFORE DELETE ON agent_checkout_session
+FOR EACH ROW
+BEGIN
+  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'checkout sessions are kept for life';
+END//
+
+-- The retention rule is applied on insert, whatever the caller sent in expires_at.
+CREATE TRIGGER trg_agent_idem_insert BEFORE INSERT ON agent_idempotency_record
+FOR EACH ROW
+BEGIN
+  DECLARE s_status VARCHAR(20);
+  DECLARE s_terminal DATETIME(6);
+  IF NEW.checkout_session_id IS NULL THEN
+    SET NEW.expires_at = NEW.created_at + INTERVAL 24 HOUR;
+  ELSE
+    SELECT status, COALESCE(completed_at, canceled_at) INTO s_status, s_terminal
+      FROM agent_checkout_session WHERE id = NEW.checkout_session_id;
+    IF s_status IS NULL OR s_status = 'IN_PROGRESS' THEN
+      SET NEW.expires_at = NULL;
+    ELSE
+      SET NEW.expires_at = s_terminal + INTERVAL 24 HOUR;
+    END IF;
+  END IF;
+END//
+-- A replay must return the first response forever: only expires_at may move.
+CREATE TRIGGER trg_agent_idem_update BEFORE UPDATE ON agent_idempotency_record
+FOR EACH ROW
+BEGIN
+  IF NOT (NEW.merchant_id = OLD.merchant_id AND NEW.http_method = OLD.http_method
+          AND NEW.resource_path = OLD.resource_path AND NEW.idempotency_key = OLD.idempotency_key
+          AND NEW.request_digest = OLD.request_digest AND NEW.response_status = OLD.response_status
+          AND NEW.response_body = OLD.response_body AND NEW.checkout_session_id <=> OLD.checkout_session_id
+          AND NEW.created_at = OLD.created_at) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a stored idempotent response cannot be edited';
+  END IF;
+END//
+-- No clean-up before the retention time, and never while the session is still in progress (expires_at is NULL).
+CREATE TRIGGER trg_agent_idem_delete BEFORE DELETE ON agent_idempotency_record
+FOR EACH ROW
+BEGIN
+  IF OLD.expires_at IS NULL OR OLD.expires_at > NOW(6) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'an idempotent response is kept until its retention time';
+  END IF;
+END//
+
+-- One session creates at most one order, the link is set when the order is written and never changes, and only an
+-- IN_PROGRESS session can be turned into an order.
+CREATE TRIGGER trg_shop_order_session_insert BEFORE INSERT ON shop_order
+FOR EACH ROW
+BEGIN
+  DECLARE s_status VARCHAR(20);
+  IF NEW.checkout_session_id IS NOT NULL THEN
+    SELECT status INTO s_status FROM agent_checkout_session WHERE id = NEW.checkout_session_id;
+    IF s_status IS NULL OR s_status <> 'IN_PROGRESS' THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'an order can only be created from an in-progress checkout session';
+    END IF;
+  END IF;
+END//
+CREATE TRIGGER trg_shop_order_session_update BEFORE UPDATE ON shop_order
+FOR EACH ROW
+BEGIN
+  IF NOT (NEW.checkout_session_id <=> OLD.checkout_session_id) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'the checkout session of an order cannot change';
+  END IF;
+END//
+DELIMITER ;
+
+-- ======================= Agent+ order contract 'A' (V12, AG-V12) =======================
+-- Contract version A is an order created by an Agent checkout: it has the challenge-C lifecycle (payment, 24 h expiry,
+-- cancellation, refund, after-sale) but may be created WITHOUT a delivery address. It must come from exactly one checkout
+-- session and Web orders must not have one. The address checks, guard trigger and payment/refund/after-sale triggers
+-- above already accept A. The address may be supplied once before shipping and is required to ship or complete.
+ALTER TABLE shop_order ADD CONSTRAINT chk_shop_order_agent CHECK ((contract_version = 'A') = (checkout_session_id IS NOT NULL));

@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Result } from 'antd'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminAfterSalesPage from './pages/admin/AdminAfterSalesPage'
@@ -42,10 +43,21 @@ function RequireCustomer({ children }: { children: JSX.Element }) {
   return children
 }
 
+function AgentEntryPage() {
+  return (
+    <Result
+      status="info"
+      title="Agent+ 买家功能准备中"
+      subTitle="商品 Feed 页面将在 AG-025 接入。"
+    />
+  )
+}
+
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<ProductListPage />} />
+      <Route path="/agent" element={<AgentEntryPage />} />
       <Route path="/products/:id" element={<ProductDetailPage />} />
       <Route path="/login" element={<BuyerAuthPage />} />
       <Route path="/register" element={<BuyerAuthPage registration />} />

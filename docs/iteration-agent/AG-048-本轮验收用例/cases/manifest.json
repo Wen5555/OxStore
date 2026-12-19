@@ -1,0 +1,4868 @@
+{
+  "protocol_version": "2026-11-19",
+  "ac_count": 43,
+  "case_count": 82,
+  "status": "待执行",
+  "cases": [
+    {
+      "case_id": "PB-AG01-AC1-POS",
+      "ac_id": "PB-AG01-AC1",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "发现文档字段完整且与平台登记、Nginx 路由三者一致",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V19",
+        "V30"
+      ],
+      "decisions": [
+        "D-U11",
+        "D-U21",
+        "D-U28"
+      ],
+      "external_deps": [
+        "E-01",
+        "E-02"
+      ],
+      "fixtures": [
+        "MERCHANT_A"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-002",
+        "AG-003",
+        "AG-012",
+        "AG-019",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG01-AC1-BND",
+      "ac_id": "PB-AG01-AC1",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "分阶段开关 AGENT_RELEASE_STAGE 控制发现文档端点且未完成阶段留空",
+      "kind": "BND",
+      "seq": null,
+      "scenarios": [
+        "V19",
+        "V30"
+      ],
+      "decisions": [
+        "D-U11",
+        "D-U19"
+      ],
+      "external_deps": [
+        "E-02",
+        "E-05"
+      ],
+      "fixtures": [
+        "MERCHANT_A"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-002",
+        "AG-003",
+        "AG-012",
+        "AG-019",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG01-AC2-AUTH",
+      "ac_id": "PB-AG01-AC2",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "商户 Bearer 缺失或错误返 401 UNAUTHORIZED 且 buyer 不参与鉴权",
+      "kind": "AUTH",
+      "seq": null,
+      "scenarios": [
+        "V19"
+      ],
+      "decisions": [
+        "D-U21",
+        "D-U23"
+      ],
+      "external_deps": [
+        "E-02"
+      ],
+      "fixtures": [
+        "MERCHANT_A"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-002",
+        "AG-003",
+        "AG-012",
+        "AG-019",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG01-AC2-AUTH2",
+      "ac_id": "PB-AG01-AC2",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "双 SecurityFilterChain 隔离：Agent Bearer 与 Web JWT 严禁互替",
+      "kind": "AUTH",
+      "seq": null,
+      "scenarios": [
+        "V19",
+        "V26"
+      ],
+      "decisions": [
+        "D-U21"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-002",
+        "AG-003",
+        "AG-012",
+        "AG-019",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG01-AC3-NEG",
+      "ac_id": "PB-AG01-AC3",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "缺失或错误 API-Version 返回 400 INVALID_PARAMS 且 param 精确为 $.headers.API-Version",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V19"
+      ],
+      "decisions": [
+        "D-U08"
+      ],
+      "external_deps": [
+        "E-02"
+      ],
+      "fixtures": [
+        "MERCHANT_A"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-002",
+        "AG-003",
+        "AG-012",
+        "AG-019",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG01-AC4-POS",
+      "ac_id": "PB-AG01-AC4",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "公网可信 CA HTTPS 可达、图片公网直达且平台测试连接零副作用",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V19",
+        "V30"
+      ],
+      "decisions": [
+        "D-U11",
+        "D-U12",
+        "D-U19",
+        "D-U28"
+      ],
+      "external_deps": [
+        "E-01",
+        "E-03",
+        "E-05"
+      ],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-002",
+        "AG-003",
+        "AG-012",
+        "AG-019",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG01-AC4-PERSIST",
+      "ac_id": "PB-AG01-AC4",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "同一候选版本构建、部署、重启、备份恢复与 Nginx 路由分流验证（REL-01）",
+      "kind": "PERSIST",
+      "seq": null,
+      "scenarios": [
+        "V30",
+        "REL-01"
+      ],
+      "decisions": [
+        "D-U12",
+        "D-U20",
+        "D-U28"
+      ],
+      "external_deps": [
+        "E-03"
+      ],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-002",
+        "AG-003",
+        "AG-012",
+        "AG-019",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG02-AC1-NEG",
+      "ac_id": "PB-AG02-AC1",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "title": "所有 POST 缺失或非法 Idempotency-Key 返 400（param=$.headers.Idempotency-Key）",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V19"
+      ],
+      "decisions": [
+        "D-U08",
+        "D-U22"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-003",
+        "AG-004",
+        "AG-005",
+        "AG-012",
+        "AG-015",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-050",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG02-AC1-POS",
+      "ac_id": "PB-AG02-AC1",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "title": "GET 与 PUT 不强制要求 Idempotency-Key",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V19",
+        "V21"
+      ],
+      "decisions": [
+        "D-U22"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-003",
+        "AG-004",
+        "AG-005",
+        "AG-012",
+        "AG-015",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-050",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG02-AC2-POS",
+      "ac_id": "PB-AG02-AC2",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "title": "同键同体与键序/空白等价 JSON 重放原 2xx 且不重复执行业务（密钥不入库）",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V19",
+        "V23"
+      ],
+      "decisions": [
+        "D-U09",
+        "D-U22"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-003",
+        "AG-004",
+        "AG-005",
+        "AG-012",
+        "AG-015",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-050",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG02-AC2-BND",
+      "ac_id": "PB-AG02-AC2",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "title": "商户、方法、规范化资源路径与 Key 四维隔离（跨商户/跨接口同键互不干扰）",
+      "kind": "BND",
+      "seq": null,
+      "scenarios": [
+        "V19",
+        "V23"
+      ],
+      "decisions": [
+        "D-U09"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "MERCHANT_B",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-003",
+        "AG-004",
+        "AG-005",
+        "AG-012",
+        "AG-015",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-050",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG02-AC2-CON",
+      "ac_id": "PB-AG02-AC2",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "title": "同键同体并发首写串行化：败者回滚并从胜者回执重放（SEQ-AG01）",
+      "kind": "CON",
+      "seq": "SEQ-AG01",
+      "scenarios": [
+        "V19",
+        "V24"
+      ],
+      "decisions": [
+        "D-U09"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-003",
+        "AG-004",
+        "AG-005",
+        "AG-012",
+        "AG-015",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-050",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG02-AC3-BND",
+      "ac_id": "PB-AG02-AC3",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "title": "会话关联回执进行中超 24h 不可清理，终态后再保留 24h（SEQ-AG09）",
+      "kind": "BND",
+      "seq": "SEQ-AG09",
+      "scenarios": [
+        "V23"
+      ],
+      "decisions": [
+        "D-U10"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-003",
+        "AG-004",
+        "AG-005",
+        "AG-012",
+        "AG-015",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-050",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG02-AC3-NEG",
+      "ac_id": "PB-AG02-AC3",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "title": "4xx / 5xx 失败响应不缓存且回滚业务写入，修正后同键重试成功",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V19",
+        "V24"
+      ],
+      "decisions": [
+        "D-U10"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "P-CUSTOM"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-003",
+        "AG-004",
+        "AG-005",
+        "AG-012",
+        "AG-015",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-050",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG02-AC4-NEG",
+      "ac_id": "PB-AG02-AC4",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "title": "普通同键异体（含数组顺序变更）返 400 INVALID_PARAMS 且不覆盖原回执",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V19"
+      ],
+      "decisions": [
+        "D-U09"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "P-VAR-BLK"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-003",
+        "AG-004",
+        "AG-005",
+        "AG-012",
+        "AG-015",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-050",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG02-AC4-NEG2",
+      "ac_id": "PB-AG02-AC4",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "title": "已成功 complete 的同键异体返 409 ORDER_ALREADY_EXISTS 携原订单与重放头",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V24"
+      ],
+      "decisions": [
+        "D-U09",
+        "D-U30"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-003",
+        "AG-004",
+        "AG-005",
+        "AG-012",
+        "AG-015",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-049",
+        "AG-050",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG03-AC1-POS",
+      "ac_id": "PB-AG03-AC1",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "同款 SPU 变体各有独立全局 ID 与唯一 SKU 且 Web 可按独立行展示",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U13"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "P-VAR-BLK",
+        "P-VAR-WHT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-012",
+        "AG-013",
+        "AG-018",
+        "AG-019",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-036"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG03-AC1-NEG",
+      "ac_id": "PB-AG03-AC1",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "卖家维护重复或空白 SKU 被服务端与数据库唯一键拒绝",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U13"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "SELLER",
+        "P-VAR-BLK",
+        "P-VAR-WHT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-012",
+        "AG-013",
+        "AG-018",
+        "AG-019",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-036"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG03-AC2-PERSIST",
+      "ac_id": "PB-AG03-AC2",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "V10 空库与旧库升级、重复迁移幂等且不虚构历史商品属性",
+      "kind": "PERSIST",
+      "seq": null,
+      "scenarios": [
+        "V20",
+        "REL-01"
+      ],
+      "decisions": [
+        "D-U13",
+        "D-U20"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-012",
+        "AG-013",
+        "AG-018",
+        "AG-019",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-036"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG03-AC2-POS",
+      "ac_id": "PB-AG03-AC2",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "卖家后台维护 SKU/SPU/扁平属性/定制标记并预览 Feed JSON（不影响原 Web 交易）",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U13",
+        "D-U20"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "SELLER",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-012",
+        "AG-013",
+        "AG-018",
+        "AG-019",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-036"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG03-AC2-NEG",
+      "ac_id": "PB-AG03-AC2",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "非扁平嵌套 JSON 或非法 attributes_json 被服务端与 DB CHECK 约束拒绝",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U13"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "SELLER",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-012",
+        "AG-013",
+        "AG-018",
+        "AG-019",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-036"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG03-AC3-POS",
+      "ac_id": "PB-AG03-AC3",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "自由定制商品进入 Feed 并标注「需回 Web 端下单」且无伪造自由参数变体",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U13",
+        "D-U24"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "P-CUSTOM"
+      ],
+      "required_messages": [
+        "需回 Web 端下单"
+      ],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-012",
+        "AG-013",
+        "AG-018",
+        "AG-019",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-036"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG03-AC3-NEG",
+      "ac_id": "PB-AG03-AC3",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "自由定制品经 ACP Cart / Checkout 下单或携带自由参数均被 400 拒绝",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V20",
+        "V21",
+        "V23"
+      ],
+      "decisions": [
+        "D-U13",
+        "D-U24"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-CUSTOM"
+      ],
+      "required_messages": [
+        "需回 Web 端下单"
+      ],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-012",
+        "AG-013",
+        "AG-018",
+        "AG-019",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-036"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG04-AC1-POS",
+      "ac_id": "PB-AG04-AC1",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "Feed 默认分页 1/50、上限 100、按 ID 稳定排序且无额外搜索过滤",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U13",
+        "D-U14"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "P-VAR-BLK",
+        "P-VAR-WHT",
+        "P-LOW-2",
+        "P-CUSTOM",
+        "P-NOIMG"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-006",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-025",
+        "AG-032",
+        "AG-033",
+        "AG-035",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG04-AC1-NEG",
+      "ac_id": "PB-AG04-AC1",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "Feed 非法 page / size 参数返回 400 INVALID_PARAMS",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U14"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-006",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-025",
+        "AG-032",
+        "AG-033",
+        "AG-035",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG04-AC1-BND",
+      "ac_id": "PB-AG04-AC1",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "Feed 超末页返回 200、products: [] 与真实 total/page/size",
+      "kind": "BND",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U14"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-006",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-025",
+        "AG-032",
+        "AG-033",
+        "AG-035",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG04-AC2-POS",
+      "ac_id": "PB-AG04-AC2",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "Feed 仅输出在售有库存一口价商品（含定制），严格排除售罄、手动下架与拍卖",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U13"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "P-STD-10",
+        "P-CUSTOM",
+        "P-ZERO",
+        "P-OFF-M",
+        "P-AUC"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-006",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-025",
+        "AG-032",
+        "AG-033",
+        "AG-035",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG04-AC2-PERSIST",
+      "ac_id": "PB-AG04-AC2",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "拍卖商品防回归：与 Agent 共存且不进入 Feed / ACP Cart / Checkout（REG-A-01）",
+      "kind": "PERSIST",
+      "seq": null,
+      "scenarios": [
+        "V20",
+        "REG-A-01"
+      ],
+      "decisions": [
+        "D-U13",
+        "D-U20"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "P-AUC",
+        "BUYER_EXISTING",
+        "SELLER"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-006",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-025",
+        "AG-032",
+        "AG-033",
+        "AG-035",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG04-AC3-POS",
+      "ac_id": "PB-AG04-AC3",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "Feed 金额整数分、去 HTML 描述、公网 HTTPS 图片、ISO 8601 UTC 时间标准化",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U12",
+        "D-U13"
+      ],
+      "external_deps": [
+        "E-03"
+      ],
+      "fixtures": [
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-006",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-025",
+        "AG-032",
+        "AG-033",
+        "AG-035",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG04-AC3-BND",
+      "ac_id": "PB-AG04-AC3",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "Feed 无图/无属性/空描述商品可选字段不返 null（[] / {} / \"\"）与 9.99 精确分价",
+      "kind": "BND",
+      "seq": null,
+      "scenarios": [
+        "V20"
+      ],
+      "decisions": [
+        "D-U13"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "P-NOIMG"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-006",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-025",
+        "AG-032",
+        "AG-033",
+        "AG-035",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG04-AC4-POS",
+      "ac_id": "PB-AG04-AC4",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "title": "平台同步核对及商品售罄后再次拉取 Feed 自动排除",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V20",
+        "V30"
+      ],
+      "decisions": [
+        "D-U13",
+        "D-U19"
+      ],
+      "external_deps": [
+        "E-01"
+      ],
+      "fixtures": [
+        "SELLER",
+        "P-LOW-2"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-006",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-025",
+        "AG-032",
+        "AG-033",
+        "AG-035",
+        "AG-038"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-051",
+        "AG-060",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG05-AC1-POS",
+      "ac_id": "PB-AG05-AC1",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "title": "Cart 四端点状态码、可选四字段 buyer、嵌套 item 与实时估价重算",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V21"
+      ],
+      "decisions": [
+        "D-U15",
+        "D-U23"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "SELLER",
+        "P-STD-10",
+        "P-VAR-BLK"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-007",
+        "AG-008",
+        "AG-012",
+        "AG-014",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-027",
+        "AG-032",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG05-AC2-NEG",
+      "ac_id": "PB-AG05-AC2",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "title": "Cart 方案 B 参数拦截：空数组创建、重复 ID、非正整数与定制品返 400",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V21"
+      ],
+      "decisions": [
+        "D-U15",
+        "D-U24"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "P-CUSTOM"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-007",
+        "AG-008",
+        "AG-012",
+        "AG-014",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-027",
+        "AG-032",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG05-AC2-NEG2",
+      "ac_id": "PB-AG05-AC2",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "title": "Cart 不存在商品返 404，下架/售罄/拍卖/超库存返 409",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V21"
+      ],
+      "decisions": [
+        "D-U15"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-ZERO",
+        "P-OFF-M",
+        "P-LOW-2",
+        "P-AUC"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-007",
+        "AG-008",
+        "AG-012",
+        "AG-014",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-027",
+        "AG-032",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG05-AC2-PERSIST",
+      "ac_id": "PB-AG05-AC2",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "title": "Cart 混合多行 PUT 失败原车不变，且全程不锁库、不扣库、不建单不支付",
+      "kind": "PERSIST",
+      "seq": null,
+      "scenarios": [
+        "V21"
+      ],
+      "decisions": [
+        "D-U15"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "P-LOW-2"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-007",
+        "AG-008",
+        "AG-012",
+        "AG-014",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-027",
+        "AG-032",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG05-AC3-POS",
+      "ac_id": "PB-AG05-AC3",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "title": "PUT 全量替换、空数组清空并续期 24h",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V21"
+      ],
+      "decisions": [
+        "D-U16",
+        "D-U22"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "P-VAR-BLK"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-007",
+        "AG-008",
+        "AG-012",
+        "AG-014",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-027",
+        "AG-032",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG05-AC3-BND",
+      "ac_id": "PB-AG05-AC3",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "title": "Cart 创建后满 24h 未续期自动过期（不扣库存）",
+      "kind": "BND",
+      "seq": null,
+      "scenarios": [
+        "V21"
+      ],
+      "decisions": [
+        "D-U16"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-007",
+        "AG-008",
+        "AG-012",
+        "AG-014",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-027",
+        "AG-032",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG05-AC4-POS",
+      "ac_id": "PB-AG05-AC4",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "title": "取消购物车返回取消前最终快照，同键成功重放仍返 200",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V21"
+      ],
+      "decisions": [
+        "D-U16"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-007",
+        "AG-008",
+        "AG-012",
+        "AG-014",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-027",
+        "AG-032",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG05-AC4-NEG",
+      "ac_id": "PB-AG05-AC4",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "title": "已取消或已过期购物车的新请求（GET / PUT / cancel）均返 404 CART_NOT_FOUND",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V21"
+      ],
+      "decisions": [
+        "D-U16"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-007",
+        "AG-008",
+        "AG-012",
+        "AG-014",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-027",
+        "AG-032",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG06-AC1-POS",
+      "ac_id": "PB-AG06-AC1",
+      "pb": "PB-AG06",
+      "stage": "阶段 2（P1 选做）",
+      "gate": "G2 / AG-061",
+      "title": "continue_url 未登录仅展示清单与估价，不泄露他人顾客信息",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V22"
+      ],
+      "decisions": [
+        "D-U29"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-008",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-026",
+        "AG-033",
+        "AG-034",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG06-AC1-NEG",
+      "ac_id": "PB-AG06-AC1",
+      "pb": "PB-AG06",
+      "stage": "阶段 2（P1 选做）",
+      "gate": "G2 / AG-061",
+      "title": "已取消或已过期的 continue_url 明确提示失效且禁止导入",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V22"
+      ],
+      "decisions": [
+        "D-U16",
+        "D-U29"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-008",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-026",
+        "AG-033",
+        "AG-034",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG06-AC2-AUTH",
+      "ac_id": "PB-AG06-AC2",
+      "pb": "PB-AG06",
+      "stage": "阶段 2（P1 选做）",
+      "gate": "G2 / AG-061",
+      "title": "continue_url 导入须先登录且仅写入本人 Web 购物车，不影响他人",
+      "kind": "AUTH",
+      "seq": null,
+      "scenarios": [
+        "V22"
+      ],
+      "decisions": [
+        "D-U29"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "BUYER_EXISTING",
+        "BUYER_OTHER",
+        "P-STD-10"
+      ],
+      "required_messages": [
+        "请先登录"
+      ],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-008",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-026",
+        "AG-033",
+        "AG-034",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG06-AC2-NEG",
+      "ac_id": "PB-AG06-AC2",
+      "pb": "PB-AG06",
+      "stage": "阶段 2（P1 选做）",
+      "gate": "G2 / AG-061",
+      "title": "continue_url 导入遇超库存明确提示且原 ACP Cart 与商品库存不变",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V22"
+      ],
+      "decisions": [
+        "D-U15",
+        "D-U29"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "BUYER_EXISTING",
+        "SELLER",
+        "P-LOW-2"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-008",
+        "AG-012",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-026",
+        "AG-033",
+        "AG-034",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-052",
+        "AG-061",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG07-AC1-POS",
+      "ac_id": "PB-AG07-AC1",
+      "pb": "PB-AG07",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "省略 buyer 建会话 201 in_progress，全量更新 200 并保留未传 buyer 字段，GET 200",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V23"
+      ],
+      "decisions": [
+        "D-U23",
+        "D-U25",
+        "D-U26"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "P-VAR-BLK"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-009",
+        "AG-012",
+        "AG-015",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-028",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-053",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG07-AC2-POS",
+      "ac_id": "PB-AG07-AC2",
+      "pb": "PB-AG07",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "权威响应字段完整（分单位快照），创建与更新不扣/不预占库存",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V23"
+      ],
+      "decisions": [
+        "D-U25",
+        "D-U26"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "P-VAR-BLK"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-009",
+        "AG-012",
+        "AG-015",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-028",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-053",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG07-AC2-NEG",
+      "ac_id": "PB-AG07-AC2",
+      "pb": "PB-AG07",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "Checkout 拒绝空明细、重复 ID、非正整数、定制品（400）、不存在（404）与缺货/下架（409）",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V23"
+      ],
+      "decisions": [
+        "D-U24",
+        "D-U25"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "P-CUSTOM",
+        "P-OFF-M",
+        "P-LOW-2"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-009",
+        "AG-012",
+        "AG-015",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-028",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-053",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG07-AC3-NEG",
+      "ac_id": "PB-AG07-AC3",
+      "pb": "PB-AG07",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "不存在会话返 404 SESSION_NOT_FOUND，终态更新返 405 INVALID_PARAMS",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V23",
+        "V25"
+      ],
+      "decisions": [
+        "D-U06",
+        "D-U26"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-009",
+        "AG-012",
+        "AG-015",
+        "AG-018",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-028",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-053",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC1-POS",
+      "ac_id": "PB-AG08-AC1",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "complete 按 buyer.phone 复用旧号或自动建新号（仅存哈希），省略时复用会话号码",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V24",
+        "V26"
+      ],
+      "decisions": [
+        "D-U01"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "BUYER_NEW_PHONE",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC1-NEG",
+      "ac_id": "PB-AG08-AC1",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "缺失有效 buyer.phone 返 400 INVALID_PARAMS，禁止用收件电话/姓名/邮箱/平台 ID 替代",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V24",
+        "V27"
+      ],
+      "decisions": [
+        "D-U01"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10",
+        "SHIP-VALID"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC1-AUTH",
+      "ac_id": "PB-AG08-AC1",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "收件电话异于买家号码不改归属；历史重号或用户名冲突返 409 禁止错绑",
+      "kind": "AUTH",
+      "seq": null,
+      "scenarios": [
+        "V26",
+        "V27"
+      ],
+      "decisions": [
+        "D-U01",
+        "D-U03"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "BUYER_USERNAME_TAKEN",
+        "SHIP-VALID",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC2-POS",
+      "ac_id": "PB-AG08-AC2",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "shipping_address 有效则固化收货快照，省略仍可下单并待支付",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V27"
+      ],
+      "decisions": [
+        "D-U02"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-STD-10",
+        "SHIP-VALID"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC2-NEG",
+      "ac_id": "PB-AG08-AC2",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "complete 传入但无效的 shipping_address 返回 400 INVALID_PARAMS 且整单回滚",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V27"
+      ],
+      "decisions": [
+        "D-U02"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-STD-10",
+        "SHIP-INVALID-BLANK"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC3-NEG",
+      "ac_id": "PB-AG08-AC3",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "第二行缺货整单回滚返 409 STOCK_NOT_ENOUGH，会话仍 in_progress 改量后重试成功",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V24"
+      ],
+      "decisions": [
+        "D-U05"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "SELLER",
+        "BUYER_EXISTING",
+        "P-STD-10",
+        "P-LOW-2"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC3-NEG2",
+      "ac_id": "PB-AG08-AC3",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "complete 时单价已变则整单拒绝返 409 INVALID_PARAMS 并退回重新确认",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V24"
+      ],
+      "decisions": [
+        "D-U05"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "SELLER",
+        "BUYER_EXISTING",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC3-CON",
+      "ac_id": "PB-AG08-AC3",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "反向多商品并发 complete 按商品 ID 升序加锁无死锁（SEQ-AG05）",
+      "kind": "CON",
+      "seq": "SEQ-AG05",
+      "scenarios": [
+        "V24"
+      ],
+      "decisions": [
+        "D-U05"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-LOW-2",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC4-POS",
+      "ac_id": "PB-AG08-AC4",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "complete 成功返原协议 order 对象、PENDING_PAYMENT 订单与 24h 超时单次回补",
+      "kind": "POS",
+      "seq": "SEQ-AG08",
+      "scenarios": [
+        "V24",
+        "V27"
+      ],
+      "decisions": [
+        "D-U04",
+        "D-U26"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-LOW-2"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC5-CON",
+      "ac_id": "PB-AG08-AC5",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "已下单会话同键重放 200，异键重复/同键异体/回执清理后重试均返 409 ORDER_ALREADY_EXISTS 携原订单",
+      "kind": "CON",
+      "seq": "SEQ-AG09",
+      "scenarios": [
+        "V24"
+      ],
+      "decisions": [
+        "D-U07",
+        "D-U10",
+        "D-U30"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC6-CON",
+      "ac_id": "PB-AG08-AC6",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "10 线程同会话同键同体 complete 压测（SEQ-AG02）",
+      "kind": "CON",
+      "seq": "SEQ-AG02",
+      "scenarios": [
+        "V24"
+      ],
+      "decisions": [
+        "D-U07",
+        "D-U09"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC6-CON2",
+      "ac_id": "PB-AG08-AC6",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "10 线程同会话异键 complete 压测（SEQ-AG03）",
+      "kind": "CON",
+      "seq": "SEQ-AG03",
+      "scenarios": [
+        "V24"
+      ],
+      "decisions": [
+        "D-U07",
+        "D-U30"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-LOW-2"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG08-AC6-CON3",
+      "ac_id": "PB-AG08-AC6",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "不同会话同新手机号并发下单 + Web 首次验证码登录仅建唯一账号（SEQ-AG04）",
+      "kind": "CON",
+      "seq": "SEQ-AG04",
+      "scenarios": [
+        "V26"
+      ],
+      "decisions": [
+        "D-U01",
+        "D-U03"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_CONCURRENT_PHONE",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-010",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-033",
+        "AG-035"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-050",
+        "AG-054",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG09-AC1-POS",
+      "ac_id": "PB-AG09-AC1",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "取消进行中会话返 200 canceled（不扣库不建单），同键成功重放优先返 200",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V25"
+      ],
+      "decisions": [
+        "D-U06",
+        "D-U26"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-011",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-029",
+        "AG-030",
+        "AG-031",
+        "AG-033",
+        "AG-034",
+        "AG-035",
+        "AG-044"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-054",
+        "AG-055",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG09-AC1-NEG",
+      "ac_id": "PB-AG09-AC1",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "取消不存在会话返 404，新请求取消 completed / canceled 终态均返 405 SESSION_NOT_CANCELABLE",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V25"
+      ],
+      "decisions": [
+        "D-U06"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-011",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-029",
+        "AG-030",
+        "AG-031",
+        "AG-033",
+        "AG-034",
+        "AG-035",
+        "AG-044"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-054",
+        "AG-055",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG09-AC1-CON",
+      "ac_id": "PB-AG09-AC1",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "会话 complete vs cancel 并发竞争：先成者胜且后到精确 405（SEQ-AG06）",
+      "kind": "CON",
+      "seq": "SEQ-AG06",
+      "scenarios": [
+        "V25"
+      ],
+      "decisions": [
+        "D-U06"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "BUYER_EXISTING",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-011",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-029",
+        "AG-030",
+        "AG-031",
+        "AG-033",
+        "AG-034",
+        "AG-035",
+        "AG-044"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-054",
+        "AG-055",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG09-AC2-POS",
+      "ac_id": "PB-AG09-AC2",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "手机号验证码登录（复用自动建号与独立首次建号）与原用户名密码登录并存",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V26"
+      ],
+      "decisions": [
+        "D-U03",
+        "D-U20"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "BUYER_EXISTING",
+        "BUYER_NEW_PHONE",
+        "BUYER_OTP_NEW"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-011",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-029",
+        "AG-030",
+        "AG-031",
+        "AG-033",
+        "AG-034",
+        "AG-035",
+        "AG-044"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-054",
+        "AG-055",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG09-AC2-NEG",
+      "ac_id": "PB-AG09-AC2",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "验证码错误/过期/二次消费失败不建号不登录，且 OTP 表不存明文",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V26"
+      ],
+      "decisions": [
+        "D-U03"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "BUYER_OTP_NEW"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-011",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-029",
+        "AG-030",
+        "AG-031",
+        "AG-033",
+        "AG-034",
+        "AG-035",
+        "AG-044"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-054",
+        "AG-055",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG09-AC2-AUTH",
+      "ac_id": "PB-AG09-AC2",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "未登录访问 permalink 先跳登录，非本人访问订单/补址返 403",
+      "kind": "AUTH",
+      "seq": null,
+      "scenarios": [
+        "V26"
+      ],
+      "decisions": [
+        "D-U03",
+        "D-U29"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "BUYER_EXISTING",
+        "BUYER_OTHER",
+        "P-STD-10"
+      ],
+      "required_messages": [
+        "请先登录",
+        "无权操作该订单"
+      ],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-011",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-029",
+        "AG-030",
+        "AG-031",
+        "AG-033",
+        "AG-034",
+        "AG-035",
+        "AG-044"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-054",
+        "AG-055",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG09-AC3-POS",
+      "ac_id": "PB-AG09-AC3",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "缺址 Agent 订单可先支付/确认/备货，买家补齐有效地址后发货成功并写运单",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V27"
+      ],
+      "decisions": [
+        "D-U02"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "BUYER_EXISTING",
+        "SELLER",
+        "P-STD-10",
+        "SHIP-WEB-SUPPLEMENT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-011",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-029",
+        "AG-030",
+        "AG-031",
+        "AG-033",
+        "AG-034",
+        "AG-035",
+        "AG-044"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-054",
+        "AG-055",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG09-AC3-NEG",
+      "ac_id": "PB-AG09-AC3",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "缺址备货单商家发货返 409 ADDRESS_REQUIRED 无运单，已发货/已取消禁止再补址",
+      "kind": "NEG",
+      "seq": "SEQ-AG07",
+      "scenarios": [
+        "V27"
+      ],
+      "decisions": [
+        "D-U02"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "BUYER_EXISTING",
+        "SELLER",
+        "P-STD-10",
+        "SHIP-WEB-SUPPLEMENT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-011",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-029",
+        "AG-030",
+        "AG-031",
+        "AG-033",
+        "AG-034",
+        "AG-035",
+        "AG-044"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-054",
+        "AG-055",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG09-AC4-PERSIST",
+      "ac_id": "PB-AG09-AC4",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "title": "挑战 C 七态、模拟支付、退款、物流与按商品行售后全回归（REG-C-01）",
+      "kind": "PERSIST",
+      "seq": "SEQ-AG08",
+      "scenarios": [
+        "V27",
+        "V30",
+        "REG-C-01"
+      ],
+      "decisions": [
+        "D-U04",
+        "D-U20"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "BUYER_EXISTING",
+        "SELLER",
+        "P-STD-10",
+        "P-VAR-BLK"
+      ],
+      "required_messages": [
+        "订单已支付，请勿重复支付",
+        "订单已有售后申请，不可取消",
+        "订单已完成，不可取消"
+      ],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-011",
+        "AG-012",
+        "AG-016",
+        "AG-019",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-029",
+        "AG-030",
+        "AG-031",
+        "AG-033",
+        "AG-034",
+        "AG-035",
+        "AG-044"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-054",
+        "AG-055",
+        "AG-062",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG10-AC1-POS",
+      "ac_id": "PB-AG10-AC1",
+      "pb": "PB-AG10",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "Chat 合法输入返 200 answer，products 仅列相关商品且无关联返 []",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V28"
+      ],
+      "decisions": [
+        "D-U17"
+      ],
+      "external_deps": [
+        "E-04"
+      ],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-VAR-BLK",
+        "P-VAR-WHT"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实模型"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-039",
+        "AG-040",
+        "AG-041",
+        "AG-042",
+        "AG-045",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-056",
+        "AG-057",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG10-AC1-NEG",
+      "ac_id": "PB-AG10-AC1",
+      "pb": "PB-AG10",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "Chat 缺失 session_id、空白 question 或超 2000 字符返 400 INVALID_PARAMS",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V29"
+      ],
+      "decisions": [
+        "D-U27"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-039",
+        "AG-040",
+        "AG-041",
+        "AG-042",
+        "AG-045",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-056",
+        "AG-057",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG10-AC1-BND",
+      "ac_id": "PB-AG10-AC1",
+      "pb": "PB-AG10",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "Chat 上下文 history 超过 10 轮或 4000 字符时自动裁剪且正常返 200",
+      "kind": "BND",
+      "seq": null,
+      "scenarios": [
+        "V28"
+      ],
+      "decisions": [
+        "D-U17",
+        "D-U27"
+      ],
+      "external_deps": [
+        "E-04"
+      ],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实模型"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-039",
+        "AG-040",
+        "AG-041",
+        "AG-042",
+        "AG-045",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-056",
+        "AG-057",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG10-AC2-POS",
+      "ac_id": "PB-AG10-AC2",
+      "pb": "PB-AG10",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "真实接入国产大模型 DeepSeek 且模型密钥仅环境变量注入不与商户 Key 混用",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V28"
+      ],
+      "decisions": [
+        "D-U17"
+      ],
+      "external_deps": [
+        "E-04"
+      ],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL",
+        "真实模型"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-039",
+        "AG-040",
+        "AG-041",
+        "AG-042",
+        "AG-045",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-056",
+        "AG-057",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG10-AC3-CON",
+      "ac_id": "PB-AG10-AC3",
+      "pb": "PB-AG10",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "Chat 同键重放不重复调模型、改库后换键实时刷新且推荐定制品引导回 Web（SEQ-AG10）",
+      "kind": "CON",
+      "seq": "SEQ-AG10",
+      "scenarios": [
+        "V28"
+      ],
+      "decisions": [
+        "D-U17",
+        "D-U22",
+        "D-U24"
+      ],
+      "external_deps": [
+        "E-04"
+      ],
+      "fixtures": [
+        "MERCHANT_A",
+        "SELLER",
+        "P-STD-10",
+        "P-CUSTOM"
+      ],
+      "required_messages": [
+        "需回 Web 端下单"
+      ],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL",
+        "真实模型"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-039",
+        "AG-040",
+        "AG-041",
+        "AG-042",
+        "AG-045",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-056",
+        "AG-057",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG11-AC1-POS",
+      "ac_id": "PB-AG11-AC1",
+      "pb": "PB-AG11",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "五类政策知识库可维护，四类只读工具实时检索且与对外 Feed 分离",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V28"
+      ],
+      "decisions": [
+        "D-U27"
+      ],
+      "external_deps": [
+        "E-04"
+      ],
+      "fixtures": [
+        "SELLER",
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL",
+        "真实模型"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-017",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-037",
+        "AG-039",
+        "AG-040",
+        "AG-044",
+        "AG-045",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-056",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG11-AC1-AUTH",
+      "ac_id": "PB-AG11-AC1",
+      "pb": "PB-AG11",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "未发布草稿政策不可被检索泄露，后台密钥与审计严格脱敏与权限隔离",
+      "kind": "AUTH",
+      "seq": null,
+      "scenarios": [
+        "V28",
+        "V29"
+      ],
+      "decisions": [
+        "D-U27"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "BUYER_EXISTING",
+        "SELLER",
+        "MERCHANT_A"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-017",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-037",
+        "AG-039",
+        "AG-040",
+        "AG-044",
+        "AG-045",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-056",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG11-AC2-NEG",
+      "ac_id": "PB-AG11-AC2",
+      "pb": "PB-AG11",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "拦截 Prompt 注入、索取密钥与代下单/改价/改库存指令（200 礼貌拒答且不调模型）",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V29"
+      ],
+      "decisions": [
+        "D-U27"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-017",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-037",
+        "AG-039",
+        "AG-040",
+        "AG-044",
+        "AG-045",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-056",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG11-AC3-PERSIST",
+      "ac_id": "PB-AG11-AC3",
+      "pb": "PB-AG11",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "事实隔离、不足不虚构、输出核验与五大核心业务表零写入验证",
+      "kind": "PERSIST",
+      "seq": null,
+      "scenarios": [
+        "V28",
+        "V29"
+      ],
+      "decisions": [
+        "D-U27"
+      ],
+      "external_deps": [
+        "E-04"
+      ],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL",
+        "真实模型"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-017",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-037",
+        "AG-039",
+        "AG-040",
+        "AG-044",
+        "AG-045",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-056",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG12-AC1-POS",
+      "ac_id": "PB-AG12-AC1",
+      "pb": "PB-AG12",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "课程官方 3 类深度咨询（定制、售后、规格细节）真模型调用与事实核对",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V28",
+        "V30"
+      ],
+      "decisions": [
+        "D-U17",
+        "D-U18"
+      ],
+      "external_deps": [
+        "E-04",
+        "E-05"
+      ],
+      "fixtures": [
+        "MERCHANT_A",
+        "P-CUSTOM",
+        "P-VAR-BLK",
+        "P-VAR-WHT"
+      ],
+      "required_messages": [
+        "需回 Web 端下单"
+      ],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL",
+        "真实模型"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-017",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-042",
+        "AG-043",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-057",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG12-AC2-NEG",
+      "ac_id": "PB-AG12-AC2",
+      "pb": "PB-AG12",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "DeepSeek 超时/429/5xx 与事实核验失败确定性降级返 200 且端到端 ≤10s",
+      "kind": "NEG",
+      "seq": null,
+      "scenarios": [
+        "V29"
+      ],
+      "decisions": [
+        "D-U17",
+        "D-U27"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "SELLER",
+        "P-STD-10"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "Mock",
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-017",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-042",
+        "AG-043",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-057",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG12-AC2-PERSIST",
+      "ac_id": "PB-AG12-AC2",
+      "pb": "PB-AG12",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "Chat 审计日志字段完整且全链路零明文密钥与隐私泄露",
+      "kind": "PERSIST",
+      "seq": null,
+      "scenarios": [
+        "V29",
+        "V30"
+      ],
+      "decisions": [
+        "D-U27",
+        "D-U28"
+      ],
+      "external_deps": [],
+      "fixtures": [
+        "MERCHANT_A",
+        "SELLER"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-017",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-042",
+        "AG-043",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-057",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    },
+    {
+      "case_id": "PB-AG12-AC3-POS",
+      "ac_id": "PB-AG12-AC3",
+      "pb": "PB-AG12",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "title": "组内 8 类 32 题评测回归、P95/检索/模型预算与卖家沙箱面板核验",
+      "kind": "POS",
+      "seq": null,
+      "scenarios": [
+        "V30"
+      ],
+      "decisions": [
+        "D-U18",
+        "D-U27"
+      ],
+      "external_deps": [
+        "E-04"
+      ],
+      "fixtures": [
+        "MERCHANT_A",
+        "SELLER"
+      ],
+      "required_messages": [],
+      "forbidden": [
+        "失败",
+        "支付已取消",
+        "订单已有售后记录，不可取消",
+        "商家点击交易完成",
+        "线下付款",
+        "当面交付"
+      ],
+      "status": "待执行",
+      "evidence": [
+        "真实 HTTP",
+        "真实 MySQL",
+        "真实模型"
+      ],
+      "impl_tasks": [
+        "AG-000",
+        "AG-001",
+        "AG-017",
+        "AG-020",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-042",
+        "AG-043",
+        "AG-046",
+        "AG-047"
+      ],
+      "test_tasks": [
+        "AG-048",
+        "AG-057",
+        "AG-063",
+        "AG-058",
+        "AG-059"
+      ]
+    }
+  ]
+}

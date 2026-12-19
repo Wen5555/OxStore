@@ -27,6 +27,14 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findAllByStatusOrderByPublishedAtDescIdDesc(ProductStatus status, Pageable pageable);
 
     @EntityGraph(attributePaths = {"category", "images"})
+    @Query("select p from Product p where p.status = :status and p.sellingMode = :sellingMode "
+            + "and p.stock > :zeroStock order by p.id asc")
+    Page<Product> findAgentFeed(@Param("status") ProductStatus status,
+                                @Param("sellingMode") com.team.shop.domain.SellingMode sellingMode,
+                                @Param("zeroStock") java.math.BigInteger zeroStock,
+                                Pageable pageable);
+
+    @EntityGraph(attributePaths = {"category", "images"})
     List<Product> findAllByStatusOrderByPublishedAtDescIdDesc(ProductStatus status);
 
     @EntityGraph(attributePaths = {"category", "images"})
