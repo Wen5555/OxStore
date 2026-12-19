@@ -171,7 +171,7 @@ class ChallengeCRepositoryTest {
         orders.saveAndFlush(new ShopOrder(UUID.randomUUID().toString(), c, new BigDecimal("1.00"), T0)); // contract B
         clear();
 
-        List<Long> ids = orders.findDueUnpaidOrderIds(ContractVersion.C,
+        List<Long> ids = orders.findDueUnpaidOrderIds(Set.of(ContractVersion.C),
                 Set.of(OrderStatus.PLACED, OrderStatus.PENDING_PAYMENT), T0.plusHours(24), PageRequest.of(0, 50));
         assertEquals(List.of(due.getId()), ids);
         assertFalse(ids.contains(fresh.getId()));
