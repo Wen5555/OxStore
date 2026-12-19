@@ -3,6 +3,7 @@ package com.team.shop.config;
 import com.team.shop.security.JwtAuthFilter;
 import com.team.shop.agent.AgentIdempotencyFilter;
 import com.team.shop.agent.AgentSecurityFilter;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.core.annotation.Order;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,6 +43,22 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    // The Agent filters run inside agentFilterChain only. Without these, Spring Boot would also register every
+    // Filter bean in the servlet container (a second, redundant pass over every request).
+    @Bean
+    public FilterRegistrationBean<AgentSecurityFilter> agentSecurityFilterRegistration(AgentSecurityFilter filter) {
+        FilterRegistrationBean<AgentSecurityFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<AgentIdempotencyFilter> agentIdempotencyFilterRegistration(AgentIdempotencyFilter filter) {
+        FilterRegistrationBean<AgentIdempotencyFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean

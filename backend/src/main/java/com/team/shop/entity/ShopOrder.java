@@ -4,6 +4,7 @@ import com.team.shop.domain.ContractVersion;
 import com.team.shop.domain.OrderCancelledBy;
 import com.team.shop.domain.OrderStatus;
 import com.team.shop.entity.converter.MoneyStringConverter;
+import com.team.shop.exception.BizException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -80,7 +81,7 @@ public class ShopOrder {
     @Column(nullable = false)
     private long version;
 
-    /** 契约版本：B 为迁移前历史订单（只读），C 为挑战 C 起新建订单；创建后不可改（触发器兜底） */
+    /** 契约版本：B 为迁移前历史订单（只读），C 为挑战 C 起新建的 Web 订单，A 为 Agent 结算订单；创建后不可改（触发器兜底） */
     @Enumerated(EnumType.STRING) @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "contract_version", nullable = false, updatable = false, length = 1, columnDefinition = "CHAR(1)")
     private ContractVersion contractVersion = ContractVersion.B;
@@ -93,7 +94,7 @@ public class ShopOrder {
     @Column(name = "active_payment_attempt_id")
     private Long activePaymentAttemptId;
 
-    /** 固化的收货地址；C 订单必有，B 订单为 null */
+    /** 固化的收货地址；C 订单必有，B 订单为 null，A 订单可为 null（发货前补一次） */
     @Embedded
     private OrderDeliveryAddress deliveryAddress;
 
@@ -133,6 +134,47 @@ public class ShopOrder {
         return order;
     }
 
+    /**
+     * 创建 <b>Agent 订单</b>（契约 A，V12）：由唯一的结算会话生成，生命周期同挑战 C。收货地址可以为 null
+     * （下单时平台没给地址），之后用 {@link #supplyDeliveryAddress} 补一次；发货前必须补齐。
+     * 与 {@link #createChallengeC} 一样，调用方在同一建单事务内立即转 PENDING_PAYMENT。
+     */
+    public static ShopOrder createAgentOrder(String orderNo, Customer customer, BigDecimal totalAmount,
+                                             LocalDateTime createdAt, Long checkoutSessionId,
+                                             OrderDeliveryAddress deliveryAddress) {
+        if (checkoutSessionId == null) throw new IllegalArgumentException("an Agent order needs its checkout session");
+        ShopOrder order = new ShopOrder(orderNo, customer, totalAmount, createdAt);
+        order.contractVersion = ContractVersion.A;
+        order.checkoutSessionId = checkoutSessionId;
+        order.deliveryAddress = deliveryAddress;
+        return order;
+    }
+
+    /**
+     * 给没有地址的 Agent 订单补一次完整地址（收件人、电话、详细地址必填，省市区可空）。订单已发货、完成、取消，
+     * 或已经有地址时拒绝；数据库触发器与 CHECK 同样拒绝。调用方应先锁订单行（与发货同一把锁）。
+     */
+    public void supplyDeliveryAddress(OrderDeliveryAddress address) {
+        if (contractVersion != ContractVersion.A) {
+            throw new com.team.shop.exception.StateConflictException("只有 Agent 订单可以补充收货地址");
+        }
+        if (deliveryAddress != null) {
+            throw new com.team.shop.exception.StateConflictException("收货地址已提交，不可修改");
+        }
+        if (status == OrderStatus.SHIPPED || status == OrderStatus.COMPLETED || status == OrderStatus.CANCELLED) {
+            throw new com.team.shop.exception.StateConflictException("订单已发货、完成或取消，不能再补充收货地址");
+        }
+        if (address == null || isBlank(address.getRecipient()) || isBlank(address.getPhone()) || isBlank(address.getDetail())
+                || (address.getRegion() != null && address.getRegion().isBlank())) {
+            throw new BizException("请填写完整的收货地址（收件人、电话、详细地址）。");
+        }
+        this.deliveryAddress = address;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
     /** 追加一条不可变明细快照；同单同商品只能有一条（数据库唯一约束兜底）。 */
     public OrderItem addItem(Product product, String productName, BigDecimal unitPrice,
                              BigInteger quantity, BigDecimal lineAmount) {
@@ -169,7 +211,10 @@ public class ShopOrder {
         return createdAt.plusHours(24);
     }
 
-    public boolean isChallengeC() { return contractVersion == ContractVersion.C; }
+    /** 是否走挑战 C 的订单生命周期：C 与 Agent 的 A 都是，只有迁移前的历史 B 订单不是（只读）。 */
+    public boolean isChallengeC() { return contractVersion != ContractVersion.B; }
+
+    public boolean isAgent() { return contractVersion == ContractVersion.A; }
 
     public Long getId() { return id; }
 

@@ -20,7 +20,8 @@ What it proves (MySQL only, H2 is never used):
 
 The V10 baseline is read with `git show` from a pinned commit (--v10-ref). It is a DB-layer check by R5, not the
 independent R2 acceptance; it does not cover the Java services (see AgentCheckoutIdempotencyRepositoryTest for H2).
-Contract version 'A' for Agent orders is not part of V11, so the order rows used here are contract C.
+Orders linked to a session are Agent orders (contract A, added by V12); the upgraded database is taken to V12 as well so it
+is compared with the latest schema.sql.
 """
 from __future__ import annotations
 
@@ -34,6 +35,9 @@ from typing import Optional, Tuple  # noqa: F401
 from verify_agent_v10_database import Server, Run, git_show, ROOT, SCHEMA_PATH, CHK, DUP, SIGNAL
 
 V11_FILE = ROOT / "backend/src/main/resources/db/migrations/V11__agent_idempotency_checkout.sql"
+# schema.sql is always the latest version, so the upgraded database is brought to the same version: V11, then V12 (which
+# adds contract A and the rule that an order has a session if and only if it is an Agent order).
+V12_FILE = ROOT / "backend/src/main/resources/db/migrations/V12__agent_order_contract_a.sql"
 NEW_TABLES = ("agent_checkout_session", "agent_idempotency_record")
 NEW_TRIGGERS = ("trg_agent_session_insert", "trg_agent_session_update", "trg_agent_session_after_update",
                 "trg_agent_session_delete", "trg_agent_idem_insert", "trg_agent_idem_update", "trg_agent_idem_delete",
@@ -83,9 +87,13 @@ def legacy_order_sql(n):
 
 
 def order_sql(n, session="NULL"):
+    """A Web order (contract C, with an address) without a session; an Agent order (contract A) with one."""
+    if session == "NULL":
+        return ("INSERT INTO shop_order(order_no,customer_id,status,total_amount,created_at,contract_version,"
+                "delivery_recipient,delivery_phone,delivery_detail) VALUES "
+                f"('{uu(n)}',1,'PENDING_PAYMENT','39.98',NOW(6),'C','张三','13800000001','某路1号')")
     return ("INSERT INTO shop_order(order_no,customer_id,status,total_amount,created_at,contract_version,"
-            "delivery_recipient,delivery_phone,delivery_detail,checkout_session_id) VALUES "
-            f"('{uu(n)}',1,'PENDING_PAYMENT','39.98',NOW(6),'C','张三','13800000001','某路1号',{session})")
+            f"checkout_session_id) VALUES ('{uu(n)}',1,'PENDING_PAYMENT','39.98',NOW(6),'A',{session})")
 
 
 def session_sql(public_id, merchant="m1", lines=LINES, total=3998, extra: Optional[Tuple[str, str]] = None):
@@ -124,6 +132,7 @@ def verify(args):
         server.run(up, legacy_order_sql(1) + ";" + legacy_order_sql(2))
         before = server.query(up, f"SELECT {ORDER_OLD_COLUMNS} FROM shop_order ORDER BY id")
         server.run(up, v11)
+        server.run(up, V12_FILE.read_text(encoding="utf-8"))
         after = server.query(up, f"SELECT {ORDER_OLD_COLUMNS} FROM shop_order ORDER BY id")
         run.check("upgrade: existing orders byte-identical, session link NULL",
                   before == after and server.query(up, "SELECT COUNT(*), COUNT(checkout_session_id) FROM shop_order") == "2\t0")

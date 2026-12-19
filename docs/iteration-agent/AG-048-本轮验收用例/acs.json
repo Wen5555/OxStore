@@ -1,0 +1,313 @@
+{
+  "source": [
+    "docs/iteration-agent/agent-backlog.md",
+    "docs/iteration-agent/agent-srs.md §5 / §7",
+    "docs/iteration-agent/agent-ac-clarifications.md",
+    "docs/iteration-agent/AG-000-公共开发约定.md"
+  ],
+  "protocol_version": "2026-11-19",
+  "ac_count": 43,
+  "acs": [
+    {
+      "ac_id": "PB-AG01-AC1",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "阶段 1 必做 `GET /.well-known/acp.json`。检查协议名、版本、服务和端点；`capabilities`、`transports` 枚举由团队自定，业务路径可自定义，发现、登记和部署三者一致。"
+    },
+    {
+      "ac_id": "PB-AG01-AC2",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "Feed、Cart、Checkout 共用学生生成的商户 Bearer key，无硬性格式或强制轮换；Chat 可单独配置，本组与发现文档也共用。缺失或错误返回 `401 UNAUTHORIZED`。`buyer` 不是鉴权凭证。"
+    },
+    {
+      "ac_id": "PB-AG01-AC3",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "所有接口缺失或错传 `API-Version: 2026-11-19` 均返回 `400 INVALID_PARAMS`，`param` 精确为 `$.headers.API-Version`。"
+    },
+    {
+      "ac_id": "PB-AG01-AC4",
+      "pb": "PB-AG01",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "平台接口公网可达，课程建议 HTTPS、接受自签，本组使用可信 CA。未完成阶段 URL 可留空。测试连接只验证可达性和响应格式，不创建真实订单、不扣库存；通过后提交接入。"
+    },
+    {
+      "ac_id": "PB-AG02-AC1",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "text": "所有 POST（含 Chat）携带 UUID v4 `Idempotency-Key`，长度 ≤255。本组非法键返 `400 INVALID_PARAMS`，`param=$.headers.Idempotency-Key`；GET 和 PUT 无此要求。"
+    },
+    {
+      "ac_id": "PB-AG02-AC2",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "text": "商户、方法、资源路径和 key 联合隔离；同键跨接口互不干扰。同键同体成功重放返回原响应和 `Idempotent-Replayed: true`，不再建车、建会话、下单或调用模型。并发首写串行，成功回执与业务写入同事务。"
+    },
+    {
+      "ac_id": "PB-AG02-AC3",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "text": "会话关联缓存至少保留至会话终态。本组终态后再保留 24h，其他无关联会话的成功回执保留 24h；4xx/5xx 不缓存。会话超过 24h 尚在进行时，重试创建仍返回原会话。"
+    },
+    {
+      "ac_id": "PB-AG02-AC4",
+      "pb": "PB-AG02",
+      "stage": "阶段 1（贯穿 1～4）",
+      "gate": "G1 / AG-060、G3 / AG-062",
+      "text": "通常返回 `type/code/message/param` 四字段错误。本组有效同键异体若为已成功下单请求，按 PB-AG08 返回 409 和原订单；其余返回 400，不覆盖原回执。"
+    },
+    {
+      "ac_id": "PB-AG03-AC1",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "每个可直接购买的变体有独立全局唯一 `id`，数字或字符串均可，结算据此引用。`sku` 对协议可选，本组为每个商品维护唯一 SKU。同款商品在 Web 可按独立行展示。"
+    },
+    {
+      "ac_id": "PB-AG03-AC2",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "V10 扩展 `product` 的 SKU、SPU 分组、扁平 `attributes_json`、更新时间和定制标记。迁移已有商品，卖家可通过轻量表单维护并预览 Feed，不影响 Web 原有交易。"
+    },
+    {
+      "ac_id": "PB-AG03-AC3",
+      "pb": "PB-AG03",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "自由图案、刻字等定制品仍进 Feed，在 `description` 或 `attributes` 标注“需回 Web 端下单”，不得伪造可通过 `{id, quantity}` 指定自由参数的变体。"
+    },
+    {
+      "ac_id": "PB-AG04-AC1",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "`GET /api/agent/feed` 仅 `page/size` 分页，默认 1/50，size 上限 100，无关键词搜索和额外过滤。按 ID 稳定排序。本组非法参数返 400，超末页返 200、`products: []` 和真实 `total/page/size`。"
+    },
+    {
+      "ac_id": "PB-AG04-AC2",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "售罄可展示真实 `stock=0` 或排除；本组输出 `ONLINE` 且 `FIXED_PRICE` 且 `stock>0` 的商品，包括定制品，排除下架与拍卖商品。"
+    },
+    {
+      "ac_id": "PB-AG04-AC3",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "价格精确转为整数分，库存真实非负，名称和描述真实、描述去 HTML，图片可从公网直接通过 HTTPS 访问，时间为 ISO 8601 UTC。可选字段无内容时本组采用空字符串、空数组或空对象。"
+    },
+    {
+      "ac_id": "PB-AG04-AC4",
+      "pb": "PB-AG04",
+      "stage": "阶段 1",
+      "gate": "G1 / AG-060",
+      "text": "核对平台同步后的 ID、名称、价格、库存和变体。商品售罄后再次拉取，本组不再返回该条。"
+    },
+    {
+      "ac_id": "PB-AG05-AC1",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "text": "`POST /carts` 返 201，`GET /carts/{id}`、`PUT /carts/{id}` 和 `POST /carts/{id}/cancel` 成功返 200。Cart 和 Checkout 统一 `buyer: {id?, name?, email?, phone?}`，四字段均可选。使用嵌套 `item`、行与整车 `totals[].type/amount`，重算实时估价。"
+    },
+    {
+      "ac_id": "PB-AG05-AC2",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "text": "本组方案 B：创建非空，逐行只接受 `{id, quantity}`。重复 ID、非正整数或自由定制品返 400，不存在返 404，下架或超库存返 409。任一失败原车不变；不锁库存、不扣库存、不支付。"
+    },
+    {
+      "ac_id": "PB-AG05-AC3",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "text": "PUT 全量替换并允许空数组清空。`expires_at` 可选，本组实现创建后 24h 过期，成功 PUT 续期 24h。"
+    },
+    {
+      "ac_id": "PB-AG05-AC4",
+      "pb": "PB-AG05",
+      "stage": "阶段 2",
+      "gate": "G2 / AG-061",
+      "text": "取消返回取消前最终快照。取消或过期后再次访问（非成功重放）返回 `404 CART_NOT_FOUND`。"
+    },
+    {
+      "ac_id": "PB-AG06-AC1",
+      "pb": "PB-AG06",
+      "stage": "阶段 2（P1 选做）",
+      "gate": "G2 / AG-061",
+      "text": "本组选择返回 `continue_url`，仅展示清单与估价，不展示他人顾客信息。失效时提示过期或已取消。"
+    },
+    {
+      "ac_id": "PB-AG06-AC2",
+      "pb": "PB-AG06",
+      "stage": "阶段 2（P1 选做）",
+      "gate": "G2 / AG-061",
+      "text": "导入须登录并只写本人 Web 购物车；超库存提示，原 ACP 车不变。Web 建车、Agent 接手结算是可选演示能力，不单独验收计分。"
+    },
+    {
+      "ac_id": "PB-AG07-AC1",
+      "pb": "PB-AG07",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "`POST /checkout_sessions` 返 201 `in_progress`，`POST /checkout_sessions/{id}` 和 GET 查询返 200。允许省略 buyer，均不要求 `id/name/email/phone` 四项齐全。本组更新全量替换明细，未传的顾客字段沿用会话值。"
+    },
+    {
+      "ac_id": "PB-AG07-AC2",
+      "pb": "PB-AG07",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "明细非空、无重复、数量正整数，禁止自由定制；只读校验存在、可售及库存，保存单价快照。创建和更新不改库存、不预占。成功响应含 `id/status/currency/line_items/totals/messages/links`，明细使用 `unit_price/line_total`，金额单位分。"
+    },
+    {
+      "ac_id": "PB-AG07-AC3",
+      "pb": "PB-AG07",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "不存在返回 `404 SESSION_NOT_FOUND`；本组终态更新返回 `405 INVALID_PARAMS`。取消错误由 PB-AG09 单独规定。"
+    },
+    {
+      "ac_id": "PB-AG08-AC1",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "平台在下单前询问手机号和收货地址。`POST /checkout_sessions/{id}/complete` 用 `buyer.phone`，省略时本组复用会话手机号；均无有效号码则返回 `400 INVALID_PARAMS` 提示补全，不拿收件电话、姓名、邮箱或平台 ID 代替。已注册复用，未注册自动建号（用户名为手机号、随机初始密码，仅存哈希）。订单必须归属注册账号。"
+    },
+    {
+      "ac_id": "PB-AG08-AC2",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "可选 `shipping_address: {recipient, phone, address}` 有效则固化收货快照，无需回填；省略仍可下单、支付。本组已传但无效返回 400。发货前校验见 PB-AG09。"
+    },
+    {
+      "ac_id": "PB-AG08-AC3",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "事务按回执、会话、手机号与顾客、商品 ID 升序加锁；全部行通过才直接扣减 `product.stock`，不使用 `reserved_stock` 预占。缺货整单返 `409 STOCK_NOT_ENOUGH`，指出商品及原行下标，不产生订单或部分扣减，会话保持 `in_progress`，允许改量重试。改价按组内规则退回重新确认。"
+    },
+    {
+      "ac_id": "PB-AG08-AC4",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "成功返 200、会话 `completed`、原协议 4.4 `order` 对象（`id/checkout_session_id/permalink_url`）；商城订单为 `PENDING_PAYMENT` 待支付。待支付满 24h 未付，自动取消并回补 `product.stock` 一次，不回退会话。"
+    },
+    {
+      "ac_id": "PB-AG08-AC5",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "同键同体有效重放返回原 200。本组对已下单的异键重复、同键异体、并发败者返回 `409 request_not_idempotent / ORDER_ALREADY_EXISTS`，在 `order` 中返回原订单对象，附 `Idempotent-Replayed: true`。回执清理后仍不得重复建单。"
+    },
+    {
+      "ac_id": "PB-AG08-AC6",
+      "pb": "PB-AG08",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "分别以同键和异键发起 10 线程压测，检查会话关联订单数 1、库存差等于购买量。不同会话同手机号与首次 Web 登录并发时仅一账号；历史重号或用户名冲突需人工核实，禁止错绑。"
+    },
+    {
+      "ac_id": "PB-AG09-AC1",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "`POST /checkout_sessions/{id}/cancel` 不存在返 404，进行中返 200、状态 `canceled`，不扣库、不建单。新请求取消 `completed/canceled` 均返 `405 invalid_request / SESSION_NOT_CANCELABLE`，不改变订单或库存。同键同体成功重放优先。"
+    },
+    {
+      "ac_id": "PB-AG09-AC2",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "保留用户名密码登录，新增手机号验证码登录。成功验码后未注册则按 PB-AG08 规则自动建号，已有账号直接复用，首次可引导设置或重置密码；失败不建号、不登录。未登录访问链接先登录，非本人 403。"
+    },
+    {
+      "ac_id": "PB-AG09-AC3",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "本人可在发货前为缺址订单补地址，待支付和已支付均允许。缺地址可付款、确认、备货，但无有效地址严禁发货；本组发货返回 `409 ADDRESS_REQUIRED`，订单仍为备货完成，无运单。补齐后发货成功，已发货或已取消不能再补。"
+    },
+    {
+      "ac_id": "PB-AG09-AC4",
+      "pb": "PB-AG09",
+      "stage": "阶段 3",
+      "gate": "G3 / AG-062",
+      "text": "按挑战 C 七态完成客户下单、待支付、已支付、商家确认、备货完成、开始发货、交易完成。模拟支付、退款、物流和按商品行售后走原 Web，不新建 ACP 售后接口。回归既有 B/C 订单及超时取消。"
+    },
+    {
+      "ac_id": "PB-AG10-AC1",
+      "pb": "PB-AG10",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "text": "`POST /api/agent/chat` 输入 `session_id`、`question` 和可选 `context`（`product_id/history`）。本组缺失必填值、问题空白或超 2000 字符返回 400。正常响应 `answer`；可选 `products` 只表示回答涉及的商品，本组无关联时返 `[]`。"
+    },
+    {
+      "ac_id": "PB-AG10-AC2",
+      "pb": "PB-AG10",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "text": "实际接入国产大模型，本组使用 DeepSeek，学生自行申请模型密钥，不与商户密钥混用。纯规则或纯检索不能通过阶段 4。可用 RAG 和只读工具增强。"
+    },
+    {
+      "ac_id": "PB-AG10-AC3",
+      "pb": "PB-AG10",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "text": "同键同体重放不重复调用；同问换键重新读取商品、承运商和政策事实，正常咨询实际调用模型。推荐定制品时须引导回 Web 定制下单。"
+    },
+    {
+      "ac_id": "PB-AG11-AC1",
+      "pb": "PB-AG11",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "text": "维护定制、材质工艺、配送、支付、售后五类知识。工具只读商品、商品搜索、政策与承运商；区分内部检索和对外分页 Feed。"
+    },
+    {
+      "ac_id": "PB-AG11-AC2",
+      "pb": "PB-AG11",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "text": "拦截提示注入、索取密钥和代操作指令，礼貌拒答，不调用模型。商家智能体不得直接下单、改库存或价格。"
+    },
+    {
+      "ac_id": "PB-AG11-AC3",
+      "pb": "PB-AG11",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "text": "隔离问题与事实，资料不足明确说明，不虚构。核验价格、库存、政策及越权承诺；检查商品、订单、订单行、购物车、售后表均无写入。"
+    },
+    {
+      "ac_id": "PB-AG12-AC1",
+      "pb": "PB-AG12",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "text": "课程验收为正确回答 3 类深度咨询：定制、售后、规格细节。按真实商品和政策核对答案，并核查真实模型调用，不能用模板替代。"
+    },
+    {
+      "ac_id": "PB-AG12-AC2",
+      "pb": "PB-AG12",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "text": "10 秒为课程建议值。本组目标 P95 ≤10 秒，检索 ≤800 ms、模型超时 7000 ms。超时、429、5xx 或核验失败按事实模板降级返 200，记录是否调用模型、模型名、耗时、用量、上游请求 ID 和拒答或降级标志，不记明文凭证。"
+    },
+    {
+      "ac_id": "PB-AG12-AC3",
+      "pb": "PB-AG12",
+      "stage": "阶段 4",
+      "gate": "G4 / AG-063",
+      "text": "组内另做 8 类 32 题，事实和拦截准确率 100%、综合 ≥90%，不充当课程评分标准。卖家可在沙箱核对真实调用与故障演练。"
+    }
+  ]
+}

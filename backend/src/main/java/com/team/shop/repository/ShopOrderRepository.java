@@ -30,13 +30,13 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, Long> {
     Optional<ShopOrder> findByIdForUpdate(@Param("id") Long id);
 
     /**
-     * 到期扫描候选（挑战 C）：契约 C、处于给定未付状态（PLACED/PENDING_PAYMENT）且 createdAt 不晚于 cutoff
-     * 的订单 ID，最早在前（走 idx_shop_order_status_time）。cutoff = 服务端当前时间 − 24 小时；
+     * 到期扫描候选（挑战 C 与 Agent）：给定契约（C、A，不含只读的历史 B）、处于给定未付状态（PLACED/PENDING_PAYMENT）
+     * 且 createdAt 不晚于 cutoff 的订单 ID，最早在前（走 idx_shop_order_status_time）。cutoff = 服务端当前时间 − 24 小时；
      * 只取 ID，调用方逐单开独立事务、锁内重读并按“已付则绝不取消”再判定，不整批长事务锁客户。
      */
-    @Query("select o.id from ShopOrder o where o.contractVersion = :contract and o.status in :statuses "
+    @Query("select o.id from ShopOrder o where o.contractVersion in :contracts and o.status in :statuses "
             + "and o.createdAt <= :cutoff order by o.createdAt asc, o.id asc")
-    List<Long> findDueUnpaidOrderIds(@Param("contract") ContractVersion contract,
+    List<Long> findDueUnpaidOrderIds(@Param("contracts") Collection<ContractVersion> contracts,
                                      @Param("statuses") Collection<OrderStatus> statuses,
                                      @Param("cutoff") LocalDateTime cutoff, Pageable pageable);
 
