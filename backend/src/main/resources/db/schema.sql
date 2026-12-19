@@ -313,19 +313,21 @@ CREATE TABLE shop_order (
         total_amount NOT REGEXP '[^0-9.]' AND total_amount REGEXP '^[0-9]+[.][0-9]{2}$' AND
         (total_amount NOT LIKE '0%' OR total_amount LIKE '0.%')),
     CONSTRAINT chk_shop_order_contract CHECK (
-          contract_version IN ('B', 'C') AND
-          (contract_version = 'C' OR status IN ('PLACED', 'CONFIRMED', 'PREPARED', 'SHIPPED', 'COMPLETED', 'CANCELLED'))),
+          contract_version IN ('A', 'B', 'C') AND
+          (contract_version <> 'B' OR status IN ('PLACED', 'CONFIRMED', 'PREPARED', 'SHIPPED', 'COMPLETED', 'CANCELLED'))),
     CONSTRAINT chk_shop_order_delivery CHECK (
-          (contract_version = 'C' AND
+          (contract_version IN ('A', 'C') AND
            delivery_recipient IS NOT NULL AND CHAR_LENGTH(TRIM(delivery_recipient)) > 0 AND
            delivery_phone IS NOT NULL AND CHAR_LENGTH(TRIM(delivery_phone)) > 0 AND
            delivery_detail IS NOT NULL AND CHAR_LENGTH(TRIM(delivery_detail)) > 0 AND
            (delivery_region IS NULL OR CHAR_LENGTH(TRIM(delivery_region)) > 0)) OR
           (contract_version = 'B' AND delivery_recipient IS NULL AND delivery_phone IS NULL AND
-           delivery_region IS NULL AND delivery_detail IS NULL)),
+           delivery_region IS NULL AND delivery_detail IS NULL) OR
+          (contract_version = 'A' AND status NOT IN ('SHIPPED', 'COMPLETED') AND delivery_recipient IS NULL AND
+           delivery_phone IS NULL AND delivery_region IS NULL AND delivery_detail IS NULL)),
     CONSTRAINT chk_shop_order_paid CHECK (
           (contract_version = 'B' AND paid_at IS NULL AND active_payment_attempt_id IS NULL) OR
-          (contract_version = 'C' AND
+          (contract_version IN ('A', 'C') AND
            ((status IN ('PLACED', 'PENDING_PAYMENT') AND paid_at IS NULL) OR
             (status IN ('PAID', 'CONFIRMED', 'PREPARED', 'SHIPPED', 'COMPLETED') AND paid_at IS NOT NULL) OR
             status = 'CANCELLED') AND
@@ -334,7 +336,7 @@ CREATE TABLE shop_order (
           (status = 'CANCELLED' AND cancelled_by IS NOT NULL AND cancelled_by IN ('CUSTOMER', 'SELLER', 'SYSTEM') AND
            cancelled_at IS NOT NULL AND cancelled_at >= created_at AND
            (cancelled_by <> 'SYSTEM' OR
-            (contract_version = 'C' AND paid_at IS NULL AND cancelled_at >= created_at + INTERVAL 24 HOUR))) OR
+            (contract_version IN ('A', 'C') AND paid_at IS NULL AND cancelled_at >= created_at + INTERVAL 24 HOUR))) OR
           (status <> 'CANCELLED' AND cancelled_by IS NULL AND cancelled_at IS NULL AND cancel_reason IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -733,9 +735,16 @@ BEGIN
      OR NEW.total_amount <> OLD.total_amount OR NEW.created_at <> OLD.created_at THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'order identity, owner, total and creation time are immutable';
   END IF;
-  IF NEW.contract_version <> OLD.contract_version
-     OR NOT (NEW.delivery_recipient <=> OLD.delivery_recipient) OR NOT (NEW.delivery_phone <=> OLD.delivery_phone)
-     OR NOT (NEW.delivery_region <=> OLD.delivery_region) OR NOT (NEW.delivery_detail <=> OLD.delivery_detail) THEN
+  IF NEW.contract_version <> OLD.contract_version THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'order contract version and delivery address are immutable';
+  END IF;
+  -- The delivery address never changes, with one exception (V12): an Agent order created without an address may be
+  -- given one, once, until it ships or ends. chk_shop_order_delivery then requires the new address to be complete.
+  IF (NOT (NEW.delivery_recipient <=> OLD.delivery_recipient) OR NOT (NEW.delivery_phone <=> OLD.delivery_phone)
+      OR NOT (NEW.delivery_region <=> OLD.delivery_region) OR NOT (NEW.delivery_detail <=> OLD.delivery_detail))
+     AND NOT (OLD.contract_version = 'A' AND OLD.delivery_recipient IS NULL AND OLD.delivery_phone IS NULL
+              AND OLD.delivery_region IS NULL AND OLD.delivery_detail IS NULL
+              AND OLD.status NOT IN ('SHIPPED', 'COMPLETED', 'CANCELLED')) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'order contract version and delivery address are immutable';
   END IF;
   IF OLD.paid_at IS NOT NULL AND NOT (NEW.paid_at <=> OLD.paid_at) THEN
@@ -809,8 +818,8 @@ BEGIN
   SELECT total_amount, created_at, contract_version INTO o_total, o_created, o_contract
     FROM shop_order WHERE id = NEW.order_id;
   SELECT order_id, method INTO a_order, a_method FROM payment_attempt WHERE id = NEW.attempt_id;
-  IF o_contract IS NULL OR o_contract <> 'C' THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'payments exist only for challenge-C orders';
+  IF o_contract IS NULL OR o_contract NOT IN ('A', 'C') THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'payments exist only for challenge-C and Agent orders';
   END IF;
   IF a_order IS NULL OR a_order <> NEW.order_id OR a_method <> NEW.method THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'payment success must match its attempt order and method';
@@ -841,8 +850,8 @@ BEGIN
   DECLARE o_contract CHAR(1);
   DECLARE s_order BIGINT;
   SELECT total_amount, contract_version INTO o_total, o_contract FROM shop_order WHERE id = NEW.order_id;
-  IF o_contract IS NULL OR o_contract <> 'C' THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refunds exist only for challenge-C orders';
+  IF o_contract IS NULL OR o_contract NOT IN ('A', 'C') THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refunds exist only for challenge-C and Agent orders';
   END IF;
   IF NEW.source_type = 'CANCELLATION' AND NEW.amount <> o_total THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cancellation refund must equal the order total';
@@ -899,8 +908,8 @@ BEGIN
   IF o_customer IS NULL OR o_customer <> NEW.customer_id THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'after-sale applicant must own the order';
   END IF;
-  IF o_contract <> 'C' THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'after-sale applies to challenge-C orders only';
+  IF o_contract IS NULL OR o_contract NOT IN ('A', 'C') THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'after-sale applies to challenge-C and Agent orders only';
   END IF;
   IF NOT (CHAR_LENGTH(NEW.quantity) < CHAR_LENGTH(i_quantity) OR
           (CHAR_LENGTH(NEW.quantity) = CHAR_LENGTH(i_quantity) AND NEW.quantity <= i_quantity)) THEN
@@ -1125,3 +1134,10 @@ BEGIN
   END IF;
 END//
 DELIMITER ;
+
+-- ======================= Agent+ order contract 'A' (V12, AG-V12) =======================
+-- Contract version A is an order created by an Agent checkout: it has the challenge-C lifecycle (payment, 24 h expiry,
+-- cancellation, refund, after-sale) but may be created WITHOUT a delivery address. It must come from exactly one checkout
+-- session and Web orders must not have one. The address checks, guard trigger and payment/refund/after-sale triggers
+-- above already accept A. The address may be supplied once before shipping and is required to ship or complete.
+ALTER TABLE shop_order ADD CONSTRAINT chk_shop_order_agent CHECK ((contract_version = 'A') = (checkout_session_id IS NOT NULL));
