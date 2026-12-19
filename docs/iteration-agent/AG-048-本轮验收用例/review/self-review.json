@@ -1,0 +1,27 @@
+{
+  "ac_count": 43,
+  "case_count": 82,
+  "scenarios_covered": [
+    "REG-A-01",
+    "REG-C-01",
+    "REL-01",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "V29",
+    "V30"
+  ],
+  "decisions_covered_count": 30,
+  "chat_eval_questions": 32,
+  "errors": [],
+  "warnings": [],
+  "result": "PASS_STATIC_REVIEW",
+  "note": "PASS_STATIC_REVIEW ≠ business acceptance. All cases stay 待执行."
+}

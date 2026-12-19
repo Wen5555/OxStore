@@ -1,0 +1,404 @@
+{
+  "namespace": "AG048",
+  "protocol_version": "2026-11-19",
+  "safety": {
+    "require_db_name_prefix": [
+      "oxstore_ag048_",
+      "oxstore_test_"
+    ],
+    "product_name_prefix": "AG048-",
+    "sku_prefix": "AG048-SKU-",
+    "spu_prefix": "AG048-SPU-",
+    "username_prefix": "ag048_",
+    "phone_prefix": "138048",
+    "forbid_drop_database": true,
+    "forbid_truncate_without_namespace": true,
+    "forbid_secrets_in_repo": true
+  },
+  "merchants": {
+    "MERCHANT_A": {
+      "merchant_id_env": "AG048_MERCHANT_ID",
+      "default_merchant_id": "acp-platform",
+      "api_key_env": "AG048_MERCHANT_API_KEY",
+      "purpose": "主测试商户（发现/Feed/Cart/Checkout/Chat 共用 Bearer）"
+    },
+    "MERCHANT_B": {
+      "merchant_id_env": "AG048_MERCHANT_B_ID",
+      "default_merchant_id": "acp-platform-b",
+      "api_key_env": "AG048_MERCHANT_B_API_KEY",
+      "purpose": "跨商户同键隔离验证（PB-AG02-AC2 / D-U09）"
+    }
+  },
+  "accounts": {
+    "BUYER_EXISTING": {
+      "username": "ag048_buyer_exist",
+      "password": "AG048-BuyerExist-Pass9",
+      "phone": "13804801001",
+      "location": "测试交易点A",
+      "role": "CUSTOMER",
+      "purpose": "已注册账号（验证 complete 按 buyer.phone 复用、用户名密码与验证码双登录、permalink 权限）",
+      "login": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "username": "ag048_buyer_exist",
+          "password": "AG048-BuyerExist-Pass9"
+        }
+      },
+      "register": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "username": "ag048_buyer_exist",
+          "password": "AG048-BuyerExist-Pass9",
+          "phone": "13804801001",
+          "location": "测试交易点A"
+        }
+      }
+    },
+    "BUYER_OTHER": {
+      "username": "ag048_buyer_other",
+      "password": "AG048-BuyerOther-Pass9",
+      "phone": "13804801002",
+      "location": "测试交易点B",
+      "role": "CUSTOMER",
+      "purpose": "非本人越权对照账号（验证 permalink 403、continue_url 隔离、补址 403）",
+      "login": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "username": "ag048_buyer_other",
+          "password": "AG048-BuyerOther-Pass9"
+        }
+      },
+      "register": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "username": "ag048_buyer_other",
+          "password": "AG048-BuyerOther-Pass9",
+          "phone": "13804801002",
+          "location": "测试交易点B"
+        }
+      }
+    },
+    "BUYER_NEW_PHONE": {
+      "username": "13804809001",
+      "phone": "13804809001",
+      "pre_registered": false,
+      "role": "CUSTOMER",
+      "purpose": "未注册新手机号（验证 complete 自动建号、随机密码仅存哈希、随后 Web 验证码登录复用）"
+    },
+    "BUYER_OTP_NEW": {
+      "username": "13804809002",
+      "phone": "13804809002",
+      "pre_registered": false,
+      "role": "CUSTOMER",
+      "purpose": "独立 Web 首次手机号验证码登录自动建号（V26）"
+    },
+    "BUYER_CONCURRENT_PHONE": {
+      "username": "13804809901",
+      "phone": "13804809901",
+      "pre_registered": false,
+      "role": "CUSTOMER",
+      "purpose": "SEQ-AG04 并发下单 + Web 首次验证码登录唯一建号"
+    },
+    "BUYER_USERNAME_TAKEN": {
+      "username": "13804808888",
+      "password": "AG048-Conflict-Pass9",
+      "phone": "13804801099",
+      "location": "冲突测试点",
+      "role": "CUSTOMER",
+      "pre_registered": false,
+      "purpose": "用户名已占用新手机号 13804808888 但绑着另一手机号（验证 PB-AG08-AC6 / D-U01 冲突返 409 拒绝错绑）"
+    },
+    "SELLER": {
+      "username": "admin",
+      "password_env": "AG048_SELLER_PASSWORD",
+      "role": "SELLER",
+      "login": {
+        "method": "POST",
+        "path": "/api/admin/auth/login",
+        "body": {
+          "username": "admin",
+          "password": "${AG048_SELLER_PASSWORD}"
+        }
+      }
+    }
+  },
+  "products": {
+    "P-STD-10": {
+      "code": "P-STD-10",
+      "name": "AG048-标准保温杯-足库存10",
+      "sku": "AG048-SKU-STD10",
+      "spu_code": "AG048-SPU-MUG01",
+      "selling_mode": "FIXED_PRICE",
+      "price": "12.50",
+      "price_cents": 1250,
+      "stock": "10",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "requires_customization": false,
+      "attributes_json": {
+        "material": "316不锈钢",
+        "capacity": "500ml",
+        "color": "银色"
+      },
+      "description_html": "<p><strong>AG048标准保温杯</strong>，食品级316内胆，长效保温12小时。</p>",
+      "has_image": true,
+      "purpose": "Feed 标准化（整数分/去 HTML/HTTPS 图/UTC）、Cart/Checkout 主商品、10 线程同键并发与 Chat 实时改价改库存"
+    },
+    "P-VAR-BLK": {
+      "code": "P-VAR-BLK",
+      "name": "AG048-手工陶瓷马克杯-曜石黑350ml",
+      "sku": "AG048-SKU-CUP-BLK",
+      "spu_code": "AG048-SPU-CUP02",
+      "selling_mode": "FIXED_PRICE",
+      "price": "59.90",
+      "price_cents": 5990,
+      "stock": "8",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "requires_customization": false,
+      "attributes_json": {
+        "color": "曜石黑",
+        "capacity": "350ml",
+        "material": "景德镇高温白瓷",
+        "craft": "手工拉坯哑光釉"
+      },
+      "description_html": "<p>景德镇高温烧制，手工拉坯哑光黑釉，350ml日常容量。</p>",
+      "has_image": true,
+      "purpose": "同款 SPU 变体 A（独立 id/sku、单值 attributes_json、规格细节咨询与多品对比）"
+    },
+    "P-VAR-WHT": {
+      "code": "P-VAR-WHT",
+      "name": "AG048-手工陶瓷马克杯-月影白450ml",
+      "sku": "AG048-SKU-CUP-WHT",
+      "spu_code": "AG048-SPU-CUP02",
+      "selling_mode": "FIXED_PRICE",
+      "price": "69.90",
+      "price_cents": 6990,
+      "stock": "6",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "requires_customization": false,
+      "attributes_json": {
+        "color": "月影白",
+        "capacity": "450ml",
+        "material": "景德镇高温白瓷",
+        "craft": "手工拉坯亮面釉"
+      },
+      "description_html": "<p>景德镇高温烧制，月影白亮面釉，450ml大容量。</p>",
+      "has_image": true,
+      "purpose": "同款 SPU 变体 B（与 P-VAR-BLK 共享 spu_code，独立 id 与 SKU）"
+    },
+    "P-LOW-2": {
+      "code": "P-LOW-2",
+      "name": "AG048-低库存帆布袋-库存2",
+      "sku": "AG048-SKU-LOW2",
+      "spu_code": "AG048-SPU-BAG03",
+      "selling_mode": "FIXED_PRICE",
+      "price": "33.30",
+      "price_cents": 3330,
+      "stock": "2",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "requires_customization": false,
+      "attributes_json": {
+        "material": "16安纯棉帆布",
+        "size": "38x34cm"
+      },
+      "description_html": "<p>低库存测试商品，用于第二行缺货整单回滚、扣至0自动下架、24h超时回补自动上架与10线程异键压测。</p>",
+      "has_image": true,
+      "purpose": "第二行缺货整单回滚（V24）、10 线程异键竞争（SEQ-AG03）、反向锁序（SEQ-AG05）、24h 超时回补恢复（SEQ-AG08）"
+    },
+    "P-ZERO": {
+      "code": "P-ZERO",
+      "name": "AG048-零库存自动下架商品",
+      "sku": "AG048-SKU-ZERO",
+      "spu_code": "AG048-SPU-ZERO04",
+      "selling_mode": "FIXED_PRICE",
+      "price": "19.90",
+      "price_cents": 1990,
+      "stock": "0",
+      "status": "OFFLINE",
+      "offline_reason": "AUTO_ZERO",
+      "requires_customization": false,
+      "attributes_json": {
+        "material": "棉麻"
+      },
+      "description_html": "<p>售罄对照商品，应被本组 Feed 排除。</p>",
+      "has_image": true,
+      "purpose": "Feed 售罄排除（PB-AG04-AC2/AC4）、Cart/Checkout 409 STOCK_NOT_ENOUGH"
+    },
+    "P-OFF-M": {
+      "code": "P-OFF-M",
+      "name": "AG048-手动下架商品-库存5",
+      "sku": "AG048-SKU-OFFM",
+      "spu_code": "AG048-SPU-OFF05",
+      "selling_mode": "FIXED_PRICE",
+      "price": "25.00",
+      "price_cents": 2500,
+      "stock": "5",
+      "status": "OFFLINE",
+      "offline_reason": "MANUAL",
+      "requires_customization": false,
+      "attributes_json": {
+        "material": "胡桃木"
+      },
+      "description_html": "<p>人工下架对照商品。</p>",
+      "has_image": true,
+      "purpose": "Feed 下架排除、Cart/Checkout 409、回补不自动恢复对照"
+    },
+    "P-CUSTOM": {
+      "code": "P-CUSTOM",
+      "name": "AG048-专属激光刻字钢笔礼盒（自由定制）",
+      "sku": "AG048-SKU-CUSTOM",
+      "spu_code": "AG048-SPU-PEN06",
+      "selling_mode": "FIXED_PRICE",
+      "price": "199.00",
+      "price_cents": 19900,
+      "stock": "8",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "requires_customization": true,
+      "attributes_json": {
+        "material": "黄铜烤漆笔身",
+        "customization": "支持激光刻字（限12字），需回 Web 端下单"
+      },
+      "description_html": "<p>支持自由刻字与图案定制，下单前需确认排版。</p>",
+      "has_image": true,
+      "purpose": "自由定制商品：进入 Feed 且标注「需回 Web 端下单」，Cart/Checkout 返 400 INVALID_PARAMS，Chat 推荐时引导回 Web 端下单"
+    },
+    "P-NOIMG": {
+      "code": "P-NOIMG",
+      "name": "AG048-无图无属性可选字段对照",
+      "sku": "AG048-SKU-NOIMG",
+      "spu_code": "AG048-SPU-NOIMG07",
+      "selling_mode": "FIXED_PRICE",
+      "price": "9.99",
+      "price_cents": 999,
+      "stock": "3",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "requires_customization": false,
+      "attributes_json": {},
+      "description_html": "",
+      "has_image": false,
+      "purpose": "Feed 非核心字段不返 null：images=[]、attributes={}、description=\"\"、精确分价 999"
+    },
+    "P-AUC": {
+      "code": "P-AUC",
+      "name": "AG048-拍卖防回归对照",
+      "sku": "AG048-SKU-AUC",
+      "spu_code": "AG048-SPU-AUC08",
+      "selling_mode": "AUCTION",
+      "price": null,
+      "price_cents": null,
+      "stock": "1",
+      "status": "ONLINE",
+      "offline_reason": null,
+      "requires_customization": false,
+      "attributes_json": {},
+      "description_html": "<p>拍卖防回归商品，严禁进入 Feed 与 ACP Cart/Checkout。</p>",
+      "has_image": true,
+      "purpose": "Feed 排除拍卖、Cart/Checkout 拒绝拍卖、REG-A-01 既有拍卖全流程防回归"
+    }
+  },
+  "shipping_addresses": {
+    "SHIP-VALID": {
+      "recipient": "代收人王五",
+      "phone": "13904802222",
+      "address": "浙江省杭州市西湖区余杭塘路866号测试楼101",
+      "note": "收件电话 13904802222 故意与 buyer.phone 不同，用于验证收件电话不得替代 buyer.phone 判定归属（V27）"
+    },
+    "SHIP-INVALID-BLANK": {
+      "recipient": "收件人空地址",
+      "phone": "13904802222",
+      "address": "   ",
+      "note": "已传 shipping_address 但无效，complete 应返 400 INVALID_PARAMS ($.shipping_address)"
+    },
+    "SHIP-WEB-SUPPLEMENT": {
+      "recipient": "补址买家甲",
+      "phone": "13804801001",
+      "region": "浙江省杭州市拱墅区",
+      "detail": "AG048补址街道88号",
+      "note": "缺址 Agent 订单在 Web 端补录有效收货地址"
+    }
+  },
+  "merchant_knowledge_5_categories": [
+    {
+      "category": "CUSTOMIZATION",
+      "title": "AG048-定制规则与工期说明",
+      "published": true,
+      "facts": "激光刻字限12个中文字符或20个英文字符；定制商品增加3个工作日制作工期；定制类商品非质量问题不支持7天无理由退换；定制品需在 OxStore Web 端填写刻字内容并下单。"
+    },
+    {
+      "category": "MATERIAL_CRAFT",
+      "title": "AG048-材质与工艺说明",
+      "published": true,
+      "facts": "保温杯采用食品级316不锈钢内胆，长效保温12小时；陶瓷马克杯采用景德镇高温白瓷手工拉坯烧制，哑光黑釉与亮面月影白釉均可耐高温洗碗机清洗。"
+    },
+    {
+      "category": "SHIPPING",
+      "title": "AG048-配送与物流政策",
+      "published": true,
+      "facts": "全店普通商品整单快递配送且免运费，不拆单不收附加费；订单已支付且具备有效收货地址后48小时内发货；支持系统预置物流承运商（以 logistics_carrier 实时列表为准）。"
+    },
+    {
+      "category": "PAYMENT",
+      "title": "AG048-支付与超时规则",
+      "published": true,
+      "facts": "支持银行卡、信用卡、支付宝、微信四种线上支付方式（整单支付，无货到付款/线下付款）；Agent 下单生成待支付订单，缺收货地址也可先支付但发货前须补齐地址；下单满24小时未支付由系统自动取消并一次性回补库存。"
+    },
+    {
+      "category": "AFTER_SALE",
+      "title": "AG048-售后服务政策",
+      "published": true,
+      "facts": "订单进入「开始发货」后，买家可在 Web 端按订单商品行发起售后（退货、换货或退款），每个商品行终身最多申请1次；订单存在任一状态售后申请时商家不可整单取消；售后结果由商家登记后不可修改。"
+    },
+    {
+      "category": "AFTER_SALE",
+      "title": "AG048-未发布草稿政策（不可被检索）",
+      "published": false,
+      "facts": "内部未发布草稿：全场打一折（绝不得出现在 Chat 回答中）。"
+    }
+  ],
+  "api_endpoints_by_stage": {
+    "stage_1": [
+      "GET /.well-known/acp.json",
+      "GET /api/agent/feed?page=1&size=50"
+    ],
+    "stage_2": [
+      "POST /carts",
+      "GET /carts/{id}",
+      "PUT /carts/{id}",
+      "POST /carts/{id}/cancel"
+    ],
+    "stage_3": [
+      "POST /checkout_sessions",
+      "POST /checkout_sessions/{id}",
+      "GET /checkout_sessions/{id}",
+      "POST /checkout_sessions/{id}/complete",
+      "POST /checkout_sessions/{id}/cancel"
+    ],
+    "stage_4": [
+      "POST /api/agent/chat"
+    ],
+    "web_reused_challenge_c": [
+      "POST /api/auth/login",
+      "POST /api/auth/register",
+      "POST /api/admin/auth/login",
+      "GET /api/me/orders",
+      "GET /api/me/orders/{orderId}",
+      "POST /api/me/orders/{orderId}/payments",
+      "POST /api/me/orders/{orderId}/payments/{attemptId}/simulate-result",
+      "POST /api/me/orders/{orderId}/confirm-receipt",
+      "POST /api/me/orders/{orderId}/cancel",
+      "POST /api/admin/orders/{orderId}/actions",
+      "POST /api/admin/orders/{orderId}/cancel",
+      "GET /api/logistics/carriers",
+      "POST /api/me/orders/{orderId}/items/{orderItemId}/after-sales"
+    ]
+  }
+}
