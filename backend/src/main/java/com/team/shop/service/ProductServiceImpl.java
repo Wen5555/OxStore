@@ -184,8 +184,18 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductDetailResponse update(Long productId, BigInteger stock, Long category2Id) {
-        if (stock == null && category2Id == null) {
-            throw new BizException("必须提供库存或二级类目");
+        return update(productId, stock, category2Id, null, null, null, null);
+    }
+
+    @Override
+    @Transactional
+    public ProductDetailResponse update(Long productId, BigInteger stock, Long category2Id, String sku,
+                                        String spuCode, Map<String, String> attributes,
+                                        Boolean requiresCustomization) {
+        boolean catalogUpdate = sku != null || spuCode != null || attributes != null
+                || requiresCustomization != null;
+        if (stock == null && category2Id == null && !catalogUpdate) {
+            throw new BizException("必须提供库存、二级类目或 Agent+ 商品目录信息");
         }
         if (stock != null && stock.signum() < 0) {
             throw new BizException("库存不能为负数，请输入非负整数。");
@@ -197,13 +207,27 @@ public class ProductServiceImpl implements ProductService {
         if (product.getStatus() == ProductStatus.FROZEN) {
             throw new StateConflictException("交易中的商品不可编辑");
         }
-        ProductStatus before = product.getStatus();
-        BigInteger newStock = stock == null ? product.getStock() : stock;
-        Category category = category2Id == null ? product.getCategory() : requireSecondLevelCategory(category2Id);
-        product.updateInventoryAndCategory(newStock, category, BusinessTime.now());
-        if (before == ProductStatus.ONLINE && newStock.signum() == 0) {
-            events.save(new ProductStatusEvent(product, null, ProductEventType.INVENTORY_OFFLINE, before,
-                    product.getStatusUpdatedAt()));
+
+        if (catalogUpdate) {
+            if (sku != null && products.existsBySkuAndIdNot(sku.trim(), productId)) {
+                throw new BizException("SKU 已被其他商品使用，请填写唯一 SKU。");
+            }
+            product.assignCatalog(
+                    sku == null ? product.getSku() : sku,
+                    spuCode == null ? product.getSpuCode() : spuCode,
+                    attributes == null ? product.getAttributes() : attributes,
+                    requiresCustomization == null ? product.isRequiresCustomization() : requiresCustomization);
+        }
+
+        if (stock != null || category2Id != null) {
+            ProductStatus before = product.getStatus();
+            BigInteger newStock = stock == null ? product.getStock() : stock;
+            Category category = category2Id == null ? product.getCategory() : requireSecondLevelCategory(category2Id);
+            product.updateInventoryAndCategory(newStock, category, BusinessTime.now());
+            if (before == ProductStatus.ONLINE && newStock.signum() == 0) {
+                events.save(new ProductStatusEvent(product, null, ProductEventType.INVENTORY_OFFLINE, before,
+                        product.getStatusUpdatedAt()));
+            }
         }
         return ProductDetailResponse.from(product);
     }

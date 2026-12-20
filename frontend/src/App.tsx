@@ -3,6 +3,7 @@ import { Result } from 'antd'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminAfterSalesPage from './pages/admin/AdminAfterSalesPage'
+import AgentConfigPage from './pages/admin/AgentConfigPage'
 import AdminAuctionsPage from './pages/admin/AdminAuctionsPage'
 import AdminLegacyIntentPage from './pages/admin/AdminLegacyIntentPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
@@ -73,6 +74,7 @@ export default function App() {
       <Route path="/admin" element={<RequireSeller><AdminLayout /></RequireSeller>}>
         <Route index element={<Navigate to="products" replace />} />
         <Route path="products" element={<AdminProductsPage />} />
+        <Route path="agent-config" element={<AgentConfigPage />} />
         <Route path="auctions" element={<AdminAuctionsPage />} />
         <Route path="products/publish" element={<PublishProductPage />} />
         <Route path="products/:id/edit" element={<ProductEditPage />} />

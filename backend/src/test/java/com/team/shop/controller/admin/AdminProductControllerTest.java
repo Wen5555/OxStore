@@ -8,6 +8,7 @@ import com.team.shop.service.ImageStorageService;
 import com.team.shop.service.ProductService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -118,5 +120,37 @@ class AdminProductControllerTest {
         verify(products).publish(eq("一口价"), eq(new BigDecimal("12.50")), eq(2L), eq(java.math.BigInteger.ONE),
                 isNull(), eq(List.of()), eq(SellingMode.FIXED_PRICE),
                 eq(new BigDecimal("10.00")), eq(new BigDecimal("1.00")), any(LocalDateTime.class));
+    }
+
+    @Test
+    void updatesCatalogFieldsThroughTheSellerEndpoint() throws Exception {
+        var attributes = java.util.Map.of("color", "red");
+        when(products.update(eq(12L), isNull(), eq(2L), eq("SKU-RED"), eq("PHONE-X"),
+                eq(attributes), eq(true)))
+                .thenReturn(new ProductDetailResponse(12L, "手机", BigDecimal.ONE, 2L, "leaf", "3",
+                        "", List.of(), null, com.team.shop.domain.ProductStatus.ONLINE, true,
+                        LocalDateTime.now(), LocalDateTime.now(), SellingMode.FIXED_PRICE, null,
+                        "SKU-RED", "PHONE-X", attributes, true));
+
+        mvc.perform(patch("/api/admin/products/12")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"category2Id\":2,\"sku\":\"SKU-RED\",\"spuCode\":\"PHONE-X\","
+                                + "\"attributes\":{\"color\":\"red\"},\"requiresCustomization\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sku").value("SKU-RED"))
+                .andExpect(jsonPath("$.data.attributes.color").value("red"))
+                .andExpect(jsonPath("$.data.requiresCustomization").value(true));
+
+        verify(products).update(12L, null, 2L, "SKU-RED", "PHONE-X", attributes, true);
+    }
+
+    @Test
+    void rejectsNonTextCatalogAttributeValues() throws Exception {
+        mvc.perform(patch("/api/admin/products/12")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"attributes\":{\"color\":12}}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(products);
     }
 }

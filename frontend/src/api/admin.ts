@@ -24,7 +24,14 @@ export function createProduct(data: FormData) {
   return request<ProductDetailResponse>({ url: '/admin/products', method: 'POST', data }).then(mapProductDetail)
 }
 
-export function updateProduct(productId: string | number, data: { stock?: string; category2Id?: number }) {
+export function updateProduct(productId: string | number, data: {
+  stock?: string
+  category2Id?: number
+  sku?: string
+  spuCode?: string
+  attributes?: Record<string, string>
+  requiresCustomization?: boolean
+}) {
   return request<ProductDetailResponse>({ url: `/admin/products/${encodeURIComponent(String(productId))}`, method: 'PATCH', data }).then(mapProductDetail)
 }
 
