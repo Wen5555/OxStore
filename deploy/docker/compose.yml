@@ -28,6 +28,17 @@ services:
       JWT_SECRET: ${JWT_SECRET:?请配置 JWT_SECRET}
       ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
       TZ: Asia/Shanghai
+      # AG-020：Agent+ 公网配置。只来自 .env / 环境变量，不写进镜像、仓库、响应或日志。
+      # PLATFORM_BASE_URL=本商城自己的公网 HTTPS 入口（如 https://shop.example.com，无结尾斜杠），发现文档和商品图片地址由它生成；
+      # AGENT_MERCHANT_API_KEY 为空时所有 Agent 接口一律 401（不会放行）；AGENT_MERCHANT_ID 是公开的商户标识，不得等于密钥。
+      PLATFORM_BASE_URL: ${PLATFORM_BASE_URL:-}
+      AGENT_MERCHANT_API_KEY: ${AGENT_MERCHANT_API_KEY:-}
+      AGENT_MERCHANT_ID: ${AGENT_MERCHANT_ID:-acp-platform}
+      AGENT_RELEASE_STAGE: ${AGENT_RELEASE_STAGE:-1}
+      # 阶段 4 商家智能体用；当前版本只透传，不读取。密钥只放环境变量。
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
       # C-039 挑战 C 运行参数。当前只有课程“模拟”支付/物流，不连接任何真实资金或物流通道。
       # require-https=true 时支付写入口只接受 HTTPS 入口（见 compose.https.yml）；仅本机开发可显式改 false。
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-simulated}
