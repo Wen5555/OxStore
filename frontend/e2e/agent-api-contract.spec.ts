@@ -6,7 +6,13 @@ test('Agent API 添加协议请求头并解析标准错误对象', async ({ page
   await page.addInitScript(() => {
     localStorage.setItem('customer_token', 'customer-token')
     localStorage.setItem('seller_token', 'seller-token')
-    localStorage.setItem('agent_merchant_token', 'test-merchant-token')
+  })
+  await page.route('**/api/products/agent-feed*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ products: [], total: 0, page: 1, size: 50 }),
+    })
   })
   await page.route('**/api/agent/feed*', async (route) => {
     feedHeaders = route.request().headers()

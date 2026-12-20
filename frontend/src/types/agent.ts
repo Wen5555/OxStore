@@ -22,7 +22,8 @@ export interface AgentFeedProduct {
   sku: string
   name: string
   price: number
-  stock: number
+  /** Integer on the wire and may exceed Number.MAX_SAFE_INTEGER; the Feed page keeps it as a decimal string. */
+  stock: number | string
   category: string
   description: string
   images: string[]

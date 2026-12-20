@@ -1,11 +1,39 @@
 import { useEffect, useState } from 'react'
 import { Alert, Button, Card, Empty, Pagination, Space, Spin, Tag, Typography } from 'antd'
 import { Link } from 'react-router-dom'
-import { AGENT_API_ROUTES, createAgentApi, parseAgentApiError } from '../../api/agent'
 import type { AgentFeedProduct, AgentFeedResponse } from '../../types/agent'
 
 const DEFAULT_PAGE_SIZE = 50
 const CUSTOMIZATION_HINT = '需回 Web 端下单'
+
+/**
+ * Public, read-only preview of the Agent Feed. It has the same body as the keyed `/api/agent/feed`, but needs no
+ * credential: the merchant API key is a server-side secret and must never be shipped to (or typed into) a browser.
+ */
+const FEED_PREVIEW_PATH = '/api/products/agent-feed'
+
+async function loadFeedPreview(page: number, size: number): Promise<AgentFeedResponse<AgentFeedProduct>> {
+  const response = await fetch(`${FEED_PREVIEW_PATH}?page=${page}&size=${size}`, {
+    headers: { Accept: 'application/json' },
+  })
+  const raw = await response.text()
+  if (!response.ok) {
+    let reason = `HTTP ${response.status}`
+    try {
+      const body: unknown = JSON.parse(raw)
+      if (body && typeof body === 'object' && 'message' in body && typeof body.message === 'string' && body.message) {
+        reason = body.message
+      }
+    } catch { /* not JSON: keep the HTTP status */ }
+    throw new Error(reason)
+  }
+  // Stock may exceed Number.MAX_SAFE_INTEGER; quote it before parsing so it keeps every digit.
+  const parsed: unknown = JSON.parse(raw.replace(/("stock"\s*:\s*)(-?\d+)/g, '$1"$2"'))
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray((parsed as { products?: unknown }).products)) {
+    throw new Error('商品 Feed 响应格式不正确')
+  }
+  return parsed as AgentFeedResponse<AgentFeedProduct>
+}
 
 function formatCents(cents: number) {
   const sign = cents < 0 ? '-' : ''
@@ -29,27 +57,10 @@ export default function AgentFeedPage() {
     setLoading(true)
     setError('')
 
-    const viteEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env
-    const merchantToken = localStorage.getItem('agent_merchant_token')?.trim()
-      || viteEnv?.VITE_AGENT_MERCHANT_TOKEN?.trim()
-
-    if (!merchantToken) {
-      setLoading(false)
-      setError('未配置 Agent 商户密钥，请由部署环境提供 VITE_AGENT_MERCHANT_TOKEN。')
-      return
-    }
-
-    const api = createAgentApi({ merchantToken })
-    api.request<AgentFeedResponse<AgentFeedProduct>>({
-      url: AGENT_API_ROUTES.feed,
-      method: 'GET',
-      params: { page, size: DEFAULT_PAGE_SIZE },
-    }).then((data) => {
+    loadFeedPreview(page, DEFAULT_PAGE_SIZE).then((data) => {
       if (active) setResult(data)
     }).catch((caught) => {
-      if (!active) return
-      const parsed = parseAgentApiError(caught)
-      setError(parsed.message)
+      if (active) setError(caught instanceof Error ? caught.message : '商品 Feed 加载失败')
     }).finally(() => {
       if (active) setLoading(false)
     })
@@ -104,7 +115,15 @@ export default function AgentFeedPage() {
                       <Typography.Title level={4} style={{ color: '#cf1322', margin: 0 }}>
                         {formatCents(product.price).trim()}
                       </Typography.Title>
-                      <Typography.Text>库存：{product.stock}</Typography.Text>
+                      <Typography.Text type="secondary">SKU：{product.sku}</Typography.Text>
+                      {Object.entries(product.attributes ?? {}).length > 0 && (
+                        <Space size={4} wrap>
+                          {Object.entries(product.attributes).map(([name, value]) => (
+                            <Tag key={name}>{name}：{value}</Tag>
+                          ))}
+                        </Space>
+                      )}
+                      <Typography.Text>库存：{String(product.stock)}</Typography.Text>
                       {customization && <Tag color="gold">{CUSTOMIZATION_HINT}</Tag>}
                     </Space>
                   </Card>
