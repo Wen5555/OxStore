@@ -17,6 +17,20 @@ export interface AgentFeedResponse<TProduct = unknown> {
   size: number
 }
 
+export interface AgentFeedProduct {
+  id: string
+  sku: string
+  name: string
+  price: number
+  stock: number
+  category: string
+  description: string
+  images: string[]
+  attributes: Record<string, string>
+  created_at: string
+  updated_at: string
+}
+
 export interface AgentLineItem {
   id: AgentId
   quantity: number

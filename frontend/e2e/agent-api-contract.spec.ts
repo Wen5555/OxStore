@@ -6,6 +6,7 @@ test('Agent API 添加协议请求头并解析标准错误对象', async ({ page
   await page.addInitScript(() => {
     localStorage.setItem('customer_token', 'customer-token')
     localStorage.setItem('seller_token', 'seller-token')
+    localStorage.setItem('agent_merchant_token', 'test-merchant-token')
   })
   await page.route('**/api/agent/feed*', async (route) => {
     feedHeaders = route.request().headers()
@@ -31,7 +32,7 @@ test('Agent API 添加协议请求头并解析标准错误对象', async ({ page
   })
 
   await page.goto('/agent')
-  await expect(page.getByText('Agent+ 买家功能准备中')).toBeVisible()
+  await expect(page.getByText('Agent 商品 Feed')).toBeVisible()
 
   const result = await page.evaluate(async () => {
     const { createAgentApi } = await import('/src/api/agent.ts')
