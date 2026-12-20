@@ -17,6 +17,21 @@ export interface AgentFeedResponse<TProduct = unknown> {
   size: number
 }
 
+export interface AgentFeedProduct {
+  id: string
+  sku: string
+  name: string
+  price: number
+  /** Integer on the wire and may exceed Number.MAX_SAFE_INTEGER; the Feed page keeps it as a decimal string. */
+  stock: number | string
+  category: string
+  description: string
+  images: string[]
+  attributes: Record<string, string>
+  created_at: string
+  updated_at: string
+}
+
 export interface AgentLineItem {
   id: AgentId
   quantity: number
