@@ -9,5 +9,7 @@ umask 077
   printf 'DB_PASSWORD=%s\n' "$(openssl rand -hex 32)"
   printf 'JWT_SECRET=%s\n' "$(openssl rand -hex 32)"
   printf 'ADMIN_INITIAL_PASSWORD=Ox!%s\n' "$(openssl rand -hex 24)"
+  printf 'AGENT_MERCHANT_API_KEY=%s\n' "$(openssl rand -hex 32)"
+  printf '%s\n' 'AGENT_MERCHANT_ID=acp-platform' 'PLATFORM_BASE_URL='
 } > .env
 printf '%s\n' 'Created .env. Username: admin. Read initial password locally from .env.'
