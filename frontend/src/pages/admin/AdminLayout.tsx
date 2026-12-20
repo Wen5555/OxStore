@@ -1,4 +1,4 @@
-import { BellOutlined, FileSearchOutlined, FileTextOutlined, HistoryOutlined, LockOutlined, ShopOutlined, TrophyOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons'
+import { ApiOutlined, BellOutlined, FileSearchOutlined, FileTextOutlined, HistoryOutlined, LockOutlined, ShopOutlined, TrophyOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons'
 import { Button, Layout, Space, Typography } from 'antd'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
@@ -7,6 +7,7 @@ const { Text } = Typography
 
 const navigation = [
   { label: '商品管理', path: '/admin/products', icon: <ShopOutlined /> },
+  { label: 'Agent+ 接入', path: '/admin/agent-config', icon: <ApiOutlined /> },
   { label: '拍卖管理', path: '/admin/auctions', icon: <TrophyOutlined /> },
   { label: '发布商品', path: '/admin/products/publish', icon: <UploadOutlined /> },
   { label: '全部顾客', path: '/admin/customers', icon: <UserOutlined /> },
@@ -30,6 +31,8 @@ export default function AdminLayout() {
       ? '/admin/legacy-intents'
     : location.pathname.startsWith('/admin/auctions')
       ? '/admin/auctions'
+    : location.pathname.startsWith('/admin/agent-config')
+      ? '/admin/agent-config'
     : location.pathname.startsWith('/admin/products')
       ? (location.pathname.endsWith('/publish') ? '/admin/products/publish' : '/admin/products')
       : location.pathname
