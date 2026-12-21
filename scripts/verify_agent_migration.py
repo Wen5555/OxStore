@@ -103,19 +103,28 @@ def main():
         mysql(container, "shop", SEED)
         print(f"challenge-C database ready in {container} ({mysql(container, None, 'SELECT VERSION()')})")
 
+        def load_baseline(database):
+            mysql(container, None, f"CREATE DATABASE {database} CHARACTER SET utf8mb4")
+            # The stock image's init script loads schema.sql with the client's default charset (latin1), which is how the
+            # production database was created: its CHECK texts carry `_latin1'..'`. Load the baseline the same way.
+            sh("docker", "exec", "-i", container, "sh", "-c",
+               f'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=latin1 {database}', stdin=baseline)
+            mysql(container, database, SEED)
+
         code, data, err = tool(container, "shop", "--check-only", backup_dir=backups)
-        run.check("check-only: classified as challenge_c, plan V10..V12, nothing changed",
-                  code == 0 and data.get("phase") == "challenge_c" and data.get("plan") == ["V10", "V11", "V12"]
+        run.check("check-only: challenge_c, plan V10..V13 by default, nothing changed",
+                  code == 0 and data.get("phase") == "challenge_c" and data.get("plan") == ["V10", "V11", "V12", "V13"]
                   and data.get("changes_made") is False and data.get("products") == 4, err or data)
         run.check("check-only changed nothing", mysql(container, "shop", "SHOW TABLES LIKE 'agent_%'") == "")
 
-        code, data, err = tool(container, "shop", backup_dir=backups)
-        run.check("upgrade succeeds, applies V10, V11, V12 in order", code == 0 and data.get("applied") == ["V10", "V11", "V12"],
-                  err or data.get("error") or data)
+        # stage-1 style: stop at V12, the cart tables must not exist yet
+        code, data, err = tool(container, "shop", "--through", "V12", backup_dir=backups)
+        run.check("upgrade --through V12 applies V10, V11, V12 in order", code == 0 and data.get("applied") == ["V10", "V11", "V12"]
+                  and data.get("phase_after") == "agent_v12", err or data.get("error") or data)
         run.check("backup is non-empty and was proven restorable", data.get("restore_check", {}).get("digests_equal") is True
                   and data.get("backup_bytes", 0) > 1000 and Path(data.get("backup", "x")).is_file(), data.get("restore_check"))
-        run.check("upgraded schema equals a fresh install", data.get("schema_equals_fresh_install") is True,
-                  data.get("schema_differences"))
+        run.check("a V12 stop does not claim equality with the (V13) schema.sql", data.get("schema_equals_fresh_install") is None)
+        run.check("the stage-2 cart tables do not exist yet", mysql(container, "shop", "SHOW TABLES LIKE 'agent_cart%'") == "")
         run.check("orders keep their contract versions (B,B,C)", data.get("contract_profile_after") == {"B": "2", "C": "1"}
                   and data.get("contract_profile_before") == {"B": "2", "C": "1"}, data.get("contract_profile_after"))
         run.check("every product has a unique SKU/SPU, 4 products",
@@ -129,16 +138,45 @@ def main():
                   mysql(container, "shop", "SELECT id,status,total_amount,contract_version FROM shop_order ORDER BY id")
                   == "1\tPLACED\t19.99\tB\n2\tCOMPLETED\t5.00\tB\n3\tPENDING_PAYMENT\t19.99\tC")
 
+        code, data, err = tool(container, "shop", "--through", "V12", "--check-only", backup_dir=backups)
+        run.check("after a V12 stop: phase agent_v12, nothing left to do with --through V12",
+                  code == 0 and data.get("phase") == "agent_v12" and data.get("plan") == [], err or data)
         code, data, err = tool(container, "shop", "--check-only", backup_dir=backups)
-        run.check("after the upgrade the database classifies as agent", code == 0 and data.get("phase") == "agent", err or data)
+        run.check("by default the next step is only V13", code == 0 and data.get("phase") == "agent_v12" and data.get("plan") == ["V13"], err or data)
+
+        # stage 2: V13 on top
         code, data, err = tool(container, "shop", backup_dir=backups)
-        run.check("a second run is repeatable and changes nothing", code == 0 and data.get("phase_after") == "agent"
+        run.check("upgrade to the latest applies only V13", code == 0 and data.get("applied") == ["V13"]
+                  and data.get("phase_after") == "agent_cart", err or data.get("error") or data)
+        run.check("upgraded schema equals a fresh install", data.get("schema_equals_fresh_install") is True, data.get("schema_differences"))
+        run.check("cart tables exist, are empty and have their six triggers",
+                  mysql(container, "shop", "SELECT (SELECT COUNT(*) FROM agent_cart)+(SELECT COUNT(*) FROM agent_cart_item), "
+                                           "(SELECT COUNT(DISTINCT trigger_name) FROM information_schema.triggers WHERE trigger_schema=DATABASE() "
+                                           "AND trigger_name LIKE 'trg_agent_cart%')") == "0\t6")
+        code, data, err = tool(container, "shop", "--check-only", backup_dir=backups)
+        run.check("afterwards the database classifies as agent_cart", code == 0 and data.get("phase") == "agent_cart" and data.get("plan") == ["V13"], err or data)
+        code, data, err = tool(container, "shop", backup_dir=backups)
+        run.check("a second run is repeatable and changes nothing", code == 0 and data.get("phase_after") == "agent_cart"
                   and data.get("schema_equals_fresh_install") is True and data.get("products_after") == 4, err or data.get("error"))
+        code, data, err = tool(container, "shop", "--through", "V12", backup_dir=backups)
+        run.check("going back to --through V12 on a V13 database is refused", code != 0 and "never downgrades" in err, err[-200:])
+
+        # a challenge-C database straight to the latest version
+        load_baseline("direct")
+        code, data, err = tool(container, "direct", backup_dir=backups)
+        run.check("challenge C -> latest in one run applies V10..V13 and equals a fresh install",
+                  code == 0 and data.get("applied") == ["V10", "V11", "V12", "V13"] and data.get("schema_equals_fresh_install") is True
+                  and data.get("phase_after") == "agent_cart", err or data.get("error") or data)
 
         # Agent tables must really enforce their rules after an upgrade, not only exist.
         bad = sh("docker", "exec", "-i", container, "sh", "-c", 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot shop',
                  stdin=b"UPDATE product SET sku='OX-00000002' WHERE id=1;", check=False)
         run.check("the SKU unique key is live after the upgrade", bad.returncode != 0 and b"1062" in bad.stderr)
+        cancelled = sh("docker", "exec", "-i", container, "sh", "-c", 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot shop',
+                       stdin=(b"INSERT INTO agent_cart(public_id,merchant_id) VALUES ('cart_a','m');"
+                              b"UPDATE agent_cart SET status='CANCELED', canceled_at=NOW(6) WHERE public_id='cart_a';"
+                              b"UPDATE agent_cart SET expires_at=NOW(6) WHERE public_id='cart_a';"), check=False)
+        run.check("a cancelled cart is frozen after the upgrade (trigger live)", cancelled.returncode != 0 and b"1644" in cancelled.stderr)
 
         mysql(container, None, "CREATE DATABASE odd CHARACTER SET utf8mb4; CREATE TABLE odd.t (a INT)")
         code, data, err = tool(container, "odd", backup_dir=backups)

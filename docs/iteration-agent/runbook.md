@@ -1,29 +1,33 @@
 # Agent+ 运维手册：数据库升级、公网探测、回滚（AG-019 / AG-020）
 
-> 范围：把已在线的挑战 C 数据库升到 Agent+ 结构（V10 商品目录、V11 幂等回执与结算会话、V12 Agent 订单契约 A），以及升级后的公网核对。
-> 不含密钥、口令。阶段 2 的购物车表（V13，AG-014）和之后的迁移单独追加到本文。
+> 范围：把已在线的挑战 C 数据库升到 Agent+ 结构（V10 商品目录、V11 幂等回执与结算会话、V12 Agent 订单契约 A、V13 ACP 购物车），
+> 以及升级后的公网核对。不含密钥、口令。阶段 2 的购物车表（V13）在阶段 1 门禁通过前不要升到线上：阶段 1 升级用 `--through V12`。
 
 ## 1. 升级工具
 
 `scripts/migrate_agent.py`：按“先备份再改”升级 **一个明确指定的** Docker MySQL 库。
 
 ```bash
-python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名> --backup-dir <备份目录> [--check-only]
+python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名> --backup-dir <备份目录> [--through V12|V13] [--check-only]
 ```
+
+`--through V12` 在 V12 停下（阶段 1 的线上升级用它，购物车表不会被创建）；默认升到最新（V13）。库已经是 V13 时再用 `--through V12` 会拒绝，
+工具不降级。库所处阶段：`challenge_c`（待升级）、`agent_partial`（被打断的一次升级，重跑即可）、`agent_v12`（V10～V12 完整）、`agent_cart`（V13 也完整）。
 
 做的事（第 4 步之前不改任何数据）：
 
 1. 识别库的阶段；比挑战 C 更旧的库拒绝并提示先跑 `migrate_challenge_c.py`；不认识的结构拒绝。
 2. 对“必须保留的数据”按**升级前已有的列**取每表行数和 SHA-256。
 3. 写非空备份，并把备份恢复进临时库、核对摘要一致后删除临时库。
-4. 依次执行 V10 → V11 → V12（均可重复执行；DDL 会隐式提交，失败不会自动回滚，按提示恢复备份）。
+4. 依次执行 V10 → V11 → V12 → V13，到 `--through` 为止（均可重复执行；DDL 会隐式提交，失败不会自动回滚，按提示恢复备份）。
 5. 核对：旧数据逐字节不变；各合同版本订单数、各状态订单数不变；每个商品都有唯一 SKU/SPU；Agent 表为空；
-   **升级后的结构（列、索引、CHECK、外键、触发器）与用 `schema.sql` 新建的库完全一致**。
+   **升级后的结构（列、索引、CHECK、外键、触发器）与用 `schema.sql` 新建的库完全一致**（只在升到最新版本时比较，
+   因为 `schema.sql` 描述的是最新结构；停在 V12 时报告 `schema_equals_fresh_install: null`）。
 
 有其他连接时拒绝执行：先停后端（所有写入），再升级。`--check-only` 只分类、不改任何东西。
 
-验证：`python scripts/verify_agent_migration.py`（需要 Docker；在一次性 MySQL 8.0.46 容器里造挑战 C 库并升级，14 项检查）。
-`verify_agent_v10/v11/v12_database.py` 在 MySQL 8.0.46 上分别 24/24、56/56、47/47。
+验证：`python scripts/verify_agent_migration.py`（需要 Docker；在一次性 MySQL 8.0.46 容器里造挑战 C 库，先 `--through V12` 再升 V13，
+另一个库一步到最新，23 项检查）。`verify_agent_v10/v11/v12/v13_database.py` 在 MySQL 8.0.46 上分别 24/24、56/56、47/47、55/55。
 
 ## 2. 升级步骤（以阿里云演示站为例）
 
@@ -31,7 +35,7 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
 2. **演练**：把线上库 `mysqldump` 成副本，恢复到临时库（如 `shop_rehearsal`），对它跑 `migrate_agent.py`，通过后删临时库和临时文件。
 3. 备份 `.env`、`compose.yml`、`nginx.https.conf`；加载镜像；写入新配置（`OXSTORE_VERSION`、`PLATFORM_BASE_URL`、
    `AGENT_MERCHANT_API_KEY`（服务器上随机生成）、`AGENT_MERCHANT_ID`、`AGENT_RELEASE_STAGE`）；`docker compose config -q`。
-4. `docker stop <后端容器>` → `migrate_agent.py`（正式库）→ `docker compose up -d --no-build --pull never --wait`。
+4. `docker stop <后端容器>` → `migrate_agent.py --through V12`（正式库；阶段 1）→ `docker compose up -d --no-build --pull never --wait`。
    MySQL 容器与数据卷不重建；站点中断约 1 分钟。
 5. 公网核对：`python3 scripts/check_agent_public.py --base-url https://<域名>`（密钥从环境变量读，不打印），再抽查首页、商品接口。
 
@@ -54,10 +58,27 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
 | 源码 | `develop` `e2a672e`（含 #63 ～ #68） |
 | 升级前 | 挑战 C 结构，30 张表，14 个商品，订单 7 张 B、2 张 C |
 | 演练 | 线上库副本，通过（`schema_equals_fresh_install=true`） |
-| 正式升级 | V10、V11、V12 依次成功；备份可恢复；订单合同版本与商品数不变；结构与新建库一致 |
+| 正式升级 | V10、V11、V12 依次成功（当时的工具把 V12 完整记为 `agent`，现称 `agent_v12`）；备份可恢复；订单合同版本与商品数不变；结构与新建库一致 |
 | 切换 | 后端停止约 40 秒，MySQL 容器未重建 |
 | 公网核对 | `check_agent_public.py` 13/13 通过（含商品图片公开可读）；首页、商品接口、`/me/cart` 正常；`orionwen.cn` 不受影响 |
 | 配置位置 | 服务器 `app-c/OxStore-0.1.0-iteration4-challenge-c.1/.env`（权限 600）；密钥只在此文件，不入库、不入对话 |
 
 遇到过的一个差异：生产库由容器初始化脚本创建，CHECK 文本带 `_latin1` 引入符，新建库带 `_utf8mb4`；内容是 ASCII，语义相同。
 工具对比结构时去掉该引入符，`verify_agent_migration.py` 也按 latin1 载入基线来覆盖这种情况。
+
+## 5. V13（AG-014）：ACP 购物车表
+
+`V13__agent_cart.sql` 新增 `agent_cart` 与 `agent_cart_item`（空表，应用不写入，AG-007/AG-008 之前不会有数据），不改任何已有表。
+
+字段与索引：
+
+| 表 | 关键字段 | 键与索引 | 用途 |
+| --- | --- | --- | --- |
+| `agent_cart` | `public_id`（对外编号 `cart_…`）、`merchant_id`、`status`（`IN_PROGRESS`/`CANCELED`）、`currency`（仅 CNY）、`buyer_json`（对象）、`expires_at`（空=不过期）、`version`、`created_at/updated_at/canceled_at` | 主键 `id`；`uk_agent_cart_public(public_id)`；`idx_agent_cart_merchant(merchant_id,id)`；`idx_agent_cart_expiry(status,expires_at)` | 查询一律按（商户，对外编号），商户之间互不可见；创建后 24 小时过期，成功替换续期 24 小时；“过期”不是状态，由 `expires_at` 推出 |
+| `agent_cart_item` | `cart_id`、`position`（行序）、`product_id`、`product_name_snapshot`、`unit_price_cents`（分，>0）、`quantity`（规范正整数文本，不丢位） | 主键 `id`；`uk_agent_cart_item_product(cart_id,product_id)`；`uk_agent_cart_item_position(cart_id,position)`；`idx_agent_cart_item_product(product_id)` | 每车每商品一行；单价和名称是写入时的快照 |
+
+规则（数据库强制）：购物车只能以 `IN_PROGRESS` 创建；`public_id`/`merchant_id`/`created_at` 不可改；`version` 不回退；取消后整车和所有行冻结，
+购物车永不删除，所以取消响应返回的最终快照可以追溯；进行中的购物车可以全量替换（先删旧行再写新行，同一事务）。
+
+并发：服务端对一辆车的替换、取消先 `SELECT … FOR UPDATE` 锁这一行（锁顺序：幂等回执 → 购物车/结算会话 → 手机号/顾客 → 商品按编号升序）；
+锁住一辆车不阻塞其他车（`verify_agent_v13_database.py` 用 `NOWAIT` 验证）。查询走唯一索引（同脚本用 `EXPLAIN` 验证）。
