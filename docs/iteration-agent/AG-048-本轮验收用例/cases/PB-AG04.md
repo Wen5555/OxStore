@@ -9,7 +9,7 @@
 - SRS：`5.2 / 4.2` · 验收场景：`V20` · 组内决策：`D-U13 / D-U14` · 外部依赖：`—`
 - 实现任务：AG-000、AG-001、AG-006、AG-012、AG-019、AG-022、AG-023、AG-024、AG-025、AG-032、AG-033、AG-035、AG-038 · 测试任务：AG-048、AG-051、AG-060、AG-058、AG-059
 - Fixtures：MERCHANT_A, P-STD-10, P-VAR-BLK, P-VAR-WHT, P-LOW-2, P-CUSTOM, P-NOIMG
-- 页面/入口：/buyer/agent-feed
+- 页面/入口：/agent
 - SEQ：—
 - 证据分类：真实 HTTP / 真实 MySQL
 
@@ -114,7 +114,7 @@ SELECT COUNT(*) AS cnt FROM product WHERE name LIKE 'AG048-%';
 - SRS：`4.2 / D-U14` · 验收场景：`V20` · 组内决策：`D-U14` · 外部依赖：`—`
 - 实现任务：AG-000、AG-001、AG-006、AG-012、AG-019、AG-022、AG-023、AG-024、AG-025、AG-032、AG-033、AG-035、AG-038 · 测试任务：AG-048、AG-051、AG-060、AG-058、AG-059
 - Fixtures：MERCHANT_A
-- 页面/入口：/buyer/agent-feed
+- 页面/入口：/agent
 - SEQ：—
 - 证据分类：真实 HTTP / 真实 MySQL
 
@@ -164,7 +164,7 @@ SELECT COUNT(*) AS real_total FROM product WHERE status='ONLINE' AND selling_mod
 - SRS：`5.2 / D-U13` · 验收场景：`V20` · 组内决策：`D-U13` · 外部依赖：`—`
 - 实现任务：AG-000、AG-001、AG-006、AG-012、AG-019、AG-022、AG-023、AG-024、AG-025、AG-032、AG-033、AG-035、AG-038 · 测试任务：AG-048、AG-051、AG-060、AG-058、AG-059
 - Fixtures：P-STD-10, P-CUSTOM, P-ZERO, P-OFF-M, P-AUC
-- 页面/入口：/buyer/agent-feed
+- 页面/入口：/agent
 - SEQ：—
 - 证据分类：真实 HTTP / 真实 MySQL
 

@@ -11,7 +11,24 @@ test('Agent API 添加协议请求头并解析标准错误对象', async ({ page
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ products: [], total: 0, page: 1, size: 50 }),
+      body: JSON.stringify({
+        products: [{
+          id: 'custom-item',
+          sku: 'CUSTOM-001',
+          name: 'Custom item',
+          price: 999,
+          stock: 3,
+          category: 'Custom',
+          description: '需回 Web 端下单',
+          images: [],
+          attributes: {},
+          created_at: '2026-12-20T00:00:00Z',
+          updated_at: '2026-12-20T00:00:00Z',
+        }],
+        total: 1,
+        page: 1,
+        size: 50,
+      }),
     })
   })
   await page.route('**/api/agent/feed*', async (route) => {
@@ -39,6 +56,10 @@ test('Agent API 添加协议请求头并解析标准错误对象', async ({ page
 
   await page.goto('/agent')
   await expect(page.getByText('Agent 商品 Feed')).toBeVisible()
+  const customizationTag = page.getByText('需回 Web 端下单')
+  await expect(customizationTag).toBeVisible()
+  await expect(customizationTag).toHaveCSS('white-space', 'normal')
+  await expect(customizationTag).toHaveCSS('max-width', '100%')
 
   const result = await page.evaluate(async () => {
     const { createAgentApi } = await import('/src/api/agent.ts')
