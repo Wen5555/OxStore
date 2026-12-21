@@ -1,9 +1,12 @@
 package com.team.shop.controller.admin;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.team.shop.agent.AgentDeploymentCheck;
+import com.team.shop.agent.AgentSelfProbe;
 import com.team.shop.controller.agent.AgentDiscoveryController;
 import com.team.shop.dto.ApiResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,6 +30,9 @@ public class AdminAgentStatusController {
     private static final String DISCOVERY_PATH = "/.well-known/acp.json";
 
     private final AgentDiscoveryController discovery;
+    private final Environment environment;
+    private final AgentSelfProbe selfProbe;
+    private final String merchantApiKey;
     private final boolean keyConfigured;
     private final String merchantId;
     /** As configured (the self-check must see a stray trailing slash) and without trailing slashes (for building URLs). */
@@ -34,12 +40,15 @@ public class AdminAgentStatusController {
     private final String publicBaseUrl;
     private final int releaseStage;
 
-    public AdminAgentStatusController(AgentDiscoveryController discovery,
+    public AdminAgentStatusController(AgentDiscoveryController discovery, Environment environment, ObjectMapper json,
                                       @Value("${agent.merchant-api-key:${AGENT_MERCHANT_API_KEY:}}") String merchantApiKey,
                                       @Value("${agent.merchant-id:acp-platform}") String merchantId,
                                       @Value("${agent.public-base-url:${PLATFORM_BASE_URL:}}") String publicBaseUrl,
                                       @Value("${agent.release-stage:1}") int releaseStage) {
         this.discovery = discovery;
+        this.environment = environment;
+        this.selfProbe = new AgentSelfProbe(json);
+        this.merchantApiKey = merchantApiKey == null ? "" : merchantApiKey;
         this.keyConfigured = merchantApiKey != null && !merchantApiKey.isBlank();
         this.merchantId = merchantId == null ? "" : merchantId.trim();
         this.configuredBaseUrl = publicBaseUrl == null ? "" : publicBaseUrl.trim();
@@ -73,7 +82,15 @@ public class AdminAgentStatusController {
         result.put("allChecksPassed", checks.stream().allMatch(c -> Boolean.TRUE.equals(c.get("ok"))));
         result.put("checks", checks);
         result.put("discovery", doc);
+        // Informational and kept out of allChecksPassed: it needs this service to be reachable on its own port.
+        result.put("lastProbe", selfProbe.run(ownPort(), merchantApiKey, doc));
         return ApiResponse.ok(result);
+    }
+
+    /** The port the embedded server really listens on (random in tests), else the configured one. */
+    private int ownPort() {
+        return environment.getProperty("local.server.port", Integer.class,
+                environment.getProperty("server.port", Integer.class, 8080));
     }
 
     private static Map<String, Object> check(String code, boolean ok, String message) {

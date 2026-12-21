@@ -88,6 +88,11 @@ class AdminAgentStatusIntegrationTest {
         assertTrue(data.path("merchantKeyConfigured").asBoolean());
         assertTrue(data.path("allChecksPassed").asBoolean(), raw);
         assertEquals(3, data.path("checks").size());
+        // MockMvc has no listening port, so the loopback self-check cannot succeed here (the real-port test covers it),
+        // but its verdict must be present, must not leak anything and must not decide allChecksPassed.
+        assertTrue(data.has("lastProbe"));
+        assertFalse(data.path("lastProbe").path("success").asBoolean());
+        assertFalse(data.path("lastProbe").path("message").asText().isBlank());
         assertEquals("acp", data.path("discovery").path("protocol").path("name").asText());
         assertEquals("https://shop.example.com/api/agent/feed",
                 data.path("discovery").path("endpoints").path("product_feed").asText());

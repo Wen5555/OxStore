@@ -38,6 +38,13 @@ async function loadFeedPreview(): Promise<string> {
   return JSON.stringify(parsed, null, 2)
 }
 
+/** The server sends UTC; the business runs on Beijing time. */
+function formatProbeTime(isoUtc: string) {
+  const time = new Date(isoUtc)
+  if (Number.isNaN(time.getTime())) return ''
+  return time.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })
+}
+
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : '未知错误'
 }
@@ -160,6 +167,16 @@ export default function AgentConfigPage() {
                 <Descriptions.Item label="自检结论">
                   {status.allChecksPassed ? <Tag color="green">全部通过</Tag> : <Tag color="red">有未通过项</Tag>}
                 </Descriptions.Item>
+                {status.lastProbe && (
+                  <Descriptions.Item label="本机网关自检">
+                    <Tag color={status.lastProbe.success ? 'green' : 'red'}>{status.lastProbe.success ? '通过' : '未通过'}</Tag>
+                    {status.lastProbe.message}
+                    <Typography.Text type="secondary">
+                      {status.lastProbe.httpStatus === null ? '（无响应）' : `（HTTP ${status.lastProbe.httpStatus}）`}
+                      {' '}{formatProbeTime(status.lastProbe.checkedAt)}
+                    </Typography.Text>
+                  </Descriptions.Item>
+                )}
               </Descriptions>
               <Space direction="vertical" size={4} style={{ marginTop: 16 }}>
                 {status.checks.map((check) => (
