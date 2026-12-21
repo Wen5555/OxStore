@@ -1,5 +1,7 @@
 """Backup-first upgrade of an explicitly selected Docker MySQL database from the challenge-C schema to the Agent+
-schema (V10 product catalog, V11 idempotency receipts + checkout sessions, V12 Agent order contract A).
+schema (V10 product catalog, V11 idempotency receipts + checkout sessions, V12 Agent order contract A, V13 ACP carts).
+
+Stage 2 (carts) stays behind the stage-1 gate: pass --through V12 to stop there. The default goes to the latest version.
 
 Stop application writes first (the tool refuses while other connections are open, unless told otherwise). The
 container must expose MYSQL_ROOT_PASSWORD to its mysql client (the stock mysql image does). Nothing is changed
@@ -9,15 +11,16 @@ before step 4:
      upgraded with migrate_challenge_c.py first);
   2. count the data that must survive (per-table row count + SHA-256 over the columns that exist today);
   3. write a non-empty backup and prove it restorable (load it into a scratch database, compare the digests, drop it);
-  4. apply V10 -> V11 -> V12 (each script is repeatable; DDL commits implicitly, so a failure is never rolled back
+  4. apply V10 -> V11 -> V12 -> V13 up to --through (each script is repeatable; DDL commits implicitly, so a failure is never rolled back
      automatically - restore the backup);
   5. verify: every pre-existing row is byte-identical on its old columns, orders keep their contract version and
-     status, every product got a unique SKU/SPU, the Agent tables are empty, and the upgraded schema has exactly the
-     same columns, indexes, constraints and triggers as a database built from schema.sql.
+     status, every product got a unique SKU/SPU, the Agent tables are empty, and (when going to the latest version)
+     the upgraded schema has exactly the same columns, indexes, constraints and triggers as a database built from
+     schema.sql.
 
-  challenge_c (or a repeated / interrupted run) -> V10, V11, V12
+  challenge_c (or a repeated / interrupted run) -> V10, V11, V12 [, V13]     agent_v12 -> V13
 
-  python scripts/migrate_agent.py --container <name> --database <db> [--check-only]
+  python scripts/migrate_agent.py --container <name> --database <db> [--through V12|V13] [--check-only]
 """
 from __future__ import annotations
 
@@ -35,9 +38,13 @@ from migrate_challenge_b import UpgradeFailed
 from migrate_challenge_c import C_COLUMNS, C_TABLES, ChallengeCUpgrade
 
 FILES = {"V10": "V10__agent_product_catalog.sql", "V11": "V11__agent_idempotency_checkout.sql",
-         "V12": "V12__agent_order_contract_a.sql"}
-PLAN = ["V10", "V11", "V12"]
-AGENT_TABLES = C_TABLES | {"agent_idempotency_record", "agent_checkout_session"}
+         "V12": "V12__agent_order_contract_a.sql", "V13": "V13__agent_cart.sql"}
+ORDER = ["V10", "V11", "V12", "V13"]
+LATEST = ORDER[-1]
+V12_TABLES = C_TABLES | {"agent_idempotency_record", "agent_checkout_session"}
+CART_TABLES = {"agent_cart", "agent_cart_item"}
+AGENT_TABLES = V12_TABLES | CART_TABLES
+PHASE_OF = {"V12": "agent_v12", "V13": "agent_cart"}   # the phase a database is in once it is complete up to that version
 V10_COLUMNS = {"sku", "spu_code", "attributes_json", "requires_customization", "updated_at"}
 CHARSET_INTRODUCER = re.compile(r"_(?:latin1|utf8mb4|utf8mb3|utf8)(?=\\*')")
 SCHEMA_SQL = next(p for p in (ROOT / "backend/src/main/resources/db/schema.sql", ROOT / "database/schema.sql") if p.is_file())
@@ -69,6 +76,7 @@ class AgentUpgrade(ChallengeCUpgrade):
                                            f"WHERE table_schema=DATABASE() AND table_name='{table}'").splitlines()))
 
     def classify_agent(self):
+        """challenge_c | agent_partial (an interrupted run, repeatable) | agent_v12 (V10-V12 complete) | agent_cart (V13 too)."""
         tables = self.tables()
         if tables <= C_TABLES:
             phase_c = self.classify_c()
@@ -76,13 +84,29 @@ class AgentUpgrade(ChallengeCUpgrade):
                 raise RuntimeError(f"The database is '{phase_c}', older than challenge C; upgrade it with "
                                    "migrate_challenge_c.py first, then run this tool")
             return "agent_partial" if self.has_v10() else "challenge_c"
-        if C_TABLES < tables <= AGENT_TABLES or tables == AGENT_TABLES:
-            complete = (tables == AGENT_TABLES and self.has_v10() and "checkout_session_id" in self.column_set("shop_order")
-                        and self.query("SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema=DATABASE() "
-                                       "AND constraint_name='chk_shop_order_agent'") == "1")
-            return "agent" if complete else "agent_partial"
+        if C_TABLES < tables <= AGENT_TABLES:
+            v12 = (V12_TABLES <= tables and self.has_v10() and "checkout_session_id" in self.column_set("shop_order")
+                   and self.query("SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema=DATABASE() "
+                                  "AND constraint_name='chk_shop_order_agent'") == "1")
+            carts = (CART_TABLES <= tables and self.query("SELECT COUNT(DISTINCT trigger_name) FROM information_schema.triggers "
+                                                          "WHERE trigger_schema=DATABASE() AND trigger_name LIKE 'trg_agent_cart%'") == "6")
+            if v12 and tables == V12_TABLES:
+                return "agent_v12"
+            if v12 and carts and tables == AGENT_TABLES:
+                return "agent_cart"
+            return "agent_partial"
         raise RuntimeError("Unrecognised or partial schema (tables: %s); inspect it and restore a verified backup "
                            "into a scratch database instead of forcing a migration" % ", ".join(sorted(tables)))
+
+    @staticmethod
+    def plan_for(phase, through):
+        """The versions to run. An interrupted run repeats everything up to --through (all scripts are repeatable)."""
+        wanted = ORDER[:ORDER.index(through) + 1]
+        if phase == "agent_v12":
+            return [v for v in wanted if v == "V13"]
+        if phase == "agent_cart":
+            return ["V13"]   # complete already: only the newest script is repeated (a no-op), never the older ones
+        return wanted
 
     def digests_of(self, columns_by_table):
         out = {}
@@ -132,14 +156,22 @@ class AgentUpgrade(ChallengeCUpgrade):
         finally:
             self.sql(f"DROP DATABASE IF EXISTS `{scratch}`")
 
-    def check_only(self):
+    def check_only(self, through=LATEST):
         phase = self.classify_agent()
+        self.require_not_newer(phase, through)
         return {"database": self.database, "mysql_version": self.query("SELECT VERSION()"), "phase": phase,
-                "plan": PLAN, "open_connections": self.other_connections(), "contract_profile": self.contract_profile(),
+                "plan": self.plan_for(phase, through), "through": through, "open_connections": self.other_connections(), "contract_profile": self.contract_profile(),
                 "products": int(self.query("SELECT COUNT(*) FROM product")), "changes_made": False}
 
-    def upgrade_to_agent(self, backup_dir: Path, allow_open_connections=False, skip_restore_check=False):
+    @staticmethod
+    def require_not_newer(phase, through):
+        if phase == "agent_cart" and through != "V13":
+            raise RuntimeError("The database already has V13 (carts); this tool never downgrades. Use --through V13 to repeat it")
+
+    def upgrade_to_agent(self, backup_dir: Path, allow_open_connections=False, skip_restore_check=False, through=LATEST):
         phase = self.classify_agent()
+        self.require_not_newer(phase, through)
+        plan = self.plan_for(phase, through)
         others = self.other_connections()
         if others and not allow_open_connections:
             raise RuntimeError(f"{others} other connection(s) are open; stop the application (all writes) before the "
@@ -159,7 +191,7 @@ class AgentUpgrade(ChallengeCUpgrade):
         with backup.open("xb") as stream:
             stream.write(data)
         result = {"database": self.database, "mysql_version": self.query("SELECT VERSION()"), "phase_before": phase,
-                  "plan": PLAN, "open_connections_ignored": others if allow_open_connections else 0,
+                  "plan": plan, "through": through, "open_connections_ignored": others if allow_open_connections else 0,
                   "backup": str(backup), "backup_bytes": len(data), "backup_sha256": hashlib.sha256(data).hexdigest(),
                   "contract_profile_before": contracts_before, "products_before": products_before, "applied": []}
         if not skip_restore_check:
@@ -168,20 +200,21 @@ class AgentUpgrade(ChallengeCUpgrade):
             if not ok:
                 raise UpgradeFailed(dict(result, error="The backup does not restore to the same data; nothing was changed. "
                                                        "Do not proceed until the backup is understood."))
-        for version in PLAN:
+        for version in plan:
             try:
                 self.sql((MIGRATIONS / FILES[version]).read_text(encoding="utf-8"))
             except RuntimeError as error:
                 result["failed_at"] = version
                 result["error"] = str(error).strip()[-600:]
-                result["recovery"] = (f"Stop writes and keep {backup}. Either fix the reported data and re-run (V10-V12 are "
+                result["recovery"] = (f"Stop writes and keep {backup}. Either fix the reported data and re-run (V10-V13 are "
                                       "repeatable), or restore the backup into the database. DDL already applied is not rolled back.")
                 raise UpgradeFailed(result) from error
             result["applied"].append(version)
 
         problems = []
-        if self.classify_agent() != "agent":
-            problems.append("post-upgrade schema is not the Agent+ layout")
+        target = PHASE_OF[through]
+        if self.classify_agent() != target:
+            problems.append(f"post-upgrade schema is not the Agent+ layout for {through} (expected {target})")
         after = self.digests_of(columns)
         changed = [t for t in before if after.get(t) != before[t]]
         if changed:
@@ -195,13 +228,22 @@ class AgentUpgrade(ChallengeCUpgrade):
         missing = self.query("SELECT COUNT(*) FROM product WHERE sku IS NULL OR sku='' OR spu_code IS NULL OR spu_code=''")
         if missing != "0":
             problems.append(f"{missing} product(s) have no SKU/SPU")
-        if self.query("SELECT (SELECT COUNT(*) FROM agent_idempotency_record) + (SELECT COUNT(*) FROM agent_checkout_session) "
-                      "+ (SELECT COUNT(*) FROM shop_order WHERE checkout_session_id IS NOT NULL)") != "0":
-            problems.append("Agent tables are not empty right after the upgrade")
-        fresh, upgraded = self.fresh_signature(), self.schema_signature()
-        differences = {name: {"fresh_install": fresh[name].splitlines(), "upgraded": upgraded[name].splitlines()}
-                       for name in fresh if fresh[name] != upgraded[name]}
-        result["schema_equals_fresh_install"] = not differences
+        if phase == "challenge_c":   # nothing Agent-related existed, so nothing may exist right after the upgrade either
+            rows = ["(SELECT COUNT(*) FROM agent_idempotency_record)", "(SELECT COUNT(*) FROM agent_checkout_session)",
+                    "(SELECT COUNT(*) FROM shop_order WHERE checkout_session_id IS NOT NULL)"]
+            if through == "V13":
+                rows += ["(SELECT COUNT(*) FROM agent_cart)", "(SELECT COUNT(*) FROM agent_cart_item)"]
+            if self.query("SELECT " + " + ".join(rows)) != "0":
+                problems.append("Agent tables are not empty right after the upgrade")
+        differences = {}
+        if through == LATEST:
+            fresh, upgraded = self.fresh_signature(), self.schema_signature()
+            differences = {name: {"fresh_install": fresh[name].splitlines(), "upgraded": upgraded[name].splitlines()}
+                           for name in fresh if fresh[name] != upgraded[name]}
+            result["schema_equals_fresh_install"] = not differences
+        else:
+            result["schema_equals_fresh_install"] = None   # schema.sql describes the latest version only
+            result["schema_compared_note"] = f"not compared: schema.sql is the {LATEST} schema and this run stopped at {through}"
         if differences:
             result["schema_differences"] = {name: sorted(set(d["fresh_install"]) ^ set(d["upgraded"]))[:12]
                                             for name, d in differences.items()}
@@ -210,7 +252,7 @@ class AgentUpgrade(ChallengeCUpgrade):
             raise UpgradeFailed(dict(result, error="; ".join(problems) + "; keep the backup and inspect"))
         result["contract_profile_after"] = self.contract_profile()
         result["products_after"] = products_before
-        result["phase_after"] = "agent"
+        result["phase_after"] = target
         return result
 
 
@@ -219,6 +261,8 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--database", required=True)
     parser.add_argument("--backup-dir", type=Path, default=ROOT / ".work/db-backups")
+    parser.add_argument("--through", choices=["V12", "V13"], default=LATEST,
+                        help="last version to apply (V12 = stop before the stage-2 cart tables); default: the latest")
     parser.add_argument("--check-only", action="store_true", help="classify and report; change nothing")
     parser.add_argument("--allow-open-connections", action="store_true")
     parser.add_argument("--skip-restore-check", action="store_true")
@@ -226,10 +270,10 @@ def main():
     upgrade = AgentUpgrade(args.container, args.database)
     try:
         if args.check_only:
-            print(json.dumps(upgrade.check_only(), ensure_ascii=False, indent=2))
+            print(json.dumps(upgrade.check_only(args.through), ensure_ascii=False, indent=2))
         else:
             print(json.dumps(upgrade.upgrade_to_agent(args.backup_dir, args.allow_open_connections,
-                                                      args.skip_restore_check), ensure_ascii=False, indent=2))
+                                                      args.skip_restore_check, args.through), ensure_ascii=False, indent=2))
     except UpgradeFailed as error:
         print(json.dumps(error.result, ensure_ascii=False, indent=2))
         parser.exit(1, "Upgrade stopped; see the JSON above. The backup was kept.\n")

@@ -67,7 +67,8 @@ def shape(server, db):
                                f"constraint_schema=DATABASE() AND table_name='{table}' ORDER BY constraint_name")
         parts += [table, cols, idx, chk]
     parts.append(server.query(db, "SELECT trigger_name, event_object_table, action_timing, event_manipulation "
-                                  "FROM information_schema.triggers WHERE trigger_schema=DATABASE() ORDER BY trigger_name"))
+                                  "FROM information_schema.triggers WHERE trigger_schema=DATABASE() "
+                                  "AND trigger_name NOT LIKE 'trg_agent_cart%' ORDER BY trigger_name"))   # V13 objects are not V11's
     return "\n".join(parts)
 
 
