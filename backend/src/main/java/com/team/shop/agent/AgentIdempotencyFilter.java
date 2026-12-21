@@ -17,6 +17,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingResponseWrapper;
@@ -60,6 +61,10 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
                                   ObjectMapper mapper) {
         this.records = records;
         this.transaction = new TransactionTemplate(transactionManager);
+        // A missing receipt must not acquire an InnoDB REPEATABLE READ gap lock: concurrent first requests
+        // would then deadlock when inserting their receipts. Existing receipts still use FOR UPDATE; the
+        // unique scope constraint makes the losing insert roll back and replay the committed winner.
+        this.transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         this.mapper = mapper;
     }
 
