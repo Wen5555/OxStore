@@ -1141,3 +1141,115 @@ DELIMITER ;
 -- session and Web orders must not have one. The address checks, guard trigger and payment/refund/after-sale triggers
 -- above already accept A. The address may be supplied once before shipping and is required to ship or complete.
 ALTER TABLE shop_order ADD CONSTRAINT chk_shop_order_agent CHECK ((contract_version = 'A') = (checkout_session_id IS NOT NULL));
+
+-- ======================= Agent+ ACP Cart (V13, AG-014) =======================
+-- Stage-2 tables (created empty; nothing writes to them until the stage-1 gate has passed and AG-007/AG-008 ship).
+-- agent_cart is one platform cart isolated by merchant_id (lookups are always by merchant + public_id); agent_cart_item
+-- holds its lines with price/name snapshots in cents. A cancelled cart and its lines are frozen and kept for life.
+CREATE TABLE agent_cart (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    public_id VARCHAR(40) NOT NULL,
+    merchant_id VARCHAR(64) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS',
+    currency CHAR(3) NOT NULL DEFAULT 'CNY',
+    buyer_json LONGTEXT NOT NULL DEFAULT ('{}'),
+    expires_at DATETIME(6) NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    canceled_at DATETIME(6) NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_agent_cart_public (public_id),
+    KEY idx_agent_cart_merchant (merchant_id, id),
+    KEY idx_agent_cart_expiry (status, expires_at),
+    CONSTRAINT chk_agent_cart_public CHECK (public_id REGEXP '^[A-Za-z0-9_-]{3,40}$'),
+    CONSTRAINT chk_agent_cart_merchant CHECK (CHAR_LENGTH(TRIM(merchant_id)) > 0),
+    CONSTRAINT chk_agent_cart_currency CHECK (currency = 'CNY'),
+    CONSTRAINT chk_agent_cart_buyer CHECK (JSON_VALID(buyer_json) AND JSON_TYPE(buyer_json) = 'OBJECT'),
+    CONSTRAINT chk_agent_cart_version CHECK (version >= 0),
+    CONSTRAINT chk_agent_cart_state CHECK (
+        (status = 'IN_PROGRESS' AND canceled_at IS NULL) OR
+        (status = 'CANCELED' AND canceled_at IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE agent_cart_item (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    cart_id BIGINT NOT NULL,
+    position INT NOT NULL,
+    product_id BIGINT NOT NULL,
+    product_name_snapshot VARCHAR(200) NOT NULL,
+    unit_price_cents BIGINT NOT NULL,
+    quantity LONGTEXT NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_agent_cart_item_product (cart_id, product_id),
+    UNIQUE KEY uk_agent_cart_item_position (cart_id, position),
+    KEY idx_agent_cart_item_product (product_id),
+    CONSTRAINT fk_agent_cart_item_cart FOREIGN KEY (cart_id) REFERENCES agent_cart (id),
+    CONSTRAINT fk_agent_cart_item_product FOREIGN KEY (product_id) REFERENCES product (id),
+    CONSTRAINT chk_agent_cart_item_position CHECK (position >= 0),
+    CONSTRAINT chk_agent_cart_item_price CHECK (unit_price_cents > 0),
+    CONSTRAINT chk_agent_cart_item_quantity CHECK (
+        quantity <> '' AND quantity NOT REGEXP '[^0-9]' AND quantity NOT LIKE '0%')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DELIMITER //
+-- A cart is always opened IN_PROGRESS, at version 0.
+CREATE TRIGGER trg_agent_cart_insert BEFORE INSERT ON agent_cart
+FOR EACH ROW
+BEGIN
+  IF NEW.status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cart starts IN_PROGRESS';
+  END IF;
+END//
+-- Identity never changes, a cancelled cart is frozen, the version only moves forward.
+CREATE TRIGGER trg_agent_cart_update BEFORE UPDATE ON agent_cart
+FOR EACH ROW
+BEGIN
+  IF NEW.public_id <> OLD.public_id OR NEW.merchant_id <> OLD.merchant_id OR NEW.created_at <> OLD.created_at THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'cart identity is immutable';
+  END IF;
+  IF OLD.status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cancelled cart cannot change';
+  END IF;
+  IF NEW.version < OLD.version THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cart version cannot go back';
+  END IF;
+END//
+CREATE TRIGGER trg_agent_cart_delete BEFORE DELETE ON agent_cart
+FOR EACH ROW
+BEGIN
+  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'carts are kept for life';
+END//
+
+-- Lines can only be written while their cart is IN_PROGRESS; a line never moves to another cart.
+CREATE TRIGGER trg_agent_cart_item_insert BEFORE INSERT ON agent_cart_item
+FOR EACH ROW
+BEGIN
+  DECLARE c_status VARCHAR(20);
+  SELECT status INTO c_status FROM agent_cart WHERE id = NEW.cart_id;
+  IF c_status IS NULL OR c_status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'lines can only be written to an in-progress cart';
+  END IF;
+END//
+CREATE TRIGGER trg_agent_cart_item_update BEFORE UPDATE ON agent_cart_item
+FOR EACH ROW
+BEGIN
+  DECLARE c_status VARCHAR(20);
+  IF NEW.cart_id <> OLD.cart_id THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cart line cannot move to another cart';
+  END IF;
+  SELECT status INTO c_status FROM agent_cart WHERE id = OLD.cart_id;
+  IF c_status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'the lines of a cancelled cart cannot change';
+  END IF;
+END//
+CREATE TRIGGER trg_agent_cart_item_delete BEFORE DELETE ON agent_cart_item
+FOR EACH ROW
+BEGIN
+  DECLARE c_status VARCHAR(20);
+  SELECT status INTO c_status FROM agent_cart WHERE id = OLD.cart_id;
+  IF c_status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'the lines of a cancelled cart cannot be removed';
+  END IF;
+END//
+DELIMITER ;
