@@ -42,7 +42,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 /**
  * AG-003/AG-004/AG-005：Agent 网关的鉴权、版本、幂等键、重放、冲突、回滚与并发行为。
- * 用测试控制器代替尚未实现的购物车/结算接口；H2 不执行触发器，保留期等数据库规则见 verify_agent_v11_database.py。
+ * 用独立测试端点验证网关，避免与真实 Cart 接口争用路由；H2 不执行触发器，保留期等数据库规则见 verify_agent_v11_database.py。
  */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:agent_gateway_it;MODE=MySQL;DB_CLOSE_DELAY=-1",
@@ -86,7 +86,7 @@ class AgentGatewayIntegrationTest {
         }
 
         /** 创建购物车：body 含 "bad" 时返回 400；否则写一行并返回 201。 */
-        @PostMapping(value = "/carts", produces = "application/json")
+        @PostMapping(value = "/carts/_gateway-probe", produces = "application/json")
         public ResponseEntity<String> cart(@RequestBody(required = false) String body) throws Exception {
             CART_CALLS.incrementAndGet();
             if (body != null && body.contains("bad")) {
@@ -191,7 +191,7 @@ class AgentGatewayIntegrationTest {
     @Test
     void firstRequestIsStoredUnderThePublicMerchantIdNeverTheKey() throws Exception {
         String key = newKey();
-        MvcResult first = mvc.perform(agent("/carts", key, "{\"a\":1}")).andReturn();
+        MvcResult first = mvc.perform(agent("/carts/_gateway-probe", key, "{\"a\":1}")).andReturn();
         assertEquals(201, first.getResponse().getStatus());
         assertNull(first.getResponse().getHeader("Idempotent-Replayed"));
         assertEquals("test-merchant", jdbc.queryForObject("select merchant_id from agent_idempotency_record", String.class));
@@ -203,8 +203,8 @@ class AgentGatewayIntegrationTest {
     @Test
     void sameKeyAndSameBodyReplaysTheFirstResponseWithoutRunningAgain() throws Exception {
         String key = newKey();
-        mvc.perform(agent("/carts", key, "{\"a\":1}")).andReturn();
-        MvcResult replay = mvc.perform(agent("/carts", key, "{\"a\":1}")).andReturn();
+        mvc.perform(agent("/carts/_gateway-probe", key, "{\"a\":1}")).andReturn();
+        MvcResult replay = mvc.perform(agent("/carts/_gateway-probe", key, "{\"a\":1}")).andReturn();
         assertEquals(201, replay.getResponse().getStatus());
         assertEquals("true", replay.getResponse().getHeader("Idempotent-Replayed"));
         assertEquals("cart_1", body(replay).get("id").asText());
@@ -216,23 +216,23 @@ class AgentGatewayIntegrationTest {
     @Test
     void theDigestIgnoresKeyOrderAndWhitespace() throws Exception {
         String key = newKey();
-        mvc.perform(agent("/carts", key, "{\"a\":1,\"b\":{\"x\":1,\"y\":2}}")).andReturn();
-        MvcResult replay = mvc.perform(agent("/carts", key, "{ \"b\" : {\"y\":2, \"x\":1}, \"a\":1 }")).andReturn();
+        mvc.perform(agent("/carts/_gateway-probe", key, "{\"a\":1,\"b\":{\"x\":1,\"y\":2}}")).andReturn();
+        MvcResult replay = mvc.perform(agent("/carts/_gateway-probe", key, "{ \"b\" : {\"y\":2, \"x\":1}, \"a\":1 }")).andReturn();
         assertEquals(201, replay.getResponse().getStatus());
         assertEquals("true", replay.getResponse().getHeader("Idempotent-Replayed"));
         assertEquals(1, CART_CALLS.get());
         // array order is meaningful: a different order is a different request
         String other = newKey();
-        mvc.perform(agent("/carts", other, "{\"lines\":[1,2]}")).andReturn();
-        MvcResult swapped = mvc.perform(agent("/carts", other, "{\"lines\":[2,1]}")).andReturn();
+        mvc.perform(agent("/carts/_gateway-probe", other, "{\"lines\":[1,2]}")).andReturn();
+        MvcResult swapped = mvc.perform(agent("/carts/_gateway-probe", other, "{\"lines\":[2,1]}")).andReturn();
         assertEquals(400, swapped.getResponse().getStatus());
     }
 
     @Test
     void sameKeyWithADifferentBodyIsAnOrdinary400NotAnOrderConflict() throws Exception {
         String key = newKey();
-        mvc.perform(agent("/carts", key, "{\"a\":1}")).andReturn();
-        MvcResult conflict = mvc.perform(agent("/carts", key, "{\"a\":2}")).andReturn();
+        mvc.perform(agent("/carts/_gateway-probe", key, "{\"a\":1}")).andReturn();
+        MvcResult conflict = mvc.perform(agent("/carts/_gateway-probe", key, "{\"a\":2}")).andReturn();
         assertEquals(400, conflict.getResponse().getStatus());
         JsonNode error = body(conflict);
         assertEquals("invalid_request", error.get("type").asText());
@@ -265,7 +265,7 @@ class AgentGatewayIntegrationTest {
     @Test
     void theScopeIncludesTheActualPath() throws Exception {
         String key = newKey();
-        mvc.perform(agent("/carts", key, "{\"a\":1}")).andReturn();
+        mvc.perform(agent("/carts/_gateway-probe", key, "{\"a\":1}")).andReturn();
         MvcResult other = mvc.perform(agent("/checkout_sessions/cs_1/complete", key, "{\"a\":1}")).andReturn();
         assertEquals(200, other.getResponse().getStatus());
         assertNull(other.getResponse().getHeader("Idempotent-Replayed"));
@@ -289,11 +289,11 @@ class AgentGatewayIntegrationTest {
     @Test
     void aFailedRequestStoresNothingAndTheCorrectedRetryWithTheSameKeySucceeds() throws Exception {
         String key = newKey();
-        MvcResult bad = mvc.perform(agent("/carts", key, "{\"bad\":true}")).andReturn();
+        MvcResult bad = mvc.perform(agent("/carts/_gateway-probe", key, "{\"bad\":true}")).andReturn();
         assertEquals(400, bad.getResponse().getStatus());
         assertEquals(0, receipts());
 
-        MvcResult fixed = mvc.perform(agent("/carts", key, "{\"a\":1}")).andReturn();
+        MvcResult fixed = mvc.perform(agent("/carts/_gateway-probe", key, "{\"a\":1}")).andReturn();
         assertEquals(201, fixed.getResponse().getStatus());
         assertNull(fixed.getResponse().getHeader("Idempotent-Replayed"));
         assertEquals(1, receipts());
@@ -318,7 +318,7 @@ class AgentGatewayIntegrationTest {
         for (int i = 0; i < 2; i++) {
             results.add(pool.submit(() -> {
                 go.await();
-                return mvc.perform(agent("/carts", key, "{\"race\":1}")).andReturn();
+                return mvc.perform(agent("/carts/_gateway-probe", key, "{\"race\":1}")).andReturn();
             }));
         }
         go.countDown();
