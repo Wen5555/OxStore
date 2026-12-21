@@ -1,20 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Card, Descriptions, Space, Spin, Tag, Typography } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
+import { getAgentStatus } from '../../api/admin'
+import type { AgentAdminStatus } from '../../types/agent'
 
-const DISCOVERY_PATH = '/.well-known/acp.json'
-const FEED_PATH = '/api/agent/feed'
+const FEED_PREVIEW_PATH = '/api/products/agent-feed'
+const FEED_PREVIEW_SIZE = 3
 const SENSITIVE_FIELD = /(?:key|token|secret|password|credential)/i
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function getDiscoveryEndpoint(discovery: unknown, name: string): string | undefined {
-  if (!isRecord(discovery)) return undefined
+function getDiscoveryEndpoint(discovery: Record<string, unknown>, name: string): string | undefined {
   const endpoints = discovery.endpoints
-  if (!isRecord(endpoints)) return undefined
-  const endpoint = endpoints[name]
+  if (typeof endpoints !== 'object' || endpoints === null || Array.isArray(endpoints)) return undefined
+  const endpoint = (endpoints as Record<string, unknown>)[name]
   return typeof endpoint === 'string' && endpoint.trim() ? endpoint : undefined
 }
 
@@ -30,44 +27,52 @@ function redactSensitive(value: unknown): unknown {
   )
 }
 
+async function loadFeedPreview(): Promise<string> {
+  const response = await fetch(`${FEED_PREVIEW_PATH}?page=1&size=${FEED_PREVIEW_SIZE}`, {
+    headers: { Accept: 'application/json' },
+  })
+  const raw = await response.text()
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  // Stock can exceed Number.MAX_SAFE_INTEGER; quote it so the preview keeps every digit.
+  const parsed: unknown = JSON.parse(raw.replace(/("stock"\s*:\s*)(-?\d+)/g, '$1"$2"'))
+  return JSON.stringify(parsed, null, 2)
+}
+
+function errorText(error: unknown) {
+  return error instanceof Error ? error.message : '未知错误'
+}
+
 export default function AgentConfigPage() {
-  const [discovery, setDiscovery] = useState<unknown>()
-  const [loadingDiscovery, setLoadingDiscovery] = useState(true)
-  const [discoveryError, setDiscoveryError] = useState<string>()
+  const [status, setStatus] = useState<AgentAdminStatus>()
+  const [statusLoading, setStatusLoading] = useState(true)
+  const [statusError, setStatusError] = useState<string>()
+  const [feedPreview, setFeedPreview] = useState<string>()
+  const [feedLoading, setFeedLoading] = useState(true)
+  const [feedError, setFeedError] = useState<string>()
 
-  const discoveryUrl = new URL(DISCOVERY_PATH, window.location.origin).toString()
-  const discoveredFeedEndpoint = getDiscoveryEndpoint(discovery, 'product_feed')
+  const load = useCallback(async () => {
+    setStatusLoading(true)
+    setFeedLoading(true)
+    setStatusError(undefined)
+    setFeedError(undefined)
+    setStatus(undefined)
+    setFeedPreview(undefined)
 
-  const loadDiscovery = useCallback(async () => {
-    setLoadingDiscovery(true)
-    setDiscoveryError(undefined)
-    setDiscovery(undefined)
-    try {
-      const response = await fetch(DISCOVERY_PATH, {
-        headers: { Accept: 'application/json' },
-      })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-
-      const payload: unknown = await response.json()
-      if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
-        throw new Error('响应不是 JSON 对象')
-      }
-      setDiscovery(payload)
-    } catch (error) {
-      setDiscovery(undefined)
-      setDiscoveryError(error instanceof Error ? error.message : '未知错误')
-    } finally {
-      setLoadingDiscovery(false)
-    }
+    const [statusResult, feedResult] = await Promise.allSettled([getAgentStatus(), loadFeedPreview()])
+    if (statusResult.status === 'fulfilled') setStatus(statusResult.value)
+    else setStatusError(errorText(statusResult.reason))
+    if (feedResult.status === 'fulfilled') setFeedPreview(feedResult.value)
+    else setFeedError(errorText(feedResult.reason))
+    setStatusLoading(false)
+    setFeedLoading(false)
   }, [])
 
   useEffect(() => {
-    void loadDiscovery()
-  }, [loadDiscovery])
+    void load()
+  }, [load])
 
-  const safeDiscovery = discovery === undefined
-    ? undefined
-    : redactSensitive(discovery)
+  const feedEndpoint = status ? getDiscoveryEndpoint(status.discovery, 'product_feed') : undefined
+  const safeDiscovery = status ? redactSensitive(status.discovery) : undefined
 
   return (
     <main style={{ maxWidth: 960, margin: '0 auto', padding: 24 }}>
@@ -75,42 +80,42 @@ export default function AgentConfigPage() {
         <div>
           <Typography.Title level={3}>Agent+ 接入配置</Typography.Title>
           <Typography.Paragraph type="secondary">
-            查看发现文档与接入状态。页面不会保存或展示商户密钥。
+            只读视图，数据来自服务端。页面不会读取、保存或展示商户密钥。
           </Typography.Paragraph>
         </div>
 
         <Card
           title="发现文档"
           extra={(
-            <Button icon={<ReloadOutlined />} onClick={() => void loadDiscovery()} loading={loadingDiscovery}>
-              重新探测
+            <Button icon={<ReloadOutlined />} onClick={() => void load()} loading={statusLoading || feedLoading}>
+              刷新
             </Button>
           )}
         >
           <Descriptions column={1} bordered size="small">
             <Descriptions.Item label="发现地址">
-              <Typography.Text copyable>{discoveryUrl}</Typography.Text>
+              {status
+                ? <Typography.Text copyable>{status.discoveryUrl}</Typography.Text>
+                : <Typography.Text type="secondary">—</Typography.Text>}
             </Descriptions.Item>
             <Descriptions.Item label="Feed 地址">
-              {discoveredFeedEndpoint
-                ? <Typography.Text copyable>{discoveredFeedEndpoint}</Typography.Text>
-                : <Typography.Text type="secondary">
-                    发现文档未提供 product_feed（契约默认路径：{FEED_PATH}）
-                  </Typography.Text>}
+              {feedEndpoint
+                ? <Typography.Text copyable>{feedEndpoint}</Typography.Text>
+                : <Typography.Text type="secondary">发现文档未提供 product_feed</Typography.Text>}
             </Descriptions.Item>
-            <Descriptions.Item label="探测状态">
-              {loadingDiscovery ? <Spin size="small" /> : discoveryError
+            <Descriptions.Item label="读取状态">
+              {statusLoading ? <Spin size="small" /> : statusError
                 ? <Tag color="red">失败</Tag>
-                : <Tag color="green">可读取</Tag>}
+                : <Tag color="green">已读取</Tag>}
             </Descriptions.Item>
           </Descriptions>
-          {discoveryError && (
+          {statusError && (
             <Alert
               style={{ marginTop: 16 }}
               type="error"
               showIcon
-              message="发现文档读取失败"
-              description={`请求 ${discoveryUrl} 失败：${discoveryError}`}
+              message="Agent+ 状态读取失败"
+              description={`请求 /api/admin/agent/status 失败：${statusError}`}
             />
           )}
           {safeDiscovery !== undefined && (
@@ -120,24 +125,58 @@ export default function AgentConfigPage() {
           )}
         </Card>
 
-        <Card title="Feed JSON 预览">
-          <Alert
-            type="info"
-            showIcon
-            message="等待安全的服务端预览接口"
-            description="Feed 使用环境注入的商户凭据鉴权。为避免将密钥暴露给浏览器，此页面暂不直接调用 Feed；待 AG-002/AG-020 服务端依赖合入后接入真实预览。"
-          />
+        <Card title={`Feed JSON 预览（前 ${FEED_PREVIEW_SIZE} 个商品）`}>
+          {feedLoading && <Spin size="small" />}
+          {feedError && (
+            <Alert
+              type="error"
+              showIcon
+              message="Feed 预览读取失败"
+              description={`请求 ${FEED_PREVIEW_PATH} 失败：${feedError}`}
+            />
+          )}
+          {feedPreview !== undefined && (
+            <pre style={{ margin: 0, padding: 16, overflow: 'auto', background: '#f5f5f5' }}>{feedPreview}</pre>
+          )}
         </Card>
 
-        <Card title="平台登记配置与最近探测">
-          <Descriptions column={1} bordered size="small">
-            <Descriptions.Item label="公网基础地址"><Tag>待 AG-020 状态接口</Tag></Descriptions.Item>
-            <Descriptions.Item label="商户凭据">已隐藏；页面不读取密钥</Descriptions.Item>
-            <Descriptions.Item label="最近探测结果"><Tag>待后端接口</Tag></Descriptions.Item>
-          </Descriptions>
-          <Typography.Paragraph type="secondary" style={{ marginTop: 16, marginBottom: 0 }}>
-            此处不会用本地假数据代替运行时配置或探测结果。
-          </Typography.Paragraph>
+        <Card title="平台登记配置与服务端自检">
+          {status && (
+            <>
+              <Descriptions column={1} bordered size="small">
+                <Descriptions.Item label="公网基础地址">
+                  {status.publicBaseUrl
+                    ? <Typography.Text copyable>{status.publicBaseUrl}</Typography.Text>
+                    : <Tag color="red">未配置</Tag>}
+                </Descriptions.Item>
+                <Descriptions.Item label="已开放阶段">阶段 {status.releaseStage}</Descriptions.Item>
+                <Descriptions.Item label="商户标识">{status.merchantId}</Descriptions.Item>
+                <Descriptions.Item label="商户密钥">
+                  {status.merchantKeyConfigured
+                    ? <Tag color="green">已配置</Tag>
+                    : <Tag color="red">未配置</Tag>}
+                  <Typography.Text type="secondary"> 密钥值不会显示</Typography.Text>
+                </Descriptions.Item>
+                <Descriptions.Item label="自检结论">
+                  {status.allChecksPassed ? <Tag color="green">全部通过</Tag> : <Tag color="red">有未通过项</Tag>}
+                </Descriptions.Item>
+              </Descriptions>
+              <Space direction="vertical" size={4} style={{ marginTop: 16 }}>
+                {status.checks.map((check) => (
+                  <div key={check.code}>
+                    <Tag color={check.ok ? 'green' : 'red'}>{check.ok ? '通过' : '未通过'}</Tag>
+                    {check.message}
+                  </div>
+                ))}
+              </Space>
+              <Typography.Paragraph type="secondary" style={{ marginTop: 16, marginBottom: 0 }}>
+                这是服务端按当前配置的实时自检，不是课程平台的“测试连接”结果；平台登记与测试连接在课程平台
+                merchant.html 完成。
+              </Typography.Paragraph>
+            </>
+          )}
+          {!status && !statusLoading && <Typography.Text type="secondary">状态读取失败，无法显示配置。</Typography.Text>}
+          {statusLoading && <Spin size="small" />}
         </Card>
       </Space>
     </main>

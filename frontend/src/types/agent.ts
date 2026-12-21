@@ -43,3 +43,21 @@ export interface AgentBuyer {
   email?: string
   phone?: string
 }
+
+export interface AgentStatusCheck {
+  code: string
+  ok: boolean
+  message: string
+}
+
+/** GET /api/admin/agent/status: server-side view for the seller back office. */
+export interface AgentAdminStatus {
+  discoveryUrl: string
+  publicBaseUrl: string
+  releaseStage: number
+  merchantId: string
+  merchantKeyConfigured: boolean
+  allChecksPassed: boolean
+  checks: AgentStatusCheck[]
+  discovery: Record<string, unknown>
+}

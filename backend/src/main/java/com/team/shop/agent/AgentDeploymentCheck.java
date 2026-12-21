@@ -44,7 +44,7 @@ public class AgentDeploymentCheck {
     }
 
     /** Null when the URL is a plain absolute HTTPS origin (local http://localhost is tolerated for development). */
-    static String baseUrlProblem(String url) {
+    public static String baseUrlProblem(String url) {
         if (url.isEmpty()) return "is not set";
         String lower = url.toLowerCase(Locale.ROOT);
         boolean local = lower.startsWith("http://localhost") || lower.startsWith("http://127.0.0.1");
