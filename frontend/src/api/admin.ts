@@ -1,6 +1,27 @@
+import axios from 'axios'
 import { request } from './request'
 import type { Customer, OrderHistoryItem, Page } from '../types/common'
 import { mapProductDetail, type ProductDetailResponse } from '../types/product'
+
+export interface AdminAgentStatus {
+  publicBaseUrl?: string
+  releaseStage?: number
+  merchantKeyConfigured?: boolean
+  lastProbe?: unknown
+  discovery?: unknown
+  selfCheck?: unknown
+}
+
+export function getAdminAgentStatus() {
+  return request<AdminAgentStatus>({ url: '/admin/agent/status', method: 'GET' })
+}
+
+export async function getAgentFeedPreview() {
+  const response = await axios.get<unknown>('/api/products/agent-feed', {
+    headers: { Accept: 'application/json' },
+  })
+  return response.data
+}
 
 export async function getAdminProducts(page: number, size: number) {
   const result = await request<Page<ProductDetailResponse>>({ url: '/admin/products', method: 'GET', params: { page, size } })

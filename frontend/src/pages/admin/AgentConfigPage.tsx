@@ -1,73 +1,88 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Card, Descriptions, Space, Spin, Tag, Typography } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
+import { getAdminAgentStatus, getAgentFeedPreview, type AdminAgentStatus } from '../../api/admin'
 
 const DISCOVERY_PATH = '/.well-known/acp.json'
-const FEED_PATH = '/api/agent/feed'
-const SENSITIVE_FIELD = /(?:key|token|secret|password|credential)/i
+const SENSITIVE_FIELD = /(?:key|token|secret|password|credential|authorization)/i
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function getDiscoveryEndpoint(discovery: unknown, name: string): string | undefined {
-  if (!isRecord(discovery)) return undefined
-  const endpoints = discovery.endpoints
-  if (!isRecord(endpoints)) return undefined
-  const endpoint = endpoints[name]
+  if (!isRecord(discovery) || !isRecord(discovery.endpoints)) return undefined
+  const endpoint = discovery.endpoints[name]
   return typeof endpoint === 'string' && endpoint.trim() ? endpoint : undefined
 }
 
 function redactSensitive(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(redactSensitive)
-  if (typeof value !== 'object' || value === null) return value
+  if (!isRecord(value)) return value
 
   return Object.fromEntries(
     Object.entries(value).map(([key, child]) => [
       key,
-      SENSITIVE_FIELD.test(key) && child != null ? '********' : redactSensitive(child),
+      SENSITIVE_FIELD.test(key) && child != null ? '[已隐藏]' : redactSensitive(child),
     ]),
   )
 }
 
+function formatJson(value: unknown) {
+  return JSON.stringify(redactSensitive(value), null, 2)
+}
+
+function errorText(error: unknown) {
+  return error instanceof Error ? error.message : '未知错误'
+}
+
 export default function AgentConfigPage() {
-  const [discovery, setDiscovery] = useState<unknown>()
-  const [loadingDiscovery, setLoadingDiscovery] = useState(true)
-  const [discoveryError, setDiscoveryError] = useState<string>()
+  const [status, setStatus] = useState<AdminAgentStatus>()
+  const [loadingStatus, setLoadingStatus] = useState(true)
+  const [statusError, setStatusError] = useState<string>()
+  const [feed, setFeed] = useState<unknown>()
+  const [loadingFeed, setLoadingFeed] = useState(true)
+  const [feedError, setFeedError] = useState<string>()
 
-  const discoveryUrl = new URL(DISCOVERY_PATH, window.location.origin).toString()
-  const discoveredFeedEndpoint = getDiscoveryEndpoint(discovery, 'product_feed')
-
-  const loadDiscovery = useCallback(async () => {
-    setLoadingDiscovery(true)
-    setDiscoveryError(undefined)
-    setDiscovery(undefined)
+  const loadStatus = useCallback(async () => {
+    setLoadingStatus(true)
+    setStatusError(undefined)
+    setStatus(undefined)
     try {
-      const response = await fetch(DISCOVERY_PATH, {
-        headers: { Accept: 'application/json' },
-      })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-
-      const payload: unknown = await response.json()
-      if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
-        throw new Error('响应不是 JSON 对象')
-      }
-      setDiscovery(payload)
+      setStatus(await getAdminAgentStatus())
     } catch (error) {
-      setDiscovery(undefined)
-      setDiscoveryError(error instanceof Error ? error.message : '未知错误')
+      setStatusError(errorText(error))
     } finally {
-      setLoadingDiscovery(false)
+      setLoadingStatus(false)
     }
   }, [])
 
-  useEffect(() => {
-    void loadDiscovery()
-  }, [loadDiscovery])
+  const loadFeed = useCallback(async () => {
+    setLoadingFeed(true)
+    setFeedError(undefined)
+    setFeed(undefined)
+    try {
+      setFeed(await getAgentFeedPreview())
+    } catch (error) {
+      setFeedError(errorText(error))
+    } finally {
+      setLoadingFeed(false)
+    }
+  }, [])
 
-  const safeDiscovery = discovery === undefined
-    ? undefined
-    : redactSensitive(discovery)
+  const reload = () => {
+    void loadStatus()
+    void loadFeed()
+  }
+
+  useEffect(() => {
+    reload()
+  }, [loadFeed, loadStatus])
+
+  const discoveredFeedEndpoint = getDiscoveryEndpoint(status?.discovery, 'product_feed')
+  const discoveryUrl = status?.publicBaseUrl
+    ? `${status.publicBaseUrl.replace(/\/+$/, '')}${DISCOVERY_PATH}`
+    : undefined
 
   return (
     <main style={{ maxWidth: 960, margin: '0 auto', padding: 24 }}>
@@ -75,69 +90,84 @@ export default function AgentConfigPage() {
         <div>
           <Typography.Title level={3}>Agent+ 接入配置</Typography.Title>
           <Typography.Paragraph type="secondary">
-            查看发现文档与接入状态。页面不会保存或展示商户密钥。
+            查看服务端发现文档、接入配置和最近探测结果。商户密钥不会发送到浏览器或显示在页面上。
           </Typography.Paragraph>
         </div>
 
         <Card
-          title="发现文档"
+          title="发现文档与探测状态"
           extra={(
-            <Button icon={<ReloadOutlined />} onClick={() => void loadDiscovery()} loading={loadingDiscovery}>
-              重新探测
+            <Button icon={<ReloadOutlined />} onClick={reload} loading={loadingStatus || loadingFeed}>
+              刷新状态
             </Button>
           )}
         >
-          <Descriptions column={1} bordered size="small">
-            <Descriptions.Item label="发现地址">
-              <Typography.Text copyable>{discoveryUrl}</Typography.Text>
-            </Descriptions.Item>
-            <Descriptions.Item label="Feed 地址">
-              {discoveredFeedEndpoint
-                ? <Typography.Text copyable>{discoveredFeedEndpoint}</Typography.Text>
-                : <Typography.Text type="secondary">
-                    发现文档未提供 product_feed（契约默认路径：{FEED_PATH}）
-                  </Typography.Text>}
-            </Descriptions.Item>
-            <Descriptions.Item label="探测状态">
-              {loadingDiscovery ? <Spin size="small" /> : discoveryError
-                ? <Tag color="red">失败</Tag>
-                : <Tag color="green">可读取</Tag>}
-            </Descriptions.Item>
-          </Descriptions>
-          {discoveryError && (
+          {statusError && (
             <Alert
-              style={{ marginTop: 16 }}
+              style={{ marginBottom: 16 }}
               type="error"
               showIcon
-              message="发现文档读取失败"
-              description={`请求 ${discoveryUrl} 失败：${discoveryError}`}
+              message="后台状态读取失败"
+              description={`管理员状态接口请求失败：${statusError}`}
             />
           )}
-          {safeDiscovery !== undefined && (
-            <pre style={{ marginTop: 16, padding: 16, overflow: 'auto', background: '#f5f5f5' }}>
-              {JSON.stringify(safeDiscovery, null, 2)}
-            </pre>
+          {loadingStatus ? <Spin /> : status && (
+            <>
+              <Descriptions column={1} bordered size="small">
+                <Descriptions.Item label="发现地址">
+                  {discoveryUrl ?? <Typography.Text type="secondary">服务端未配置公网基础地址</Typography.Text>}
+                </Descriptions.Item>
+                <Descriptions.Item label="Feed 地址">
+                  {discoveredFeedEndpoint ?? <Typography.Text type="secondary">发现文档未返回 product_feed 地址</Typography.Text>}
+                </Descriptions.Item>
+                <Descriptions.Item label="发布阶段">
+                  {status.releaseStage ?? <Typography.Text type="secondary">未提供</Typography.Text>}
+                </Descriptions.Item>
+                <Descriptions.Item label="商户凭据配置">
+                  {status.merchantKeyConfigured === true
+                    ? <Tag color="green">已配置（密钥隐藏）</Tag>
+                    : status.merchantKeyConfigured === false
+                      ? <Tag color="red">未配置</Tag>
+                      : <Tag>状态未知</Tag>}
+                </Descriptions.Item>
+                <Descriptions.Item label="最近探测结果">
+                  {status.lastProbe === undefined
+                    ? <Typography.Text type="secondary">服务端未返回探测记录</Typography.Text>
+                    : <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{formatJson(status.lastProbe)}</pre>}
+                </Descriptions.Item>
+              </Descriptions>
+              {status.discovery !== undefined && (
+                <Card size="small" title="发现文档内容" style={{ marginTop: 16 }}>
+                  <pre style={{ margin: 0, overflow: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                    {formatJson(status.discovery)}
+                  </pre>
+                </Card>
+              )}
+              {status.selfCheck !== undefined && (
+                <Card size="small" title="服务端自检" style={{ marginTop: 16 }}>
+                  <pre style={{ margin: 0, overflow: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                    {formatJson(status.selfCheck)}
+                  </pre>
+                </Card>
+              )}
+            </>
           )}
         </Card>
 
         <Card title="Feed JSON 预览">
-          <Alert
-            type="info"
-            showIcon
-            message="等待安全的服务端预览接口"
-            description="Feed 使用环境注入的商户凭据鉴权。为避免将密钥暴露给浏览器，此页面暂不直接调用 Feed；待 AG-002/AG-020 服务端依赖合入后接入真实预览。"
-          />
-        </Card>
-
-        <Card title="平台登记配置与最近探测">
-          <Descriptions column={1} bordered size="small">
-            <Descriptions.Item label="公网基础地址"><Tag>待 AG-020 状态接口</Tag></Descriptions.Item>
-            <Descriptions.Item label="商户凭据">已隐藏；页面不读取密钥</Descriptions.Item>
-            <Descriptions.Item label="最近探测结果"><Tag>待后端接口</Tag></Descriptions.Item>
-          </Descriptions>
-          <Typography.Paragraph type="secondary" style={{ marginTop: 16, marginBottom: 0 }}>
-            此处不会用本地假数据代替运行时配置或探测结果。
-          </Typography.Paragraph>
+          {feedError && (
+            <Alert
+              type="error"
+              showIcon
+              message="Feed 预览读取失败"
+              description={`Feed 只读接口请求失败：${feedError}`}
+            />
+          )}
+          {loadingFeed ? <Spin /> : feed !== undefined && (
+            <pre style={{ margin: 0, padding: 16, overflow: 'auto', background: '#f5f5f5', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              {formatJson(feed)}
+            </pre>
+          )}
         </Card>
       </Space>
     </main>
