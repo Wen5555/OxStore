@@ -40,4 +40,7 @@ public class AgentDiscoveryController {
         result.put("endpoints", endpoints);
         return result;
     }
+
+    public String publicBaseUrl() { return publicBaseUrl; }
+    public int releaseStage() { return releaseStage; }
 }
