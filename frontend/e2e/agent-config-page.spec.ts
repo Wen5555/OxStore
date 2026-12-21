@@ -21,6 +21,7 @@ const status = {
       protocol: { name: 'acp', supported_versions: ['2026-11-19'] },
       endpoints: { product_feed: 'https://shop.example.com/api/agent/feed', carts: '', checkout_sessions: '' },
     },
+    lastProbe: { success: true, httpStatus: 200, checkedAt: '2026-12-21T09:30:00Z', message: '本机发现接口鉴权通过，返回的文档与上方一致' },
   },
 }
 
@@ -50,6 +51,9 @@ test('后台 Agent+ 接入页读服务端状态与 Feed 预览，不直连发现
   await expect(page.getByText('已配置').first()).toBeVisible()
   await expect(page.getByText('有未通过项')).toBeVisible()
   await expect(page.getByText("PLATFORM_BASE_URL ends with '/' (remove it)")).toBeVisible()
+  await expect(page.getByText('本机网关自检')).toBeVisible()
+  await expect(page.getByText('本机发现接口鉴权通过，返回的文档与上方一致')).toBeVisible()
+  await expect(page.getByText(/HTTP 200/)).toBeVisible()
   await expect(page.getByText('刻字杯')).toBeVisible()
   await expect(page.getByText(`"stock": "${huge}"`)).toBeVisible()
   await expect(page.getByText('待 AG-020 状态接口')).toHaveCount(0)
@@ -75,4 +79,30 @@ test('后台 Agent+ 接入页：状态接口失败时给出错误且不影响其
   await expect(page.getByText('Agent+ 状态读取失败')).toBeVisible()
   await expect(page.getByText('状态读取失败，无法显示配置。')).toBeVisible()
   await expect(page.getByText('Feed JSON 预览')).toBeVisible()
+})
+
+test('后台 Agent+ 接入页：本机网关自检失败或无响应时如实显示，旧后端没有该字段时不报错', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('seller_token', 'seller-token'))
+  const failed = structuredClone(status)
+  failed.data.lastProbe = { success: false, httpStatus: null as unknown as number, checkedAt: '2026-12-21T09:30:00Z', message: '本机发现接口自检失败，请确认服务正常运行' }
+  await page.route('**/api/products/agent-feed*', async (route: Route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ products: [], total: 0, page: 1, size: 3 }) })
+  })
+
+  await page.route('**/api/admin/agent/status', async (route: Route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(failed) })
+  })
+  await page.goto('/admin/agent-config')
+  await expect(page.getByText('本机发现接口自检失败，请确认服务正常运行')).toBeVisible()
+  await expect(page.getByText('（无响应）')).toBeVisible()
+
+  const legacy = structuredClone(status) as { data: Record<string, unknown> }
+  delete legacy.data.lastProbe
+  await page.unroute('**/api/admin/agent/status')
+  await page.route('**/api/admin/agent/status', async (route: Route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(legacy) })
+  })
+  await page.reload()
+  await expect(page.getByText('有未通过项')).toBeVisible()
+  await expect(page.getByText('本机网关自检')).toHaveCount(0)
 })
