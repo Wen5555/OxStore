@@ -124,7 +124,20 @@ export default function AgentFeedPage() {
                         </Space>
                       )}
                       <Typography.Text>库存：{String(product.stock)}</Typography.Text>
-                      {customization && <Tag color="gold">{CUSTOMIZATION_HINT}</Tag>}
+                      {customization && (
+                        <Tag
+                          color="gold"
+                          style={{
+                            boxSizing: 'border-box',
+                            height: 'auto',
+                            maxWidth: '100%',
+                            overflowWrap: 'anywhere',
+                            whiteSpace: 'normal',
+                          }}
+                        >
+                          {CUSTOMIZATION_HINT}
+                        </Tag>
+                      )}
                     </Space>
                   </Card>
                 )
