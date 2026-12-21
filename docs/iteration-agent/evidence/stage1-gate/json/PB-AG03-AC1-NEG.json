@@ -1,0 +1,87 @@
+{
+  "case_id": "PB-AG03-AC1-NEG",
+  "ac_id": "PB-AG03-AC1",
+  "stage": "阶段 1",
+  "test_task": "AG-051",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:10Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/admin/products/3",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***"
+        },
+        "body": {
+          "sku": "AG048-SKU-CUP-BLK"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "code": 40001,
+          "message": "SKU 已被其他商品使用，请填写唯一 SKU。",
+          "data": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/admin/products/3",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***"
+        },
+        "body": {
+          "sku": "   "
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "code": 40001,
+          "message": "SKU不能为空且不超过 64 个字符。",
+          "data": null
+        }
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": {
+    "duplicate_skus": [],
+    "p_var_wht_sku": "AG048-SKU-CUP-WHT"
+  },
+  "assertions": [
+    {
+      "check": "Duplicate SKU rejected with 4xx (not 500)",
+      "pass": true
+    },
+    {
+      "check": "Blank SKU rejected with 4xx (not 500)",
+      "pass": true
+    },
+    {
+      "check": "No duplicate SKU in DB",
+      "pass": true
+    },
+    {
+      "check": "Original P-VAR-WHT SKU intact",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}

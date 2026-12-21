@@ -1,0 +1,95 @@
+{
+  "case_id": "PB-AG03-AC2-NEG",
+  "ac_id": "PB-AG03-AC2",
+  "stage": "阶段 1",
+  "test_task": "AG-051",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:11Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/admin/products/1",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***"
+        },
+        "body": {
+          "attributes": {
+            "nested": {
+              "a": "1"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "code": 40001,
+          "message": "商品属性值必须为文本",
+          "data": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/admin/products/1",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***"
+        },
+        "body": {
+          "attributes": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "code": 40001,
+          "message": "商品属性必须为 JSON 对象",
+          "data": null
+        }
+      }
+    }
+  ],
+  "sql_before": {
+    "id": 1,
+    "sku": "AG048-SKU-STD10",
+    "attributes_json": "{\"material\":\"316不锈钢\",\"capacity\":\"500ml\",\"color\":\"银色\"}"
+  },
+  "sql_after": {
+    "id": 1,
+    "sku": "AG048-SKU-STD10",
+    "attributes_json": "{\"material\":\"316不锈钢\",\"capacity\":\"500ml\",\"color\":\"银色\"}"
+  },
+  "assertions": [
+    {
+      "check": "Nested object attributes -> 400",
+      "pass": true
+    },
+    {
+      "check": "Array attributes -> 400",
+      "pass": true
+    },
+    {
+      "check": "DB attributes_json unchanged",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}

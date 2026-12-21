@@ -97,13 +97,13 @@ def verify_schema_v10_v11(env: dict[str, str]) -> dict:
             cur.execute("SELECT DATABASE() AS db")
             db = cur.fetchone()["db"]
             cur.execute(
-                "SELECT column_name FROM information_schema.columns "
+                "SELECT column_name AS column_name FROM information_schema.columns "
                 "WHERE table_schema = DATABASE() AND table_name = 'product' "
                 "AND column_name IN ('sku','spu_code','attributes_json','requires_customization','updated_at')"
             )
             v10_cols = sorted(r["column_name"] for r in cur.fetchall())
             cur.execute(
-                "SELECT table_name FROM information_schema.tables "
+                "SELECT table_name AS table_name FROM information_schema.tables "
                 "WHERE table_schema = DATABASE() "
                 "AND table_name IN ('agent_idempotency_record','agent_checkout_session')"
             )

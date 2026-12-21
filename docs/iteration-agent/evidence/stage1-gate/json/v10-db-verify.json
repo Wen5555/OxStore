@@ -1,0 +1,128 @@
+{
+  "server_version": "8.0.46-0ubuntu0.24.04.6",
+  "v9_ref": "8ad0137",
+  "checks": 24,
+  "failed": 0,
+  "results": [
+    {
+      "check": "V9 baseline really has no catalog columns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fresh: five catalog columns exist",
+      "ok": true,
+      "detail": "attributes_json\tlongtext\tNO\nrequires_customization\ttinyint(1)\tNO\nsku\tvarchar(64)\tNO\nspu_code\tvarchar(64)\tNO\nupdated_at\tdatetime(6)\tNO"
+    },
+    {
+      "check": "fresh: three keys exist (uk_product_sku is unique)",
+      "ok": true,
+      "detail": "idx_product_spu\t1\tspu_code,id\nidx_product_updated\t1\tupdated_at,id\nuk_product_sku\t0\tsku"
+    },
+    {
+      "check": "fresh: four CHECKs exist",
+      "ok": true,
+      "detail": "chk_product_attributes\nchk_product_customization\nchk_product_sku\nchk_product_spu"
+    },
+    {
+      "check": "fresh: old-style INSERT gets unique SKU/SPU, '{}', 0 and a current updated_at",
+      "ok": true,
+      "detail": "1\t1\t2\t2\t1\t0\t1"
+    },
+    {
+      "check": "upgrade: every pre-existing product column is byte-identical",
+      "ok": true,
+      "detail": "5 rows"
+    },
+    {
+      "check": "upgrade: other tables untouched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "upgrade: SKU/SPU from id only, '{}', 0, updated_at = old status_updated_at else published_at",
+      "ok": true,
+      "detail": "1\tOX-00000001\tSPU-00000001\t{}\t0\t2026-10-05 11:00:00.123456\n2\tOX-00000002\tSPU-00000002\t{}\t0\t2026-10-02 10:00:00.000000\n3\tOX-00000003\tSPU-00000003\t{}\t0\t2026-10-04 09:00:00.000000\n4\tOX-00000004\tSPU-00000004\t{}\t0\t2026-10-06 10:00:00.000000\n12345678901\tOX-12345678901\tSPU-12345678901\t{}\t0\t2026-10-07 10:00:00.000000"
+    },
+    {
+      "check": "upgrade: catalog columns, keys and CHECKs equal the fresh schema",
+      "ok": true,
+      "detail": "('attributes_json\\tlongtext\\tNO\\nrequires_customization\\ttinyint(1)\\tNO\\nsku\\tvarchar(64)\\tNO\\nspu_code\\tvarchar(64)\\tNO\\nupdated_at\\tdatetime(6)\\tNO', 'idx_product_spu\\t1\\tspu_code,id\\nidx_product_updated\\t1\\tupdated_at,id\\nuk_product_sku\\t0\\tsku', 'chk_product_attributes\\nchk_product_customization\\nchk_product_sku\\nchk_product_spu')"
+    },
+    {
+      "check": "upgrade: Web fields still readable (stock string, status, mode)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "repeat: a second run changes nothing, not even updated_at",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "resume: a half-applied V10 completes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "refusal: V10 stops on a database without V9 (SIGNAL 1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "constraint: duplicate SKU",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "constraint: blank SKU",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "constraint: SKU with surrounding space",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "constraint: blank SPU",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "constraint: attributes is an array",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "constraint: attributes is a scalar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "constraint: attributes is not JSON",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "constraint: requires_customization = 2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "constraint: flat object accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "ON UPDATE moves updated_at",
+      "ok": true,
+      "detail": "2026-12-21 03:38:32.048757 -> 2026-12-21 03:38:33.216356"
+    },
+    {
+      "check": "selling_mode trigger still blocks a mode change",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

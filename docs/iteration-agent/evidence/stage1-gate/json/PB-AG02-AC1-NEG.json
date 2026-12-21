@@ -1,0 +1,458 @@
+{
+  "case_id": "PB-AG02-AC1-NEG",
+  "ac_id": "PB-AG02-AC1",
+  "stage": "阶段 1",
+  "test_task": "AG-049",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:10Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/carts",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/carts",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": ""
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/carts",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "not-a-uuid"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/carts",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "00000000-0000-1000-8000-000000000000"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/carts",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/checkout_sessions",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/checkout_sessions",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": ""
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/checkout_sessions",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "not-a-uuid"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/checkout_sessions",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "00000000-0000-1000-8000-000000000000"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/checkout_sessions",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/chat",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/chat",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": ""
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/chat",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "not-a-uuid"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/chat",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "00000000-0000-1000-8000-000000000000"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/chat",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": {
+    "idem_cnt": 0
+  },
+  "assertions": [
+    {
+      "check": "POST /carts idem=missing -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /carts idem=empty -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /carts idem=not_uuid -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /carts idem=uuid_v1 -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /carts idem=over_255 -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /checkout_sessions idem=missing -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /checkout_sessions idem=empty -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /checkout_sessions idem=not_uuid -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /checkout_sessions idem=uuid_v1 -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /checkout_sessions idem=over_255 -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /api/agent/chat idem=missing -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /api/agent/chat idem=empty -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /api/agent/chat idem=not_uuid -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /api/agent/chat idem=uuid_v1 -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "POST /api/agent/chat idem=over_255 -> 400 INVALID_PARAMS ($.headers.Idempotency-Key)",
+      "pass": true
+    },
+    {
+      "check": "DB agent_idempotency_record == 0",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}

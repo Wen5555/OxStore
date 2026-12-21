@@ -1,0 +1,123 @@
+{
+  "case_id": "PB-AG04-AC2-PERSIST",
+  "ac_id": "PB-AG04-AC2",
+  "stage": "阶段 1",
+  "test_task": "AG-051",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:12Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/products/10",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "code": 0,
+          "message": "ok",
+          "data": {
+            "productId": 10,
+            "name": "AG048-拍卖防回归对照",
+            "price": 100.0,
+            "category2Id": 2,
+            "category2Name": "手机数码",
+            "stock": "1",
+            "descriptionHtml": "<p>拍卖防回归商品，严禁进入 Feed 与 ACP Cart/Checkout。</p>",
+            "images": [
+              "/api/images/1ef796f0-01d0-4632-be0c-5ea45e4b57a4.png"
+            ],
+            "mainImagePath": "/api/images/1ef796f0-01d0-4632-be0c-5ea45e4b57a4.png",
+            "status": "ONLINE",
+            "canPurchase": false,
+            "publishedAt": "2026-12-21T19:44:24.508846",
+            "statusUpdatedAt": "2026-12-21T19:44:24.508846",
+            "sellingMode": "AUCTION",
+            "auction": {
+              "auctionStatus": "LIVE",
+              "currentPrice": 110.0,
+              "nextMinBid": 120.0,
+              "endsAt": "2026-12-21T21:44:24",
+              "bidCount": 1
+            },
+            "sku": "AG048-SKU-AUC",
+            "spuCode": "AG048-SPU-AUC08",
+            "attributes": {},
+            "requiresCustomization": false
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/products/10/auction/bids",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***"
+        },
+        "body": {
+          "amount": "120.00"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "code": 0,
+          "message": "ok",
+          "data": {
+            "bidId": 2,
+            "auctionId": 1,
+            "bidSeq": 2,
+            "amount": 120.0,
+            "currentPrice": 120.0,
+            "nextMinBid": 130.0,
+            "bidCount": 2,
+            "bidAt": "2026-12-21T11:46:12.180363771"
+          }
+        }
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": {
+    "auction_product": [
+      {
+        "id": 10,
+        "name": "AG048-拍卖防回归对照",
+        "selling_mode": "AUCTION",
+        "status": "ONLINE",
+        "stock": "1"
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "check": "P-AUC excluded from Feed",
+      "pass": true
+    },
+    {
+      "check": "Web GET /api/products/{P-AUC} -> 200",
+      "pass": true
+    },
+    {
+      "check": "Web POST /api/products/{P-AUC}/auction/bids -> 200/201",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": "Feed 排除拍卖与 Web 既有拍卖详情/出价回归均 PASS；将 P-AUC 传入阶段 2/3 Cart/Checkout 子步骤待阶段 2/3 解锁后补测"
+}

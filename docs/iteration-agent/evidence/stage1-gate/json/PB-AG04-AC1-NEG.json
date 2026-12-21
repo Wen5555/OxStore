@@ -1,0 +1,216 @@
+{
+  "case_id": "PB-AG04-AC1-NEG",
+  "ac_id": "PB-AG04-AC1",
+  "stage": "阶段 1",
+  "test_task": "AG-051",
+  "evidence_type": "真实 HTTP",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:12Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed?page=0",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "page 须为正整数",
+          "param": "page"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed?page=-1",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "page 须为正整数",
+          "param": "page"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed?page=abc",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "page 须为正整数",
+          "param": "page"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed?size=0",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "size 须为 1..100 的整数",
+          "param": "size"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed?size=-5",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "size 须为 1..100 的整数",
+          "param": "size"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed?size=101",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "size 须为 1..100 的整数",
+          "param": "size"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed?size=xyz",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "size 须为 1..100 的整数",
+          "param": "size"
+        }
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": null,
+  "assertions": [
+    {
+      "check": "GET /api/agent/feed?page=0 -> 400 INVALID_PARAMS (param=page)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed?page=-1 -> 400 INVALID_PARAMS (param=page)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed?page=abc -> 400 INVALID_PARAMS (param=page)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed?size=0 -> 400 INVALID_PARAMS (param=size)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed?size=-5 -> 400 INVALID_PARAMS (param=size)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed?size=101 -> 400 INVALID_PARAMS (param=size)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed?size=xyz -> 400 INVALID_PARAMS (param=size)",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}
