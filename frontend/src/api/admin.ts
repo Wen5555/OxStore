@@ -1,6 +1,7 @@
 import { request } from './request'
 import type { Customer, OrderHistoryItem, Page } from '../types/common'
 import { mapProductDetail, type ProductDetailResponse } from '../types/product'
+import type { AgentAdminStatus } from '../types/agent'
 
 export async function getAdminProducts(page: number, size: number) {
   const result = await request<Page<ProductDetailResponse>>({ url: '/admin/products', method: 'GET', params: { page, size } })
@@ -53,4 +54,9 @@ export function getCustomerOrderHistory(customerId: number, page: number, size: 
     method: 'GET',
     params: { page, size },
   })
+}
+
+/** Seller-JWT read of the Agent+ configuration status; the merchant key is never part of it. */
+export function getAgentStatus() {
+  return request<AgentAdminStatus>({ url: '/admin/agent/status', method: 'GET' })
 }
