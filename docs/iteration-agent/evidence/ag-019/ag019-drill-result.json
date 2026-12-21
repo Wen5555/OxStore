@@ -1,0 +1,150 @@
+{
+  "task": "AG-019",
+  "old_version": "0.1.0-iteration4-challenge-c.1",
+  "new_version": "0.1.0-agent-stage1.1",
+  "mysql": "8.0.46",
+  "started": "2026-12-21T17:37:38+08:00",
+  "finished": "2026-12-21T17:44:38+08:00",
+  "results": [
+    {
+      "check": "A1 the empty database starts with the complete schema (agent + cart tables present)",
+      "ok": true,
+      "detail": "34 tables"
+    },
+    {
+      "check": "A2 the tool classifies a new database as agent_cart",
+      "ok": true,
+      "detail": "{'database': 'shop', 'mysql_version': '8.0.46', 'phase': 'agent_cart', 'plan': ['V13'], 'through': 'V13', 'open_connections': 10, 'contract_profile': {}, 'products': 0, 'changes_made': False}"
+    },
+    {
+      "check": "A3 the Feed answers on an empty store (200, 0 products)",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "A4 the Feed without the key is refused (401)",
+      "ok": true,
+      "detail": "401"
+    },
+    {
+      "check": "B1 the challenge-C dataset is seeded (orders, payments, logistics)",
+      "ok": true,
+      "detail": "{\"dataset_id\": \"C046-v1\", \"seed_sql_sha256\": \"e30a4ee6c920bfef804615bba40ebdf010a304bfd15e44489446103c59154dd6\", \"orders\": 7}\n"
+    },
+    {
+      "check": "B2 the old stack serves and the seller can log in",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "B3 a product with a real image is published through the API",
+      "ok": true,
+      "detail": "201 {'productId': 3, 'name': '演练商品（带图）', 'price': 88.0, 'category2Id': 2, 'category2Name': 'C046v1 子类', 'stock': '7', 'descriptionHtml': '', 'images': ['/api/images/106e79f6-19c0-4d41-a1c2-7f317d52a0e1.png'], 'mainImagePath': '/api/images/106e79f6-19c0-4d41-a1c2-7f317d52a0e1.png', 'status': 'ONLINE', 'canPurchase': True, 'publishedAt': '2026-12-21T17:39:09.98108002', 'statusUpdatedAt': '2026-12-21T17:39:09.98108002', 'sellingMode': 'FIXED_PRICE', 'auction': None}"
+    },
+    {
+      "check": "B4 the image is served byte for byte",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "B5 the dataset has history to lose (orders, payments, logistics, customers, products all non-empty)",
+      "ok": true,
+      "detail": "{'shop_order': 7, 'order_item': 7, 'payment_attempt': 4, 'payment_success': 3, 'refund_record': 0, 'order_logistics': 2, 'after_sale_application': 0, 'customer': 2, 'product': 3, 'category': 16}"
+    },
+    {
+      "check": "B6 a buyer can log in before the upgrade",
+      "ok": true,
+      "detail": "c046v1_buyer1"
+    },
+    {
+      "check": "B7 migrate_agent.py upgrades C -> latest (V10..V13), backup restorable, equals a fresh install",
+      "ok": true,
+      "detail": "{'database': 'shop', 'mysql_version': '8.0.46', 'phase_before': 'challenge_c', 'plan': ['V10', 'V11', 'V12', 'V13'], 'through': 'V13', 'open_connections_ignored': 0, 'backup': 'C:\\\\Users\\\\Wen\\\\AppData\\\\Local\\\\Temp\\\\oxdrill-0iq5lspv\\\\backups\\\\shop-before-agent-20261221-173936-af9030d2.sql', 'backup_bytes': 84643, 'backup_sha256': '8d51f262fc09354d98c393fa89ba429656e5ec3dc768869127498b638a23c0a9', 'contract_profile_before': {'B': '1', 'C': '6'}, 'products_before': 3, 'applied': ['V10', 'V11', 'V12', 'V13'], 'restore_check': {'scratch_database_dropped': 'shop_restorecheck_0f2288ed', 'digests_equal': True}, 'schema_equals_fresh_install': True, 'contract_profile_after': {'B': '1', 'C': '6'}, 'products_after': 3, 'phase_after': 'agent_cart'}"
+    },
+    {
+      "check": "B8 no row of history was lost or added (same counts in every table)",
+      "ok": true,
+      "detail": "{}"
+    },
+    {
+      "check": "B9 the new images start on the upgraded database",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "B10 every product on sale is in the Feed with a unique SKU",
+      "ok": true,
+      "detail": "200 ['OX-00000001', 'OX-00000002', 'OX-00000003']"
+    },
+    {
+      "check": "B11 the uploaded image is still served byte for byte by the new images",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "B12 seller and buyer still log in",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "B13 the new backend's own recovery settles the stored provider event: exactly that payment_success is added, nothing else moves",
+      "ok": true,
+      "detail": "{'payment_success': (3, 4)}"
+    },
+    {
+      "check": "C1 receipt, session, cart and line are all still there after restarting every service",
+      "ok": true,
+      "detail": "1\t1\t1\t1\t06760fc77e15e94f96dadb20e7d826dd"
+    },
+    {
+      "check": "C2 history and images are still there after the restart",
+      "ok": true,
+      "detail": "{'shop_order': 7, 'order_item': 7, 'payment_attempt': 4, 'payment_success': 4, 'refund_record': 0, 'order_logistics': 2, 'after_sale_application': 0, 'customer': 2, 'product': 3, 'category': 16}"
+    },
+    {
+      "check": "D1 the backup (database dump + uploads archive) is non-empty",
+      "ok": true,
+      "detail": "115755 / 256 bytes"
+    },
+    {
+      "check": "D2 the project's volumes are gone (a real loss, not a restart)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "D3 the restored database has exactly the data it had (same counts)",
+      "ok": true,
+      "detail": "{'shop_order': 7, 'order_item': 7, 'payment_attempt': 4, 'payment_success': 4, 'refund_record': 0, 'order_logistics': 2, 'after_sale_application': 0, 'customer': 2, 'product': 3, 'category': 16}"
+    },
+    {
+      "check": "D4 the Agent rows are back, byte for byte",
+      "ok": true,
+      "detail": "1\t1\t1\t1\t06760fc77e15e94f96dadb20e7d826dd"
+    },
+    {
+      "check": "D5 the restored uploads serve the image byte for byte",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "D6 the restored database classifies as agent_cart",
+      "ok": true,
+      "detail": "{'database': 'shop', 'mysql_version': '8.0.46', 'phase': 'agent_cart', 'plan': ['V13'], 'through': 'V13', 'open_connections': 10, 'contract_profile': {'B': '1', 'C': '6'}, 'products': 3, 'changes_made': False}"
+    },
+    {
+      "check": "D7 the restored stack serves logins and the Feed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "E1 run 1: repeatable, nothing changes (rows, SKUs, schema equals a fresh install)",
+      "ok": true,
+      "detail": "{\"exit_code\": 0, \"schema_equals_fresh_install\": true, \"rows_unchanged\": true, \"row_differences\": {}, \"agent_rows_unchanged\": true, \"skus_unchanged\": true, \"error\": null, \"schema_differences\": null}"
+    },
+    {
+      "check": "E2 run 2: repeatable, nothing changes (rows, SKUs, schema equals a fresh install)",
+      "ok": true,
+      "detail": "{\"exit_code\": 0, \"schema_equals_fresh_install\": true, \"rows_unchanged\": true, \"row_differences\": {}, \"agent_rows_unchanged\": true, \"skus_unchanged\": true, \"error\": null, \"schema_differences\": null}"
+    }
+  ]
+}

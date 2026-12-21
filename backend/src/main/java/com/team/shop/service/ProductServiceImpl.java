@@ -31,6 +31,7 @@ import org.jsoup.safety.Safelist;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -217,6 +218,13 @@ public class ProductServiceImpl implements ProductService {
                     spuCode == null ? product.getSpuCode() : spuCode,
                     attributes == null ? product.getAttributes() : attributes,
                     requiresCustomization == null ? product.isRequiresCustomization() : requiresCustomization);
+            try {
+                // Write now, not at commit: two sellers saving the same SKU at once both pass the check above and only
+                // the unique key decides. The loser must get a clear 409, not a 500 from the commit.
+                products.saveAndFlush(product);
+            } catch (DataIntegrityViolationException race) {
+                throw new StateConflictException("SKU 已被其他商品使用，请刷新后换一个唯一 SKU。");
+            }
         }
 
         if (stock != null || category2Id != null) {
