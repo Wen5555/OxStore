@@ -1,0 +1,234 @@
+{
+  "meta": {
+    "executor": "R2 (YanPeng240607)",
+    "retest_time_utc8": "2026-12-21 22:01 CST (UTC+8)",
+    "baseline_sha": "1e5bdbc50cfed87f24f3e5a82fe3ee0a6f1be1dd",
+    "branch": "agent/stage1-retest",
+    "frontend_url": "http://127.0.0.1:5173",
+    "browser": "Chrome Headless Playwright",
+    "redacted": true
+  },
+  "results": {
+    "agent_feed_page": {
+      "url": "http://127.0.0.1:5173/agent",
+      "cards_count": 6,
+      "contains_std": true,
+      "contains_custom_hint": true,
+      "excludes_zero_offline_auc": true,
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "page_errors": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:5173/src/api/admin.ts?t=1797861171731",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/challengeC.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/auction.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/challengeB.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/request.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/orders.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/intent.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/auth.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/catalog.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/api/products/agent-feed?page=1&size=50",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/api/products/agent-feed?page=1&size=50",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:8080/api/images/0f5584cd-2ba7-4e11-99b8-9fe6bf234b28.png",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:8080/api/images/cc04775d-5fbe-49a1-9122-243c021cb2c1.png",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:8080/api/images/14ec96c8-7f9e-4fe9-aada-12873e152aa4.png",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:8080/api/images/e0eea242-a072-4ed5-b229-b60aeb48945a.png",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:8080/api/images/a2bfae28-34d9-466d-9a27-56a1706013ff.png",
+          "status": 200,
+          "method": "GET"
+        }
+      ],
+      "card_tag_overflow_metrics": [
+        {
+          "title": "AG048-专属激光刻字钢笔礼盒（自由定制）",
+          "cardWidth": 288,
+          "tags": [
+            {
+              "text": "material：黄铜烤漆笔身",
+              "isGold": false,
+              "overflowRightPx": -116.1,
+              "tagWidth": 147,
+              "cardWidth": 288,
+              "whiteSpace": "nowrap",
+              "maxWidth": "none"
+            },
+            {
+              "text": "customization：支持激光刻字（限12字），需回 Web 端下单",
+              "isGold": false,
+              "overflowRightPx": 81.4,
+              "tagWidth": 344,
+              "cardWidth": 288,
+              "whiteSpace": "nowrap",
+              "maxWidth": "none"
+            },
+            {
+              "text": "需回 Web 端下单",
+              "isGold": true,
+              "overflowRightPx": -155.7,
+              "tagWidth": 107,
+              "cardWidth": 288,
+              "whiteSpace": "normal",
+              "maxWidth": "100%"
+            }
+          ]
+        }
+      ],
+      "screenshot": "screenshots/retest-agent-feed-page.png"
+    },
+    "admin_agent_config_page": {
+      "url": "http://127.0.0.1:5173/admin/agent-config",
+      "error_alerts": [],
+      "has_failed_tag": false,
+      "has_read_ok_tag": true,
+      "has_all_checks_passed": true,
+      "has_placeholder_tags": false,
+      "has_real_discovery_json": true,
+      "has_real_feed_preview_json": true,
+      "secret_leaked_in_dom": false,
+      "called_well_known": false,
+      "called_agent_private_api": false,
+      "any_request_sent_merchant_key": false,
+      "network_responses": [
+        {
+          "url": "http://127.0.0.1:5173/src/api/challengeC.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/admin.ts?t=1797861171731",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/auction.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/challengeB.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/request.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/intent.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/catalog.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/auth.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/src/api/orders.ts",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/api/admin/agent/status",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/api/admin/agent/status",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/api/products/agent-feed?page=1&size=3",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "url": "http://127.0.0.1:5173/api/products/agent-feed?page=1&size=3",
+          "status": 200,
+          "method": "GET"
+        }
+      ],
+      "http_errors_4xx_5xx": [],
+      "console_errors": [],
+      "page_errors": [],
+      "screenshot": "screenshots/retest-admin-agent-config.png"
+    },
+    "admin_product_edit_page": {
+      "url": "http://127.0.0.1:5173/admin/products/1/edit",
+      "has_catalog_preview": true,
+      "console_errors": [],
+      "page_errors": [],
+      "screenshot": "screenshots/retest-admin-product-edit.png"
+    }
+  }
+}
