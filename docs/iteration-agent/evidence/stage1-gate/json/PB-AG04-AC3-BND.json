@@ -1,0 +1,66 @@
+{
+  "case_id": "PB-AG04-AC3-BND",
+  "ac_id": "PB-AG04-AC3",
+  "stage": "阶段 1",
+  "test_task": "AG-051",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:12Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "feed_item": {
+        "id": "8",
+        "sku": "AG048-SKU-NOIMG",
+        "name": "AG048-无图无属性可选字段对照",
+        "price": 999,
+        "stock": 3,
+        "category": "手机数码",
+        "description": "",
+        "images": [],
+        "attributes": {},
+        "created_at": "2026-12-21T11:40:10Z",
+        "updated_at": "2026-12-21T03:45:00Z"
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": {
+    "product": [
+      {
+        "id": 8,
+        "sku": "AG048-SKU-NOIMG",
+        "price": "9.99",
+        "stock": "3",
+        "description": "",
+        "attributes_json": "{}"
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "check": "price === 999 (int)",
+      "pass": true
+    },
+    {
+      "check": "images === []",
+      "pass": true
+    },
+    {
+      "check": "attributes === {}",
+      "pass": true
+    },
+    {
+      "check": "description === ''",
+      "pass": true
+    },
+    {
+      "check": "no field is None/null",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}

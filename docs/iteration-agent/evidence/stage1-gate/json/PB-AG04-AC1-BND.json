@@ -1,0 +1,62 @@
+{
+  "case_id": "PB-AG04-AC1-BND",
+  "ac_id": "PB-AG04-AC1",
+  "stage": "阶段 1",
+  "test_task": "AG-051",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:12Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed?page=9999&size=50",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "products": [],
+          "total": 6,
+          "page": 9999,
+          "size": 50
+        }
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": {
+    "real_total": 6
+  },
+  "assertions": [
+    {
+      "check": "status == 200",
+      "pass": true
+    },
+    {
+      "check": "products == []",
+      "pass": true
+    },
+    {
+      "check": "page == 9999 and size == 50",
+      "pass": true
+    },
+    {
+      "check": "total equals DB real_total",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}
