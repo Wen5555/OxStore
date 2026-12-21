@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "executor": "R2 (YanPeng240607)",
+    "retest_time_utc8": "2026-12-21 21:56 CST (UTC+8)",
+    "target": "https://oxstore.orionwen.cn",
+    "mode": "read-only public endpoints & system CA TLS verification (no private keys)",
+    "redacted": true
+  },
+  "results": {
+    "tls_cert": {
+      "verified_with_system_ca": true,
+      "subject": {
+        "commonName": "oxstore.orionwen.cn"
+      },
+      "issuer": {
+        "countryName": "US",
+        "organizationName": "Let's Encrypt",
+        "commonName": "YE2"
+      },
+      "notBefore": "Dec  1 14:35:45 2026 GMT",
+      "notAfter": "Mar  1 14:35:44 2027 GMT"
+    },
+    "http_redirect": {
+      "status": 308,
+      "content_type": "text/html",
+      "location": "https://oxstore.orionwen.cn/",
+      "bytes": 180,
+      "sample": "<html>\r\n<head><title>308 Permanent Redirect</title></head>\r\n<body>\r\n<center><h1>308 Permanent Redirect</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n"
+    },
+    "homepage": {
+      "status": 200,
+      "content_type": "text/html",
+      "location": null,
+      "bytes": 344,
+      "sample": "<!doctype html>\r\n<html lang=\"zh-CN\">\r\n  <head>\r\n    <meta charset=\"UTF-8\" />\r\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\r\n    <title>在线购物系统</title>\r\n    <script type=\"module\" crossorigin src=\"/assets/index-DIMHmVoy.js\"></script>\n  </head>\r\n  <body>\r\n    <div id=\"root\"></div>\r\r\n  </body>\r\n</html>\r\n"
+    },
+    "agent_page": {
+      "status": 200,
+      "content_type": "text/html",
+      "location": null,
+      "bytes": 344,
+      "sample": "<!doctype html>\r\n<html lang=\"zh-CN\">\r\n  <head>\r\n    <meta charset=\"UTF-8\" />\r\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\r\n    <title>在线购物系统</title>\r\n    <script type=\"module\" crossorigin src=\"/assets/index-DIMHmVoy.js\"></script>\n  </head>\r\n  <body>\r\n    <div id=\"root\"></div>\r\r\n  </body>\r\n</html>\r\n"
+    },
+    "discovery_anon": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "location": null,
+      "bytes": 113,
+      "sample": "{\"type\":\"invalid_request\",\"code\":\"UNAUTHORIZED\",\"message\":\"商户认证失败\",\"param\":\"$.headers.Authorization\"}"
+    },
+    "agent_feed_anon": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "location": null,
+      "bytes": 113,
+      "sample": "{\"type\":\"invalid_request\",\"code\":\"UNAUTHORIZED\",\"message\":\"商户认证失败\",\"param\":\"$.headers.Authorization\"}"
+    },
+    "carts_anon": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "location": null,
+      "bytes": 113,
+      "sample": "{\"type\":\"invalid_request\",\"code\":\"UNAUTHORIZED\",\"message\":\"商户认证失败\",\"param\":\"$.headers.Authorization\"}"
+    },
+    "checkout_sessions_anon": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "location": null,
+      "bytes": 113,
+      "sample": "{\"type\":\"invalid_request\",\"code\":\"UNAUTHORIZED\",\"message\":\"商户认证失败\",\"param\":\"$.headers.Authorization\"}"
+    },
+    "admin_agent_status_anon": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "location": null,
+      "bytes": 51,
+      "sample": "{\"code\":40101,\"message\":\"请先登录\",\"data\":null}"
+    },
+    "public_preview_feed": {
+      "status": 200,
+      "content_type": "application/json",
+      "location": null,
+      "bytes": 1177,
+      "sample": "{\"products\":[{\"id\":\"1\",\"sku\":\"OX-00000001\",\"name\":\"轻薄笔记本电脑 14 英寸\",\"price\":429900,\"stock\":12,\"category\":\"电脑办公\",\"description\":\"14 英寸 2.2K 屏，16GB 内存 + 512GB 固态，续航约 12 小时。\",\"images\":[\"https://oxstore.orionwen.cn/api/images/1ceb8346-ebb7-4656-88ae-6adba70e3eb7.png\"],\"attributes\":{},\"created_at\":\"2026-12-01T15:40:54Z\",\"updated_at\":\"2026-12-01T15:40:54Z\"},{\"id\":\"2\",\"sku\":\"OX-00000002\",\"name\":\"无线降噪蓝牙耳机\",\""
+    },
+    "public_preview_summary": {
+      "total": 13,
+      "page": 1,
+      "size": 3,
+      "first_product": {
+        "id": "1",
+        "sku": "OX-00000001",
+        "price": 429900,
+        "price_is_int": true,
+        "stock": 12,
+        "images": [
+          "https://oxstore.orionwen.cn/api/images/1ceb8346-ebb7-4656-88ae-6adba70e3eb7.png"
+        ],
+        "updated_at": "2026-12-01T15:40:54Z"
+      }
+    },
+    "public_image_probe": {
+      "status": 200,
+      "content_type": "image/png",
+      "location": null,
+      "bytes": 1069,
+      "sample": "<binary 1069 bytes>"
+    }
+  }
+}
