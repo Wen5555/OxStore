@@ -49,6 +49,24 @@ public class JwtUtil {
                 .compact();
     }
 
+    /** A customer token obtained by proving control of the account's number with a code. */
+    public String generatePhoneVerified(Long userId, String username) {
+        Date now = new Date();
+        return Jwts.builder()
+                .subject(username)
+                .claims(Map.of("userId", userId, "role", "CUSTOMER", "phoneVerified", true))
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + expireMs))
+                .signWith(key)
+                .compact();
+    }
+
+    /** When the code login behind this token happened, or null if it came from a password login. */
+    public java.time.Instant phoneVerifiedAt(String token) {
+        Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+        return Boolean.TRUE.equals(claims.get("phoneVerified")) ? claims.getIssuedAt().toInstant() : null;
+    }
+
     public UserIdentity parseIdentity(String token) {
         Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
         Object userId = claims.get("userId");

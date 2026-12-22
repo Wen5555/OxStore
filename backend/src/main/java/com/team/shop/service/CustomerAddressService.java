@@ -108,7 +108,7 @@ public class CustomerAddressService {
                 .orElseThrow(() -> new UnauthorizedException("请重新登录"));
     }
 
-    private static AddressFields parseFields(JsonNode body) {
+    static AddressFields parseFields(JsonNode body) {
         return new AddressFields(
                 requiredText(body, "recipient"),
                 requiredText(body, "phone"),
@@ -151,6 +151,6 @@ public class CustomerAddressService {
         return new ApiBusinessException(403, 40302, "无权操作", null);
     }
 
-    private record AddressFields(String recipient, String phone, String region, String detail) {
+    record AddressFields(String recipient, String phone, String region, String detail) {
     }
 }
