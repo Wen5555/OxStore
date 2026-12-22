@@ -29,6 +29,7 @@ import ProductListPage from './pages/buyer/ProductListPage'
 import AgentFeedPage from './pages/buyer/AgentFeedPage'
 import AgentCartPage from './pages/buyer/AgentCartPage'
 import AgentCheckoutPage from './pages/buyer/AgentCheckoutPage'
+import OrderDetailPage from './pages/buyer/OrderDetailPage'
 
 function RequireSeller({ children }: { children: JSX.Element }) {
   const location = useLocation()
@@ -59,6 +60,8 @@ export default function App() {
       <Route path="/me/account" element={<RequireCustomer><BuyerAccountPage /></RequireCustomer>} />
       <Route path="/me/addresses" element={<RequireCustomer><BuyerAddressesPage /></RequireCustomer>} />
       <Route path="/me/order-history" element={<RequireCustomer><BuyerHistoryPage /></RequireCustomer>} />
+      <Route path="/orders/:orderId" element={<RequireCustomer><OrderDetailPage /></RequireCustomer>} />
+      <Route path="/me/orders/:orderId" element={<RequireCustomer><OrderDetailPage /></RequireCustomer>} />
       <Route path="/me/orders/:orderId/pay" element={<RequireCustomer><BuyerPaymentPage /></RequireCustomer>} />
       <Route path="/me/legacy-intents" element={<RequireCustomer><BuyerLegacyIntentPage /></RequireCustomer>} />
       <Route path="/me/favorites" element={<RequireCustomer><BuyerFavoritesPage /></RequireCustomer>} />

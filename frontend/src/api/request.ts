@@ -57,6 +57,11 @@ function isChallengeBRequest(url?: string) {
     || /^\/admin\/products(\/|$)/.test(path)
 }
 
+function isPhoneAuthRequest(url?: string) {
+  const path = url?.replace(/^\/api(?=\/)/, '').split('?')[0] ?? ''
+  return path.startsWith('/auth/phone/')
+}
+
 function apiErrorMessage(code: number | undefined, fallback: string, url?: string) {
   if (code === 40001 && url?.startsWith('/admin/products') && fallback === '库存不能为负数，请输入非负整数。') return fallback
   if (code === 40903 && url === '/auth/register') return '用户名已存在，请更换用户名。'
@@ -88,7 +93,7 @@ function apiErrorMessage(code: number | undefined, fallback: string, url?: strin
 function errorMessage(code: number | undefined, fallback: string, url?: string) {
   const isMappedAuctionError = [40906, 40907, 40908].includes(code ?? 0)
     && /\/auction(s)?(\/|$)/.test(url?.split('?')[0] ?? '')
-  if (isChallengeBRequest(url) && !isMappedAuctionError) return fallback
+  if ((isChallengeBRequest(url) || isPhoneAuthRequest(url)) && !isMappedAuctionError) return fallback
   return apiErrorMessage(code, fallback, url)
 }
 
@@ -130,6 +135,7 @@ function createApiError(
 
   if (code === 40101 || status === 401) {
     const isAuthRequest = url?.endsWith('/auth/login') || url?.endsWith('/auth/register')
+      || url?.endsWith('/auth/phone/login')
     if (!isAuthRequest) {
       localStorage.removeItem(isSellerRequest ? 'seller_token' : 'customer_token')
       redirectToLogin(isSellerRequest, text)

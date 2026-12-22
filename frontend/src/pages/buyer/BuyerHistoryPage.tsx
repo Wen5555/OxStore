@@ -1,195 +1,22 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Card, Descriptions, Empty, Input, Modal, Pagination, Space, Spin, Table, Tag, Typography, Upload, message } from 'antd'
-import type { UploadFile } from 'antd'
+import { Alert, Button, Card, Descriptions, Empty, Input, Modal, Pagination, Space, Spin, Table, Tag, Typography, message } from 'antd'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/request'
-import { createIdempotencyKey } from '../../api/challengeB'
 import { cancelMyOrder, getMyOrder, getMyOrders } from '../../api/orders'
+import { confirmMyOrderReceipt, getMyAfterSale, getMyLogistics } from '../../api/challengeC'
+import type { Order } from '../../types/challengeB'
+import type { AfterSale, ChallengeCOrder, ChallengeCOrderItem, ChallengeCOrderPage, Logistics } from '../../types/challengeC'
+import AfterSaleForm from '../../components/order/AfterSaleForm'
+import AfterSaleDetailContent from '../../components/order/AfterSaleDetailContent'
 import {
-  confirmMyOrderReceipt,
-  createMyAfterSale,
-  getAfterSaleAttachment,
-  getMyAfterSale,
-  getMyLogistics,
-  uploadAfterSaleAttachment,
-} from '../../api/challengeC'
-import type { Order, OrderStatus } from '../../types/challengeB'
-import type { AfterSale, Attachment, ChallengeCOrder, ChallengeCOrderItem, ChallengeCOrderPage, Logistics, LogisticsStatus, PaymentMethod } from '../../types/challengeC'
+  formatDate,
+  logisticsStatusLabels,
+  paymentMethodLabels,
+  statusColor,
+  statusLabels,
+} from '../../components/order/orderPresentation'
 
 const PAGE_SIZE = 10
-
-const statusLabels: Record<OrderStatus, string> = {
-  PLACED: '待支付',
-  PENDING_PAYMENT: '待支付',
-  PAID: '已支付',
-  CONFIRMED: '商家确认',
-  PREPARED: '备货完成',
-  SHIPPED: '开始发货',
-  COMPLETED: '已完成',
-  CANCELLED: '已取消',
-}
-
-const paymentMethodLabels: Record<PaymentMethod, string> = {
-  BANK_CARD: '银行卡',
-  CREDIT_CARD: '信用卡',
-  ALIPAY: '支付宝',
-  WECHAT: '微信支付',
-}
-
-const logisticsStatusLabels: Record<LogisticsStatus, string> = {
-  COLLECTED: '已揽收',
-  IN_TRANSIT: '运输中',
-  OUT_FOR_DELIVERY: '派送中',
-  DELIVERED: '已签收',
-}
-
-const afterSaleResultLabels: Record<NonNullable<AfterSale['result']>, string> = {
-  RETURN: '退货',
-  REFUND: '退款',
-  RETURN_REFUND: '退货并退款',
-  EXCHANGE: '换货',
-}
-
-function formatDate(value: string) {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN')
-}
-
-function statusColor(status: OrderStatus) {
-  if (status === 'COMPLETED') return 'green'
-  if (status === 'CANCELLED') return 'default'
-  if (status === 'SHIPPED') return 'blue'
-  return 'processing'
-}
-
-function AttachmentLink({ attachment }: { attachment: Attachment }) {
-  const [url, setUrl] = useState('')
-
-  useEffect(() => {
-    let objectUrl: string | undefined
-    let active = true
-    void getAfterSaleAttachment(attachment.attachmentId).then((blob) => {
-      objectUrl = URL.createObjectURL(blob)
-      if (active) setUrl(objectUrl)
-    }).catch((error) => {
-      console.error('读取售后附件失败:', error)
-    })
-    return () => {
-      active = false
-      if (objectUrl) URL.revokeObjectURL(objectUrl)
-    }
-  }, [attachment.attachmentId])
-
-  return url
-    ? <a href={url} target="_blank" rel="noreferrer">{attachment.originalName}</a>
-    : <Typography.Text type="secondary">{attachment.originalName}（加载中）</Typography.Text>
-}
-
-function AfterSaleForm({
-  order,
-  item,
-  onClose,
-  onSubmitted,
-}: {
-  order: ChallengeCOrder
-  item: ChallengeCOrderItem
-  onClose: () => void
-  onSubmitted: (afterSale: AfterSale) => void
-}) {
-  const [quantity, setQuantity] = useState('1')
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [fileList, setFileList] = useState<UploadFile[]>([])
-  const [uploaded, setUploaded] = useState<Record<string, Attachment>>({})
-  const [submitting, setSubmitting] = useState(false)
-  const [lastRequest, setLastRequest] = useState<{ signature: string; key: string }>()
-
-  const submit = async () => {
-    const trimmedTitle = title.trim()
-    if (!trimmedTitle) {
-      message.error('请填写标题')
-      return
-    }
-    if (!/^[1-9]\d*$/.test(quantity) || BigInt(quantity) > BigInt(item.quantity)) {
-      message.error(`售后数量须为 1 至 ${item.quantity} 的正整数`)
-      return
-    }
-    setSubmitting(true)
-    try {
-      const currentUploads = { ...uploaded }
-      for (const file of fileList) {
-        if (currentUploads[file.uid] || !file.originFileObj) continue
-        const result = await uploadAfterSaleAttachment(file.originFileObj)
-        currentUploads[file.uid] = result.data
-        setUploaded(currentUploads)
-      }
-      const attachmentIds = fileList
-        .map((file) => currentUploads[file.uid]?.attachmentId)
-        .filter((id): id is string => Boolean(id))
-      const input = {
-        quantity,
-        title: trimmedTitle,
-        ...(description.trim() ? { description: description.trim() } : {}),
-        ...(attachmentIds.length ? { attachmentIds } : {}),
-      }
-      const signature = JSON.stringify(input)
-      const key = lastRequest?.signature === signature ? lastRequest.key : createIdempotencyKey()
-      setLastRequest({ signature, key })
-      const response = await createMyAfterSale(order.orderId, item.orderItemId, input, key)
-      message.success(response.message || '售后申请已提交')
-      onSubmitted(response.data)
-    } catch (error) {
-      console.error('提交售后申请失败:', error)
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  return (
-    <Modal
-      title={`申请售后：${item.productName}`}
-      open
-      onCancel={onClose}
-      onOk={() => void submit()}
-      okText="提交申请"
-      cancelText="取消"
-      confirmLoading={submitting}
-      destroyOnClose
-    >
-      <Space direction="vertical" style={{ width: '100%' }}>
-        <Typography.Text>商品购买数量：{item.quantity}</Typography.Text>
-        <label>
-          售后数量
-          <Input
-            aria-label="售后数量"
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-            inputMode="numeric"
-          />
-        </label>
-        <label>
-          标题（必填）
-          <Input value={title} onChange={(event) => setTitle(event.target.value)} />
-        </label>
-        <label>
-          描述（选填）
-          <Input.TextArea rows={3} value={description} onChange={(event) => setDescription(event.target.value)} />
-        </label>
-        <div>
-          <Typography.Text>图片（选填）</Typography.Text>
-          <Upload
-            multiple
-            fileList={fileList}
-            beforeUpload={() => false}
-            onChange={({ fileList: nextFileList }) => setFileList(nextFileList)}
-          >
-            <Button>选择图片</Button>
-          </Upload>
-        </div>
-      </Space>
-    </Modal>
-  )
-}
 
 export default function BuyerHistoryPage() {
   const navigate = useNavigate()
@@ -515,24 +342,7 @@ export default function BuyerHistoryPage() {
         onCancel={() => setAfterSaleDetail(undefined)}
       >
         {afterSaleDetailLoading ? <Spin /> : afterSaleDetail && (
-          <Space direction="vertical" style={{ width: '100%' }}>
-            <Descriptions column={1} bordered size="small">
-              <Descriptions.Item label="商品">{afterSaleDetail.productName}</Descriptions.Item>
-              <Descriptions.Item label="标题">{afterSaleDetail.title}</Descriptions.Item>
-              <Descriptions.Item label="描述">{afterSaleDetail.description || '—'}</Descriptions.Item>
-              <Descriptions.Item label="数量">{afterSaleDetail.quantity}</Descriptions.Item>
-              <Descriptions.Item label="状态">{afterSaleDetail.status === 'PENDING' ? '待处理' : '已处理'}</Descriptions.Item>
-              <Descriptions.Item label="提交时间">{formatDate(afterSaleDetail.submittedAt)}</Descriptions.Item>
-              <Descriptions.Item label="处理结果">{afterSaleDetail.result ? afterSaleResultLabels[afterSaleDetail.result] : '待商家登记'}</Descriptions.Item>
-              <Descriptions.Item label="处理时间">{afterSaleDetail.processedAt ? formatDate(afterSaleDetail.processedAt) : '—'}</Descriptions.Item>
-              {afterSaleDetail.refund && (
-                <Descriptions.Item label="退款记录">已退款 ¥{afterSaleDetail.refund.amount}（{afterSaleDetail.refund.description}）</Descriptions.Item>
-              )}
-            </Descriptions>
-            {afterSaleDetail.images.map((attachment) => (
-              <AttachmentLink key={attachment.attachmentId} attachment={attachment} />
-            ))}
-          </Space>
+          <AfterSaleDetailContent afterSale={afterSaleDetail} />
         )}
       </Modal>
 

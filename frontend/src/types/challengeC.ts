@@ -98,7 +98,7 @@ export interface ChallengeCOrderItem extends OrderItem {
 }
 
 export interface ChallengeCOrder extends Omit<Order, 'items' | 'deliveryAddress' | 'payment' | 'refunds' | 'hasAfterSale'> {
-  contractVersion: 'C'
+  contractVersion: 'C' | 'A'
   items: ChallengeCOrderItem[]
   deliveryAddress: DeliveryAddress
   payment: PaymentInfo
