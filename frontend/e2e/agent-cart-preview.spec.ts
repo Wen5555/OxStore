@@ -128,3 +128,43 @@ test('未登录点击导入时登录回跳保留导入意图', async ({ page }) 
   const returnTo = new URL(page.url()).searchParams.get('returnTo')
   expect(returnTo).toBe('/cart/cart_demo?import=1')
 })
+
+test('别人发来的带 import=1 链接不会自动导入，必须自己点按钮', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'buyer-token'))
+  await page.route('**/api/cart-previews/cart_demo', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'ok', data: preview }) })
+  })
+  let imports = 0
+  await page.route('**/api/cart-previews/cart_demo/import', async (route) => {
+    imports += 1
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'ok', data: { items: [] } }) })
+  })
+
+  await page.goto('/cart/cart_demo?import=1')
+  await expect(page.getByRole('button', { name: '导入到我的 Web 购物车' })).toBeVisible()
+  await page.waitForTimeout(500)
+  expect(imports).toBe(0)
+})
+
+test('自己点了登录并导入，登录回来后自动导入一次', async ({ page }) => {
+  await page.route('**/api/cart-previews/cart_demo', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'ok', data: preview }) })
+  })
+  let imports = 0
+  await page.route('**/api/cart-previews/cart_demo/import', async (route) => {
+    imports += 1
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'ok', data: { items: [] } }) })
+  })
+  await page.route('**/api/me/cart', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'ok', data: { items: [] } }) })
+  })
+
+  await page.goto('/cart/cart_demo')
+  await page.getByRole('button', { name: '登录并导入' }).click()
+  await page.waitForURL('**/login?returnTo=*')
+  const returnTo = new URL(page.url()).searchParams.get('returnTo')!
+  await page.evaluate(() => localStorage.setItem('customer_token', 'buyer-token')) // signed in
+  await page.goto(returnTo)
+  await page.waitForURL('**/me/cart')
+  expect(imports).toBe(1)
+})
