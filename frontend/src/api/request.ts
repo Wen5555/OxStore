@@ -49,6 +49,7 @@ function getCartItemErrors(data: unknown): CartItemError[] {
 function isChallengeBRequest(url?: string) {
   const path = url?.replace(/^\/api(?=\/)/, '').split('?')[0] ?? ''
   return path.startsWith('/me/')
+    || path.startsWith('/cart-previews/')
     || path.startsWith('/after-sale-attachments/')
     || path === '/logistics/carriers'
     || /^\/admin\/(orders|legacy-intents)(\/|$)/.test(path)
