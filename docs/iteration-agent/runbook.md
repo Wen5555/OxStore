@@ -86,3 +86,23 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
 ## 阶段 2 部署（V12 → V13，AGENT_RELEASE_STAGE=2）
 
 前提：G1 正式关闭且 AG-052 通过，部署另行授权（见 `evidence/stage1-gate/G1-unlock-decision.md` 第 1 条）。步骤、回退方法和本地演练结果（19/19）见 [evidence/stage2-rehearsal/README.md](evidence/stage2-rehearsal/README.md)。过期购物车不需要定时清理任务。
+
+## 6. 记录：2026-12-22 阿里云升级到 `0.1.0-agent-stage2.0`（发布阶段仍为 1）
+
+配置经理决定：先把阶段 2 的代码和 V13 上线，`AGENT_RELEASE_STAGE` 保持 1；公布 `carts`（改为 2）仍按解锁记录第 1 条，等 G1 关闭且 AG-052 通过。
+
+| 项 | 内容 |
+| --- | --- |
+| 源码 | `develop` `63f4e82`（含 #75～#79） |
+| 升级前 | `0.1.0-agent-stage1.1`，V12，14 个商品，订单 7 张 B、2 张 C |
+| 演练 | 线上库副本：只执行 V13，备份可恢复，结构与新建库一致；演练库已删除 |
+| 正式升级 | V13 成功；部署配置文件未变，只换镜像；MySQL 容器未重建；从停后端到全部健康 104 秒 |
+| 公网核对 | `check_agent_public.py --expect-stage 1` 16/16 通过；带密钥查不存在的购物车返回 404 `CART_NOT_FOUND`（V13 表可读）；匿名导入与卖家接口 401；后端日志无 ERROR；`orionwen.cn` 正常 |
+| 备份 | `backup/` 下 `shop-before-stage2-20261222-154916.sql`、`shop-before-agent-20261222-155054-d3023815.sql`、`*.before-stage2-*` 配置 |
+| 回退 | `.env` 的 `OXSTORE_VERSION` 改回 `0.1.0-agent-stage1.1` 后 `up -d`；V13 的两张表保留（本地演练过旧镜像可在 V13 库上运行） |
+
+开到阶段 2 时只需把 `.env` 里 `AGENT_RELEASE_STAGE` 改为 2，`up -d --no-build --pull never --wait`，再跑 `check_agent_public.py --expect-stage 2`。
+注意：当前 `/carts` 接口已经可以用商户密钥调用，只是发现文档不公布。
+
+远程脚本的注意事项：经 `ssh … bash -s` 喂脚本时，会读标准输入的子进程（`docker exec -i`、迁移工具）必须加 `</dev/null`，否则会吞掉脚本剩余部分。
+
