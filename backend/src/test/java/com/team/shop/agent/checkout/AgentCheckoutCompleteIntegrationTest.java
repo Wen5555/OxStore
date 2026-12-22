@@ -304,6 +304,38 @@ class AgentCheckoutCompleteIntegrationTest {
         assertEquals("9", stock(this.first));
     }
 
+    @Test void tenIdenticalCompletesAtOnceAllGetTheOneOrder() throws Exception {
+        String id = create();
+        String key = UUID.randomUUID().toString();
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(10);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        var calls = new java.util.ArrayList<java.util.concurrent.Future<MvcResult>>();
+        try {
+            for (int i = 0; i < 10; i++) {
+                calls.add(pool.submit(() -> {
+                    start.await();
+                    return call("POST", "/checkout_sessions/" + id + "/complete",
+                            "{\"buyer\":{\"phone\":\"13804801001\"}}", key);
+                }));
+            }
+            start.countDown();
+            var orders = new java.util.HashSet<JsonNode>();
+            int replayed = 0;
+            for (var future : calls) {
+                MvcResult r = future.get(60, java.util.concurrent.TimeUnit.SECONDS);
+                assertEquals(200, r.getResponse().getStatus(), r.getResponse().getContentAsString());
+                orders.add(body(r).path("order"));
+                if ("true".equals(r.getResponse().getHeader("Idempotent-Replayed"))) replayed++;
+            }
+            assertEquals(1, orders.size());
+            assertEquals(9, replayed);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertEquals(1, count("shop_order"));
+        assertEquals("9", stock(first));
+    }
+
     @Test void completeOfACanceledSessionReturns405() throws Exception {
         String id = create();
         tx.executeWithoutResult(s -> sessions.findByPublicId(id).orElseThrow().cancel(BusinessTime.now()));
