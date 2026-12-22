@@ -131,4 +131,6 @@
 2. **是否具备进入 `AG-061`（G2）条件**：
    - **技术就绪**：代码、V13 迁移、单元测试、零 Mock 全栈实测均已通过 `AG-052`。
    - **门禁顺序红线未解**：依据 `G1-unlock-decision.md §三 条件 1`，**须先完成 G1（`AG-060`）剩余 2 项外部闭环**（① 获取线上 `AGENT_MERCHANT_API_KEY` 供 R2 独立复跑 `check_agent_public.py --expect-stage 1`；② 配置经理在课程平台 `merchant.html` 完成阶段 1 登记与「测试连接」并由 R2 核验关闭 G1），**之后**再将公网实例切换为 `AGENT_RELEASE_STAGE=2` 并启动 `AG-061`（G2）公网与平台独立验收。
-3. **交付归档**：本报告及配套截图、脱敏 JSON 与验证日志已归档至 `docs/iteration-agent/evidence/stage2-gate/`；`AG-061`（G2）公网与平台验收待 G1 闭环及协调者指令后启动。
+3. **交付归档**：本报告及配套截图、脱敏 JSON 与验证日志已归档至 `docs/iteration-agent/evidence/stage2-gate/`。
+4. **后续门禁收口补充（`2026-12-22 21:03 CST`）**：G1（`AG-060`）已由 R2 在 fork 分支 `agent/g1-close`（`aa43bf4`）收口记为 `PASS`；公网已切换至 `AGENT_RELEASE_STAGE=2`，`AG-061`（G2）已完成公网 19/19 探测、12/12 带密钥 Cart 全流程实测及课程平台阶段 2 测试连接与接入提交并正式关闭（详见 [`AG061-acceptance-report.md`](./AG061-acceptance-report.md) 与 [`gate-record.md`](./gate-record.md)）。
+
