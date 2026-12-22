@@ -99,4 +99,7 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
    取码：`docker compose exec backend cat /tmp/sms-outbox/<手机号>.txt`。能进服务器的人可以登录任意手机号账号。
 4. 公网核对：`check_agent_public.py --base-url https://<域名> --expect-stage 3`，再用测试手机号走一遍
    结算 → `permalink_url` → 验证码登录 → 支付 → 补址。
-5. 回滚同第 3 节。V14 之后回退旧版本需恢复数据库备份，不能只换镜像。
+5. 回滚：`OXSTORE_VERSION` 改回阶段 2、`AGENT_RELEASE_STAGE=2` 后 `up -d` 即可，演练中旧镜像在 V14 库上正常读写，不必恢复数据库。
+   回退期间注册的账号没有 `phone_normalized`，再次升级前重跑一次 V14 补齐（见 [migrations.md](migrations.md)）。
+
+以上步骤已在本地用 Docker 镜像演练：[evidence/stage3-rehearsal](evidence/stage3-rehearsal/README.md)。
