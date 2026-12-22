@@ -86,3 +86,17 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
 ## 阶段 2 部署（V12 → V13，AGENT_RELEASE_STAGE=2）
 
 前提：G1 正式关闭且 AG-052 通过，部署另行授权（见 `evidence/stage1-gate/G1-unlock-decision.md` 第 1 条）。步骤、回退方法和本地演练结果（19/19）见 [evidence/stage2-rehearsal/README.md](evidence/stage2-rehearsal/README.md)。过期购物车不需要定时清理任务。
+
+## 阶段 3 部署（V13 → V14，AGENT_RELEASE_STAGE=3）
+
+尚未执行，部署需另行授权。步骤同第 2 节，差别只有以下几项：
+
+1. **必须先升库**：新后端依赖 V14。停后端后执行 `migrate_agent.py`（默认升到 V14，不加 `--through`），正式库之前先在副本上演练；
+   V14 会生成手机号冲突清单，有冲突的号码先人工核对（见 [migrations.md](migrations.md)）。
+2. `.env`：`OXSTORE_VERSION` 换新版本号，`AGENT_RELEASE_STAGE=3`。
+3. 是否开手机号验证码登录由 `SMS_OUTBOX_DIR` 决定。留空则关闭（`permalink_url` 打开后只能用用户名密码登录，
+   下单时自动建的账号没有人知道密码，**买家无法付款**）。课程演示需要设为容器内目录，如 `/tmp/sms-outbox`，
+   取码：`docker compose exec backend cat /tmp/sms-outbox/<手机号>.txt`。能进服务器的人可以登录任意手机号账号。
+4. 公网核对：`check_agent_public.py --base-url https://<域名> --expect-stage 3`，再用测试手机号走一遍
+   结算 → `permalink_url` → 验证码登录 → 支付 → 补址。
+5. 回滚同第 3 节。V14 之后回退旧版本需恢复数据库备份，不能只换镜像。

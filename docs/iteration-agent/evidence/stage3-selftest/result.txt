@@ -1,0 +1,22 @@
+PASS 同键并发下单只建一单  {"responses": {"200": 10}, "orders": 1, "replayed": 9}
+PASS 异键并发下单一成九拒  {"responses": {"409 ORDER_ALREADY_EXISTS": 9, "200": 1}, "orders": 1}
+PASS 末 5 件 10 人抢不超卖  {"responses": {"409 STOCK_NOT_ENOUGH": 5, "200": 5}, "oneMore": "409 STOCK_NOT_ENOUGH"}
+PASS 同一新手机号并发下单只建一个账号  {"responses": {"200": 10}, "ordersOfAccount": 10}
+PASS 并发补址只生效一次  {"responses": {"409 40901": 9, "200": 1}}
+PASS 补址与发货对撞不出现无地址已发货  {"rounds": 9, "shipped": 5, "refused": 4, "broken": []}
+
+6/6 通过
+
+PASS 结算页显示服务端价格，无修改入口
+PASS 下单后结算页自动变为已下单
+PASS 未登录打开 permalink 跳到登录页
+PASS 验证码登录后回到该订单
+PASS 用刚设置的密码可以登录
+PASS 缺地址订单可以支付，支付后停在订单页
+PASS 缺地址发货被拒绝 ADDRESS_REQUIRED
+PASS 买家在订单页补充地址
+PASS 补址后发货成功，订单页可看物流
+PASS 订单历史能进入订单页
+PASS 另一个买家看不到这张订单
+PASS 页面无未捕获异常
+12/12 步通过
