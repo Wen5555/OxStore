@@ -1,4 +1,4 @@
-import { ApiOutlined, BellOutlined, FileSearchOutlined, FileTextOutlined, HistoryOutlined, LockOutlined, ShopOutlined, TrophyOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons'
+import { ApiOutlined, BellOutlined, FileSearchOutlined, FileTextOutlined, HistoryOutlined, LockOutlined, ShopOutlined, ShoppingCartOutlined, TrophyOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons'
 import { Button, Layout, Space, Typography } from 'antd'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
@@ -8,6 +8,7 @@ const { Text } = Typography
 const navigation = [
   { label: '商品管理', path: '/admin/products', icon: <ShopOutlined /> },
   { label: 'Agent+ 接入', path: '/admin/agent-config', icon: <ApiOutlined /> },
+  { label: 'Agent 购物车', path: '/admin/agent-cart', icon: <ShoppingCartOutlined /> },
   { label: '拍卖管理', path: '/admin/auctions', icon: <TrophyOutlined /> },
   { label: '发布商品', path: '/admin/products/publish', icon: <UploadOutlined /> },
   { label: '全部顾客', path: '/admin/customers', icon: <UserOutlined /> },

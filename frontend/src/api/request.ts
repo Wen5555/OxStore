@@ -50,6 +50,7 @@ function isChallengeBRequest(url?: string) {
   const path = url?.replace(/^\/api(?=\/)/, '').split('?')[0] ?? ''
   return path.startsWith('/me/')
     || path.startsWith('/cart-previews/')
+    || /^\/admin\/agent\/carts(\/|$)/.test(path)
     || path.startsWith('/after-sale-attachments/')
     || path === '/logistics/carriers'
     || /^\/admin\/(orders|legacy-intents)(\/|$)/.test(path)
