@@ -1,0 +1,71 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+2026-12-22T15:58:12.199+08:00  INFO 17557 --- [online-shop-mvp] [           main] com.team.shop.ShopApplication            : Starting ShopApplication v0.1.0 using Java 21.0.13.0.3 with PID 17557 (/workspace/backend/target/shop-0.1.0.jar started by ubuntu in /workspace/backend)
+2026-12-22T15:58:12.201+08:00 DEBUG 17557 --- [online-shop-mvp] [           main] com.team.shop.ShopApplication            : Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-12-22T15:58:12.202+08:00  INFO 17557 --- [online-shop-mvp] [           main] com.team.shop.ShopApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-12-22T15:58:13.258+08:00  INFO 17557 --- [online-shop-mvp] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-22T15:58:13.359+08:00  INFO 17557 --- [online-shop-mvp] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 94 ms. Found 32 JPA repository interfaces.
+2026-12-22T15:58:13.791+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-22T15:58:13.800+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-22T15:58:13.800+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-22T15:58:13.820+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-22T15:58:13.820+08:00  INFO 17557 --- [online-shop-mvp] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1544 ms
+2026-12-22T15:58:13.921+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-22T15:58:13.960+08:00  INFO 17557 --- [online-shop-mvp] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-12-22T15:58:14.007+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-22T15:58:14.182+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-22T15:58:14.201+08:00  INFO 17557 --- [online-shop-mvp] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-22T15:58:14.316+08:00  INFO 17557 --- [online-shop-mvp] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@abc7005
+2026-12-22T15:58:14.317+08:00  INFO 17557 --- [online-shop-mvp] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-22T15:58:15.396+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-22T15:58:15.398+08:00  INFO 17557 --- [online-shop-mvp] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-22T15:58:15.538+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-22T15:58:15.854+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.s.boot.web.servlet.RegistrationBean    : Filter agentSecurityFilterRegistration was not registered (disabled)
+2026-12-22T15:58:15.855+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.s.boot.web.servlet.RegistrationBean    : Filter agentIdempotencyFilterRegistration was not registered (disabled)
+2026-12-22T15:58:15.877+08:00 DEBUG 17557 --- [online-shop-mvp] [           main] com.team.shop.security.JwtAuthFilter     : Filter 'jwtAuthFilter' configured for use
+2026-12-22T15:58:16.640+08:00  WARN 17557 --- [online-shop-mvp] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: c1bba36b-239c-4a3b-9c06-5fadbc9b2bc0
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-22T15:58:16.811+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure Or [Mvc [pattern='/.well-known/acp.json'], Mvc [pattern='/api/agent/**'], Mvc [pattern='/carts/**'], Mvc [pattern='/checkout_sessions/**']] with [org.springframework.security.web.session.DisableEncodeUrlFilter@5f065ddc, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@2c94299a, org.springframework.security.web.context.SecurityContextHolderFilter@704d4991, org.springframework.security.web.header.HeaderWriterFilter@40f2ae53, org.springframework.web.filter.CorsFilter@39fc5c09, org.springframework.security.web.authentication.logout.LogoutFilter@2c956132, com.team.shop.agent.AgentSecurityFilter@110b7837, com.team.shop.agent.AgentIdempotencyFilter@50588ef6, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@7b1a32e, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@47e0e23f, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@777b2207, org.springframework.security.web.session.SessionManagementFilter@702a2c6e, org.springframework.security.web.access.ExceptionTranslationFilter@4b77d80e, org.springframework.security.web.access.intercept.AuthorizationFilter@7590ce28]
+2026-12-22T15:58:16.817+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@5771d28a, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@2c6d5b2e, org.springframework.security.web.context.SecurityContextHolderFilter@79ed43f8, org.springframework.security.web.header.HeaderWriterFilter@7bf67f81, org.springframework.web.filter.CorsFilter@1bb86f8d, org.springframework.security.web.authentication.logout.LogoutFilter@6fc294ae, com.team.shop.security.JwtAuthFilter@51cab489, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@57ecd447, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@1f2eb34c, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@35c8dd30, org.springframework.security.web.session.SessionManagementFilter@214844cc, org.springframework.security.web.access.ExceptionTranslationFilter@1a568f25, org.springframework.security.web.access.intercept.AuthorizationFilter@34e347a5]
+2026-12-22T15:58:16.955+08:00  INFO 17557 --- [online-shop-mvp] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+2026-12-22T15:58:16.967+08:00  INFO 17557 --- [online-shop-mvp] [           main] com.team.shop.ShopApplication            : Started ShopApplication in 5.09 seconds (process running for 5.485)
+2026-12-22T15:58:17.243+08:00  INFO 17557 --- [online-shop-mvp] [           main] com.team.shop.config.DataInitializer     : 已初始化卖家账号：admin
+2026-12-22T15:58:17.244+08:00  INFO 17557 --- [online-shop-mvp] [           main] c.team.shop.agent.AgentDeploymentCheck   : Agent+ gateway: merchant key configured (value hidden), stage=2, publicBaseUrl=http://127.0.0.1:5173
+2026-12-22T15:58:17.502+08:00  INFO 17557 --- [online-shop-mvp] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-22T15:58:17.502+08:00  INFO 17557 --- [online-shop-mvp] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-22T15:58:17.503+08:00  INFO 17557 --- [online-shop-mvp] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-22T16:05:47.477+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-2] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:05:50.720+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-3] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 1062, SQLState: 23000
+2026-12-22T16:05:50.720+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-6] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 1062, SQLState: 23000
+2026-12-22T16:05:50.720+08:00 ERROR 17557 --- [online-shop-mvp] [nio-8080-exec-3] o.h.engine.jdbc.spi.SqlExceptionHelper   : Duplicate entry 'acp-platform-POST-/carts-32818071-f0c4-4176-933f-69adba53fd08' for key 'agent_idempotency_record.uk_agent_idem_scope'
+2026-12-22T16:05:50.720+08:00 ERROR 17557 --- [online-shop-mvp] [nio-8080-exec-6] o.h.engine.jdbc.spi.SqlExceptionHelper   : Duplicate entry 'acp-platform-POST-/carts-32818071-f0c4-4176-933f-69adba53fd08' for key 'agent_idempotency_record.uk_agent_idem_scope'
+2026-12-22T16:05:50.720+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-7] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 1062, SQLState: 23000
+2026-12-22T16:05:50.721+08:00 ERROR 17557 --- [online-shop-mvp] [nio-8080-exec-7] o.h.engine.jdbc.spi.SqlExceptionHelper   : Duplicate entry 'acp-platform-POST-/carts-32818071-f0c4-4176-933f-69adba53fd08' for key 'agent_idempotency_record.uk_agent_idem_scope'
+2026-12-22T16:05:50.720+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-5] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 1062, SQLState: 23000
+2026-12-22T16:05:50.721+08:00 ERROR 17557 --- [online-shop-mvp] [nio-8080-exec-5] o.h.engine.jdbc.spi.SqlExceptionHelper   : Duplicate entry 'acp-platform-POST-/carts-32818071-f0c4-4176-933f-69adba53fd08' for key 'agent_idempotency_record.uk_agent_idem_scope'
+2026-12-22T16:07:02.343+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-1] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:10:18.045+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-7] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:10:18.066+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-2] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:10:20.673+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-1] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:10:20.685+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-3] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:10:58.599+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-2] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:10:58.636+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-7] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:10:58.726+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-1] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:10:58.734+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-5] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:11:42.147+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-3] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:11:42.172+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-4] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:11:42.270+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-8] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:11:42.278+08:00  WARN 17557 --- [online-shop-mvp] [io-8080-exec-10] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:11:44.916+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-5] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory
+2026-12-22T16:11:44.928+08:00  WARN 17557 --- [online-shop-mvp] [nio-8080-exec-4] org.hibernate.orm.query                  : HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory

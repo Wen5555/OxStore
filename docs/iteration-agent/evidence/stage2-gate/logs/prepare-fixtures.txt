@@ -1,0 +1,6 @@
+DB OK: oxstore_ag048_stage2
+BASE: http://127.0.0.1:8080
+PUBLIC_BASE: http://127.0.0.1:8080
+SUT_SHA: 28eb2c5ae2dcc6ee7e7104a234b289091268a445
+wrote /workspace/docs/iteration-agent/AG-048-本轮验收用例/runs/fixture-ids.json
+PASS prepare ready=true
