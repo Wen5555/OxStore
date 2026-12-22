@@ -35,12 +35,14 @@ public class AgentCheckoutService {
     private final CheckoutSessionRepository sessions;
     private final ProductRepository products;
     private final ObjectMapper json;
+    private final String baseUrl;
 
     public AgentCheckoutService(CheckoutSessionRepository sessions, ProductRepository products, ObjectMapper json,
                                 @Value("${agent.public-base-url:${PLATFORM_BASE_URL:}}") String baseUrl) {
         this.sessions = sessions;
         this.products = products;
         this.json = json;
+        this.baseUrl = baseUrl.trim().replaceAll("/+$", "");
     }
 
     public CheckoutSession create(String merchant, JsonNode body) {
@@ -80,9 +82,15 @@ public class AgentCheckoutService {
             throw new IllegalStateException("结算会话明细无法读取", ex);
         }
         ArrayNode totals = result.putArray("totals");
-        totals.addObject().put("label", "total").put("amount", session.getTotalCents());
+        totals.addObject().put("label", "subtotal").put("amount", session.getTotalCents());
         result.putArray("messages");
-        result.putObject("links");
+        // Protocol §4.1: an array of {rel, href}; a finished session can no longer be completed.
+        ArrayNode links = result.putArray("links");
+        String self = baseUrl + "/checkout_sessions/" + session.getPublicId();
+        links.addObject().put("rel", "self").put("href", self);
+        if (!session.getStatus().isTerminal()) {
+            links.addObject().put("rel", "complete").put("href", self + "/complete");
+        }
         return result;
     }
 
@@ -168,6 +176,7 @@ public class AgentCheckoutService {
         BigInteger total = BigInteger.ZERO;
         for (Line line : lines)
             total = total.add(BigInteger.valueOf(line.unitPriceCents()).multiply(line.quantity()));
+        if (total.bitLength() > 63) throw invalid("$.line_items", "合计金额超出可处理范围，请减少数量");
         return total.longValueExact();
     }
 

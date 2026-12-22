@@ -106,10 +106,12 @@ class AgentCheckoutIntegrationTest {
         assertEquals(2500, created.path("line_items").get(0).path("line_total").asInt());
         assertEquals(5990, created.path("line_items").get(1).path("unit_price").asInt());
         assertEquals(5990, created.path("line_items").get(1).path("line_total").asInt());
-        assertEquals("total", created.path("totals").get(0).path("label").asText());
+        assertEquals("subtotal", created.path("totals").get(0).path("label").asText());
         assertEquals(8490, created.path("totals").get(0).path("amount").asInt());
         assertTrue(created.path("messages").isArray());
-        assertTrue(created.path("links").isObject());
+        String self = "https://shop.example.com/checkout_sessions/" + created.path("id").asText();
+        assertEquals(json.readTree("[{\"rel\":\"self\",\"href\":\"" + self + "\"},"
+                + "{\"rel\":\"complete\",\"href\":\"" + self + "/complete\"}]"), created.path("links"));
         assertFalse(created.has("buyer"));
 
         assertEquals(stockA, db.queryForObject("select stock from product where id=?", String.class, first));
@@ -187,6 +189,20 @@ class AgentCheckoutIntegrationTest {
         assertEquals(405, r.getResponse().getStatus(), r.getResponse().getContentAsString());
         assertEquals("INVALID_PARAMS", body(r).path("code").asText());
         assertEquals("status", body(r).path("param").asText());
+        // a finished session offers no way to complete it
+        JsonNode links = body(call("GET", "/checkout_sessions/" + id, null, null)).path("links");
+        assertEquals(1, links.size());
+        assertEquals("self", links.get(0).path("rel").asText());
+    }
+
+    @Test void aTotalBeyondSixtyFourBitsIsAProtocolError() throws Exception {
+        int before = count("agent_checkout_session");
+        var r = call("POST", "/checkout_sessions", lines(first, "999999999999999999"), UUID.randomUUID().toString());
+        assertEquals(400, r.getResponse().getStatus(), r.getResponse().getContentAsString());
+        assertEquals("invalid_request", body(r).path("type").asText());
+        assertEquals("INVALID_PARAMS", body(r).path("code").asText());
+        assertEquals("$.line_items", body(r).path("param").asText());
+        assertEquals(before, count("agent_checkout_session"));
     }
 
     @Test void identicalAndConflictingCreateReplays() throws Exception {

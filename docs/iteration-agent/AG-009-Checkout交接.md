@@ -22,7 +22,7 @@
 
 - 商品行仅接受 `id`、`quantity`；ID 为正整数数字或十进制字符串，quantity 为 JSON 正整数。拒绝空明细、重复 ID、非正整数数量。
 - `buyer` 的 id/name/email/phone 均为可选字符串；创建省略为 `{}`，更新按字段合并。
-- 成功响应字段固定为 `id/status/currency/line_items/totals/messages/links`：每行 `{id,name,quantity,unit_price,line_total}`（金额整数分），`totals` 为 `[{label:"total",amount}]`。`messages` 与 `links` 的内容 SRS 未规定，暂返回空数组 / 空对象，待 AG-028/AG-053 对齐后再冻结。
+- 成功响应字段固定为 `id/status/currency/line_items/totals/messages/links`：每行 `{id,name,quantity,unit_price,line_total}`（金额整数分），`totals` 为 `[{label:"subtotal",amount}]`。`links` 按接入协议 4.1 返回数组 `[{rel,href}]`：始终含 `self`，进行中的会话另含 `complete`（该接口由 AG-010 提供，在它合并前调用会得到 404）；地址以 `agent.public-base-url` 开头。`messages` 暂返回空数组。合计超出 64 位整数时返回 `400 INVALID_PARAMS`（`$.line_items`）。
 - `buyer` 不写入响应（SRS §5.4.1 字段清单不含 buyer），仅内部保存供 `complete` 判定归属。
 
 ## 错误码
