@@ -25,14 +25,14 @@
 
 | 检查项 | 命令 / 工具 | 结果 | 脱敏日志路径 |
 | --- | --- | --- | --- |
-| 后端全量测试与打包 | `cd backend && ./mvnw -B -ntp clean verify` | **277/277 PASS**（0 fail / 0 error / 0 skip，生成 `shop-0.1.0.jar`） | `./logs/mvn-verify-summary.log` |
-| 前端生产构建与类型检查 | `cd frontend && npm run build && npx tsc --noEmit` | **PASS**（exit 0，0 TS 错误） | `./logs/frontend-build.log` |
-| AG-048 用例静态自审 | `python3 docs/iteration-agent/AG-048-本轮验收用例/scripts/self_review.py` | **`PASS_STATIC_REVIEW`**（43 AC / 82 用例 / 0 errors / 0 warnings） | `./logs/self-review.log` |
-| 公共探测脚本单测 | `python3 -m unittest scripts/test_check_agent_public.py -v` | **8/8 PASS** | `./logs/test-check-agent-public.log` |
+| 后端全量测试与打包 | `cd backend && ./mvnw -B -ntp clean verify` | **277/277 PASS**（0 fail / 0 error / 0 skip，生成 `shop-0.1.0.jar`） | `./logs/mvn-verify-summary.txt` |
+| 前端生产构建与类型检查 | `cd frontend && npm run build && npx tsc --noEmit` | **PASS**（exit 0，0 TS 错误） | `./logs/frontend-build.txt` |
+| AG-048 用例静态自审 | `python3 docs/iteration-agent/AG-048-本轮验收用例/scripts/self_review.py` | **`PASS_STATIC_REVIEW`**（43 AC / 82 用例 / 0 errors / 0 warnings） | `./logs/self-review.txt` |
+| 公共探测脚本单测 | `python3 -m unittest scripts/test_check_agent_public.py -v` | **8/8 PASS** | `./logs/test-check-agent-public.txt` |
 | V13 数据库迁移与约束验证（真实 MySQL 8.0.46） | `python3 scripts/verify_agent_v13_database.py` | **55/55 PASS**（V12→V13 与全新 `schema.sql` 一致、无 V12 拒绝、不可删/取消即冻结、6 触发器、索引与行锁隔离） | `./json/v13-db-verify.json` |
 | Cart API 真实 MySQL 脚本复跑 | `python3 scripts/verify_agent_cart_api.py --app-port 18117` | **24/24 PASS**（真实 MySQL `oxstore_test_ag007_77d62532df` + 打包 JAR） | `./json/mysql-cart-checks.json` |
-| 仓库自带前端 Playwright 规格（Mocked 单元级，不代替零 Mock 实测） | `npx playwright test e2e/agent-cart-preview.spec.ts e2e/agent-cart-console.spec.ts e2e/agent-config-page.spec.ts` | **12/12 PASS** | `./logs/repo-playwright-mock-specs.log` |
-| Nginx 路由静态脚本 | `bash scripts/check_nginx_routes.sh` | **SKIPPED（本机无 Docker）**；沿用 R5 CI 42/42 及 `stage2-rehearsal` 19/19 证据，并辅以公网只读实测确认路由分流生效 | `./logs/check-nginx-routes.log` |
+| 仓库自带前端 Playwright 规格（Mocked 单元级，不代替零 Mock 实测） | `npx playwright test e2e/agent-cart-preview.spec.ts e2e/agent-cart-console.spec.ts e2e/agent-config-page.spec.ts` | **12/12 PASS** | `./logs/repo-playwright-mock-specs.txt` |
+| Nginx 路由静态脚本 | `bash scripts/check_nginx_routes.sh` | **SKIPPED（本机无 Docker）**；沿用 R5 CI 42/42 及 `stage2-rehearsal` 19/19 证据，并辅以公网只读实测确认路由分流生效 | `./logs/check-nginx-routes.txt` |
 
 ---
 
@@ -119,9 +119,9 @@
 - `stage2-api-db-results.json`（58 项零 Mock API/并发/DB 独立断言）
 - `stage2-browser-e2e-results.json`（8 项零 Mock 真 Chrome E2E 断言）
 - `security-and-public-probe.json`（全量密钥脱敏扫描 0 命中 + 公网只读探测）
-- `v13-db-verify.json` & `v13-db-verify.log`（MySQL 8.0.46 V13 55/55 验证）
-- `verify-cart-api/mysql-cart-checks.json` & `verify-cart-api.log`（MySQL 8.0.46 + JAR 24/24 验证）
-- `./logs/mvn-verify-summary.log`（277/277 PASS）、`frontend-build.log`、`self-review.log`、`test-check-agent-public.log`、`repo-playwright-mock-specs.log`、`prepare-fixtures.log`、`verify-api-db.log`、`backend-stage2-sanitized.log`、`frontend-stage2-sanitized.log`
+- `v13-db-verify.json` & `v13-db-verify.txt`（MySQL 8.0.46 V13 55/55 验证）
+- `verify-cart-api/mysql-cart-checks.json` & `verify-cart-api.txt`（MySQL 8.0.46 + JAR 24/24 验证）
+- `./logs/mvn-verify-summary.txt`（277/277 PASS）、`frontend-build.txt`、`self-review.txt`、`test-check-agent-public.txt`、`repo-playwright-mock-specs.txt`、`prepare-fixtures.txt`、`verify-api-db.txt`、`backend-stage2-sanitized.txt`、`frontend-stage2-sanitized.txt`
 
 ---
 

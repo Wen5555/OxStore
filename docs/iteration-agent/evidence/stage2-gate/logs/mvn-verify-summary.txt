@@ -1,0 +1,47 @@
+[INFO] Building online-shop-mvp 0.1.0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.380 s -- in com.team.shop.dto.PhoneAndTradeRequestTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.833 s -- in com.team.shop.repository.ProductCatalogRepositoryTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.162 s -- in com.team.shop.repository.AgentCheckoutIdempotencyRepositoryTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.732 s -- in com.team.shop.repository.ChallengeBRepositoryTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.591 s -- in com.team.shop.repository.AgentCartRepositoryTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.529 s -- in com.team.shop.repository.AgentOrderContractRepositoryTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.525 s -- in com.team.shop.repository.AuctionRepositoryTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.581 s -- in com.team.shop.repository.ChallengeCRepositoryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.team.shop.exception.GlobalExceptionHandlerBugFixTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.402 s -- in com.team.shop.ChallengeCR4IntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.227 s -- in com.team.shop.controller.admin.AdminAgentStatusIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.943 s -- in com.team.shop.controller.admin.AdminAgentStatusProbeIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.097 s -- in com.team.shop.controller.admin.AdminProductControllerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.478 s -- in com.team.shop.controller.admin.AdminAgentCartIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.690 s -- in com.team.shop.controller.AgentFeedPreviewIntegrationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.759 s -- in com.team.shop.Iteration2ApiIntegrationTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.897 s -- in com.team.shop.ChallengeBCheckoutIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.286 s -- in com.team.shop.agent.AgentCartImportIntegrationTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.641 s -- in com.team.shop.agent.AgentGatewayIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.664 s -- in com.team.shop.agent.AgentLogRedactionTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.848 s -- in com.team.shop.agent.AgentCartIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.786 s -- in com.team.shop.agent.AgentFeedDiscoveryIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.team.shop.agent.AgentSelfProbeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.team.shop.security.JwtUtilTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.789 s -- in com.team.shop.security.ChallengeBSecurityIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.595 s -- in com.team.shop.TrustedProxyHttpsIntegrationTest$FromUntrustedPeer
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.543 s -- in com.team.shop.TrustedProxyHttpsIntegrationTest$FromTrustedProxy
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.139 s -- in com.team.shop.TrustedProxyHttpsIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.team.shop.domain.IntentStateMachineTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.team.shop.domain.ProductStateMachineTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.924 s -- in com.team.shop.ChallengeCR1IntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.team.shop.service.TradeServiceImplTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in com.team.shop.service.ImageStorageServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.team.shop.service.ProductServiceImplCatalogTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.049 s -- in com.team.shop.ChallengeBMoveConcurrencyIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.418 s -- in com.team.shop.ChallengeBR4CartFavoriteIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.team.shop.entity.TradeHistoryTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.team.shop.entity.ChallengeBInventoryTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.team.shop.entity.AuctionSessionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.982 s -- in com.team.shop.ChallengeBCheckoutPublicApiConcurrencyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.540 s -- in com.team.shop.ChallengeBInventoryIntegrationTest
+[INFO] Results:
+[INFO] Tests run: 277, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: /workspace/backend/target/shop-0.1.0.jar
+[INFO] BUILD SUCCESS
+[INFO] Total time:  52.097 s

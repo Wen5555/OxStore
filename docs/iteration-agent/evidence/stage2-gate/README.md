@@ -34,4 +34,4 @@
 | [`AG052-acceptance-report.md`](./AG052-acceptance-report.md) | `AG-052` 完整独立验收报告（含逐条矩阵、回归基线、缺陷清单与 `AG-061` 前置结论） |
 | [`screenshots/`](./screenshots/) | 8 张零 Mock 真 Chrome 端到端截图（买家 `/cart/:cartId` 预览/失效/登录导入/安全链接/超库存冲突 + 卖家 `/admin/agent-cart` 活跃态/取消快照 + `/admin/agent-config` 阶段 2 回归） |
 | [`json/`](./json/) | 5 份脱敏 JSON 实测证据（`stage2-api-db-results.json`、`stage2-browser-e2e-results.json`、`security-and-public-probe.json`、`v13-db-verify.json`、`mysql-cart-checks.json`） |
-| [`logs/`](./logs/) | 12 份脱敏自动化验证与运行日志（含 `mvn-verify-summary.log`、`frontend-build.log`、`v13-db-verify.log`、`verify-cart-api.log`、`backend-stage2-sanitized.log` 等） |
+| [`logs/`](./logs/) | 12 份脱敏自动化验证与运行日志（含 `mvn-verify-summary.txt`、`frontend-build.txt`、`v13-db-verify.txt`、`verify-cart-api.txt`、`backend-stage2-sanitized.txt` 等） |
