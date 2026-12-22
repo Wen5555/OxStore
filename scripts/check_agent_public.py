@@ -7,7 +7,11 @@ platform will see?":
   * /.well-known/acp.json, /api/agent/feed, /carts and /checkout_sessions reach the backend, not the SPA fallback;
   * the merchant key is enforced (missing/wrong key -> 401, missing API-Version -> 400);
   * the discovery document's URLs sit under PLATFORM_BASE_URL and it is https;
-  * the first product image is publicly readable.
+  * the first product image is publicly readable;
+  * once the discovery document opens carts (stage 2), the cart routes answer "no such cart" for an id that cannot
+    exist -- which needs the V13 tables, so a missed database upgrade shows up here as a failure.
+
+--expect-stage makes the probe fail when the deployed release stage is not the intended one.
 
 The key is read from the AGENT_MERCHANT_API_KEY environment variable only (never from argv, never printed).
 Usage:   AGENT_MERCHANT_API_KEY=... python scripts/check_agent_public.py --base-url https://shop.example.com
@@ -25,7 +29,8 @@ API_VERSION = "2026-11-19"
 
 
 class Probe:
-    def __init__(self, base_url, key, insecure=False, timeout=15):
+    def __init__(self, base_url, key, insecure=False, timeout=15, expect_stage=None):
+        self.expect_stage = expect_stage
         self.base = base_url.rstrip("/")
         self.key = key
         self.timeout = timeout
@@ -90,6 +95,10 @@ class Probe:
                    str(endpoints.get("product_feed")))
         stray = [k for k, v in endpoints.items() if v and not v.startswith(b + "/")]
         self.check("所有已开放端点都在 PLATFORM_BASE_URL 之下", not stray, ",".join(stray))
+        if self.expect_stage is not None:
+            self.check_stage(endpoints)
+        if endpoints.get("carts"):
+            self.check_carts(endpoints["carts"])
 
         # 3) Feed and credential rules.
         feed_url = endpoints.get("product_feed") or (b + "/api/agent/feed")
@@ -116,16 +125,37 @@ class Probe:
             self.check("图片可公开读取（无需登录）", status == 200 and ctype.lower().startswith("image/"), f"{status} {ctype}")
 
 
+    def check_stage(self, endpoints):
+        for number, name in ((2, "carts"), (3, "checkout_sessions"), (4, "merchant_agent")):
+            opened, wanted = bool(endpoints.get(name)), self.expect_stage >= number
+            self.check(f"阶段 {self.expect_stage}：{name} " + ("已开放" if wanted else "未开放"), opened == wanted,
+                       str(endpoints.get(name)))
+
+    def check_carts(self, carts_url):
+        # No such cart can exist: real ids are "cart_" + 32 hex digits. Nothing is created or changed.
+        missing = "cart_public_probe_missing"
+        status, ctype, body = self.get(carts_url + "/" + missing)
+        self.check("购物车接口无密钥 -> 401", status == 401, str(status))
+        status, ctype, body = self.get(carts_url + "/" + missing, self.auth())
+        error = self.is_json(ctype, body)
+        self.check("不存在的购物车 -> 404 CART_NOT_FOUND（购物车表可读）",
+                   status == 404 and isinstance(error, dict) and error.get("code") == "CART_NOT_FOUND", f"{status} {ctype}")
+        status, ctype, body = self.get(self.base + "/api/cart-previews/" + missing)
+        self.check("公开预览：不存在的购物车 -> 404 JSON", status == 404 and self.is_json(ctype, body) is not None,
+                   f"{status} {ctype}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base-url", default=os.environ.get("PLATFORM_BASE_URL", ""), help="公网入口，默认取环境变量 PLATFORM_BASE_URL")
     parser.add_argument("--insecure", action="store_true", help="跳过证书校验（仅用于自签证书的内部演示，验收不得使用）")
+    parser.add_argument("--expect-stage", type=int, choices=(1, 2, 3, 4), help="期望的已开放阶段；不一致则判失败")
     args = parser.parse_args(argv)
     key = os.environ.get("AGENT_MERCHANT_API_KEY", "")
     if not args.base_url or not key:
         print("需要 --base-url（或 PLATFORM_BASE_URL）和环境变量 AGENT_MERCHANT_API_KEY", file=sys.stderr)
         return 2
-    probe = Probe(args.base_url, key, insecure=args.insecure)
+    probe = Probe(args.base_url, key, insecure=args.insecure, expect_stage=args.expect_stage)
     probe.run()
     print("全部通过" if probe.failures == 0 else f"{probe.failures} 项失败")
     return 0 if probe.failures == 0 else 1

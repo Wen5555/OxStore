@@ -11,6 +11,7 @@ import com.team.shop.entity.*;
 import com.team.shop.repository.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigInteger;
@@ -46,8 +47,14 @@ public class AgentCartService {
         return response(cart, liveLines(cart));
     }
 
+    /**
+     * The public page behind continue_url. It reads one consistent snapshot without locking the cart row, so anyone
+     * reopening the link never queues the platform's PUT or cancel behind them.
+     */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public AgentCartPreview preview(String merchant, String id) {
-        JsonNode cart = get(merchant, id);
+        AgentCart found = requireLive(carts.findByMerchantIdAndPublicId(merchant, id));
+        JsonNode cart = response(found, liveLines(found));
         return new AgentCartPreview(cart.path("id").asText(), cart.path("line_items"),
                 cart.path("currency").asText(), cart.path("totals"), cart.path("expires_at").asText(null));
     }
@@ -76,10 +83,12 @@ public class AgentCartService {
     }
 
     private AgentCart live(String merchant, String id) {
-        AgentCart cart = carts.findByMerchantIdAndPublicIdForUpdate(merchant, id)
+        return requireLive(carts.findByMerchantIdAndPublicIdForUpdate(merchant, id));
+    }
+
+    private AgentCart requireLive(Optional<AgentCart> found) {
+        return found.filter(cart -> cart.isLive(BusinessTime.now()))
                 .orElseThrow(() -> error(404, "CART_NOT_FOUND", "购物车不存在、已取消或已过期", "cart_id"));
-        if (!cart.isLive(BusinessTime.now())) throw error(404, "CART_NOT_FOUND", "购物车不存在、已取消或已过期", "cart_id");
-        return cart;
     }
 
     private record Line(Long id, String name, long cents, BigInteger quantity) { }
