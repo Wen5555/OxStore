@@ -169,6 +169,13 @@ export default function BuyerHistoryPage() {
                       render: (_, order) => (
                         <Space wrap>
                           <Button type="link" onClick={() => void openDetail(order.orderId)}>详情</Button>
+                          {order.contractVersion === 'A' && (
+                            <Button type="link" onClick={() => navigate(`/orders/${encodeURIComponent(order.orderId)}`)}>
+                              {!order.deliveryAddress && !['SHIPPED', 'COMPLETED', 'CANCELLED'].includes(order.status)
+                                ? '补收货地址'
+                                : '订单页'}
+                            </Button>
+                          )}
                           {order.allowedActions.includes('PAY') && (
                             <Button type="link" onClick={() => navigate(`/me/orders/${encodeURIComponent(order.orderId)}/pay`)}>去支付</Button>
                           )}
@@ -223,7 +230,9 @@ export default function BuyerHistoryPage() {
               <Descriptions.Item label="收货人">{detail.deliveryAddress?.recipient ?? '—'}</Descriptions.Item>
               <Descriptions.Item label="联系电话">{detail.deliveryAddress?.phone ?? '—'}</Descriptions.Item>
               <Descriptions.Item label="配送地址" span={2}>
-                {detail.deliveryAddress ? `${detail.deliveryAddress.region} ${detail.deliveryAddress.detail}` : '—'}
+                {detail.deliveryAddress
+                  ? [detail.deliveryAddress.region, detail.deliveryAddress.detail].filter(Boolean).join(' ')
+                  : '—'}
               </Descriptions.Item>
               <Descriptions.Item label="取消发起方">
                 {detail.cancelledBy === 'CUSTOMER' ? '客户' : detail.cancelledBy === 'SELLER' ? '商家' : '—'}

@@ -100,7 +100,8 @@ export interface ChallengeCOrderItem extends OrderItem {
 export interface ChallengeCOrder extends Omit<Order, 'items' | 'deliveryAddress' | 'payment' | 'refunds' | 'hasAfterSale'> {
   contractVersion: 'C' | 'A'
   items: ChallengeCOrderItem[]
-  deliveryAddress: DeliveryAddress
+  /** Agent 订单可能在买家补充前没有地址 */
+  deliveryAddress: DeliveryAddress | null
   payment: PaymentInfo
   refunds: Refund[]
   hasAfterSale: boolean

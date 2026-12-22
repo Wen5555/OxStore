@@ -150,7 +150,7 @@ public class AgentCheckoutService {
         ObjectNode node = json.createObjectNode();
         node.put("id", order.getOrderNo());
         node.put("checkout_session_id", session.getPublicId());
-        node.put("permalink_url", baseUrl + "/me/orders/" + order.getId() + "/pay");
+        node.put("permalink_url", baseUrl + "/orders/" + order.getId());
         return node;
     }
 

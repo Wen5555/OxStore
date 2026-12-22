@@ -4,8 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createIdempotencyKey } from '../../api/challengeB'
 import { getMyOrder } from '../../api/orders'
 import { getMyPayment, simulateMyPaymentResult, startMyPayment } from '../../api/challengeC'
-import type { Order } from '../../types/challengeB'
-import type { PaymentInfo, PaymentMethod } from '../../types/challengeC'
+import type { ChallengeCOrder, PaymentInfo, PaymentMethod } from '../../types/challengeC'
 
 const paymentMethods: { value: PaymentMethod; label: string }[] = [
   { value: 'BANK_CARD', label: '银行卡' },
@@ -24,7 +23,7 @@ const methodLabels: Record<PaymentMethod, string> = {
 export default function BuyerPaymentPage() {
   const { orderId = '' } = useParams()
   const navigate = useNavigate()
-  const [order, setOrder] = useState<Order>()
+  const [order, setOrder] = useState<ChallengeCOrder>()
   const [payment, setPayment] = useState<PaymentInfo>()
   const [method, setMethod] = useState<PaymentMethod>('ALIPAY')
   const [loading, setLoading] = useState(true)
@@ -85,7 +84,10 @@ export default function BuyerPaymentPage() {
       const response = await simulateMyPaymentResult(orderId, attempt.attemptId, outcome)
       if (response.message) message.success(response.message)
       await load()
-      if (outcome === 'SUCCESS') navigate('/me/order-history')
+      // an Agent order may still need its address, which only its own page can add
+      if (outcome === 'SUCCESS') {
+        navigate(order?.contractVersion === 'A' ? `/orders/${encodeURIComponent(orderId)}` : '/me/order-history')
+      }
     } catch (error) {
       console.error('模拟支付结果提交失败:', error)
       await load()
@@ -128,7 +130,9 @@ export default function BuyerPaymentPage() {
                     description={<Space direction="vertical">
                       <span>支付方式：{payment.method ? methodLabels[payment.method] : '—'}</span>
                       <span>支付时间：{payment.paidAt || '—'}</span>
-                      <Link to="/me/order-history">查看订单</Link>
+                      <Link to={order.contractVersion === 'A'
+                        ? `/orders/${encodeURIComponent(orderId)}`
+                        : '/me/order-history'}>查看订单</Link>
                     </Space>}
                   />
                 ) : canPay ? (

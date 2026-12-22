@@ -124,7 +124,7 @@ class AgentCheckoutCompleteIntegrationTest {
         String orderId = out.path("order").path("id").asText();
         assertEquals(sessionId, out.path("order").path("checkout_session_id").asText());
         assertFalse(orderId.isBlank());
-        assertTrue(out.path("order").path("permalink_url").asText().startsWith("https://shop.example.com/me/orders/"));
+        assertTrue(out.path("order").path("permalink_url").asText().startsWith("https://shop.example.com/orders/"));
         // the order belongs to the pre-existing account; no new customer row
         assertEquals(existingCustomer, db.queryForObject(
                 "select customer_id from shop_order where checkout_session_id = "
