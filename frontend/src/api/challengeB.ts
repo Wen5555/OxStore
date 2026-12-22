@@ -61,6 +61,14 @@ export function getMyCart() {
   return request<Cart>({ url: '/me/cart', method: 'GET' })
 }
 
+export function importAgentCart(cartId: string, idempotencyKey: string) {
+  return request<Cart>({
+    url: `/cart-previews/${encodeURIComponent(cartId)}/import`,
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey },
+  })
+}
+
 export function setCartItemQuantity(cartItemId: string, quantity: SetCartQuantityRequest['quantity']) {
   return requestWithMessage<CartItem | null>({
     url: `/me/cart/items/${encodeURIComponent(cartItemId)}`,
