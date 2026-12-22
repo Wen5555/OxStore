@@ -18,13 +18,14 @@ import java.time.LocalDateTime;
 
 /**
  * Login codes (AG-016): valid for five minutes, at most five wrong tries, used once, newest one only, one new code per
- * number per minute. Delivery and the login endpoint belong to AG-029; neither the code nor the number is logged here.
+ * number per minute and twenty per day, so guessing gets at most a hundred tries a day against one number. Delivery and the login endpoint belong to AG-029; neither the code nor the number is logged here.
  */
 @Service
 public class PhoneCodeService {
     static final Duration LIFETIME = Duration.ofMinutes(5);
     static final Duration RESEND_INTERVAL = Duration.ofSeconds(60);
     static final int MAX_FAILED_ATTEMPTS = 5;
+    static final int MAX_CODES_PER_DAY = 20;
 
     private final PhoneVerificationCodeRepository codes;
     private final PhoneIdentityService phones;
@@ -48,6 +49,9 @@ public class PhoneCodeService {
                 .map(last -> last.getCreatedAt().plus(RESEND_INTERVAL).isAfter(now)).orElse(false);
         if (tooSoon) {
             throw new ApiBusinessException(429, 42901, "验证码发送过于频繁，请稍后再试", null);
+        }
+        if (codes.countByPhoneNormalizedAndCreatedAtAfter(number, now.minusDays(1)) >= MAX_CODES_PER_DAY) {
+            throw new ApiBusinessException(429, 42902, "该手机号今天的验证码次数已用完，请使用密码登录或明天再试", null);
         }
         String code = String.format("%06d", random.nextInt(1_000_000));
         codes.save(new PhoneVerificationCode(number, encoder.encode(code), now, now.plus(LIFETIME)));
