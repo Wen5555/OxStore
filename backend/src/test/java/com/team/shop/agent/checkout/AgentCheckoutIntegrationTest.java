@@ -111,7 +111,9 @@ class AgentCheckoutIntegrationTest {
         assertTrue(created.path("messages").isArray());
         String self = "https://shop.example.com/checkout_sessions/" + created.path("id").asText();
         assertEquals(json.readTree("[{\"rel\":\"self\",\"href\":\"" + self + "\"},"
-                + "{\"rel\":\"complete\",\"href\":\"" + self + "/complete\"}]"), created.path("links"));
+                + "{\"rel\":\"complete\",\"href\":\"" + self + "/complete\"},"
+                + "{\"rel\":\"continue\",\"href\":\"https://shop.example.com/agent/checkout/"
+                + created.path("id").asText() + "\"}]"), created.path("links"));
         assertFalse(created.has("buyer"));
 
         assertEquals(stockA, db.queryForObject("select stock from product where id=?", String.class, first));
@@ -191,8 +193,56 @@ class AgentCheckoutIntegrationTest {
         assertEquals("status", body(r).path("param").asText());
         // a finished session offers no way to complete it
         JsonNode links = body(call("GET", "/checkout_sessions/" + id, null, null)).path("links");
-        assertEquals(1, links.size());
+        assertEquals(2, links.size());
         assertEquals("self", links.get(0).path("rel").asText());
+        assertEquals("continue", links.get(1).path("rel").asText());
+    }
+
+    private MvcResult preview(String id) throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/checkout-previews/" + id)).andReturn();
+    }
+
+    @Test void publicPreviewShowsGoodsAndPricesButNothingAboutTheBuyer() throws Exception {
+        String request = "{\"line_items\":[{\"id\":\"" + first + "\",\"quantity\":2}],"
+                + "\"buyer\":{\"id\":\"buyer-77\",\"name\":\"张同学\",\"email\":\"who@example.com\",\"phone\":\"13912345678\"}}";
+        var created = call("POST", "/checkout_sessions", request, UUID.randomUUID().toString());
+        String id = body(created).path("id").asText();
+        int receipts = count("agent_idempotency_record");
+
+        MvcResult r = preview(id);  // no token, no merchant key, no API-Version
+        assertEquals(200, r.getResponse().getStatus(), r.getResponse().getContentAsString());
+        assertTrue(r.getResponse().getHeader("Cache-Control").contains("no-store"));
+        String text = r.getResponse().getContentAsString(StandardCharsets.UTF_8);
+        for (String secret : List.of("buyer", "张同学", "who@example.com", "13912345678", "buyer-77", "links", "checkout-test-merchant")) {
+            assertFalse(text.contains(secret), secret);
+        }
+        JsonNode data = body(r).path("data");
+        assertEquals(json.readTree("{\"id\":\"" + id + "\",\"status\":\"in_progress\",\"currency\":\"CNY\","
+                + "\"line_items\":[{\"id\":\"" + first + "\",\"name\":\"商品A\",\"quantity\":2,"
+                + "\"unit_price\":1250,\"line_total\":2500}],\"totals\":[{\"label\":\"subtotal\",\"amount\":2500}]}"), data);
+        assertEquals(receipts, count("agent_idempotency_record"));
+    }
+
+    @Test void previewFollowsTheStatusAndStaysReadOnly() throws Exception {
+        String id = create();
+        tx.executeWithoutResult(s -> sessions.findByPublicId(id).orElseThrow().cancel(BusinessTime.now()));
+        assertEquals("canceled", body(preview(id)).path("data").path("status").asText());
+        for (var write : List.of(post("/api/checkout-previews/" + id),
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/checkout-previews/" + id),
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/checkout-previews/" + id))) {
+            assertNotEquals(200, mvc.perform(write).andReturn().getResponse().getStatus());
+        }
+        assertEquals("canceled", body(preview(id)).path("data").path("status").asText());
+    }
+
+    @Test void previewHidesUnknownAndOtherMerchantsSessions() throws Exception {
+        assertEquals(404, preview("cs_nonexistent").getResponse().getStatus());
+        String other = tx.execute(s -> sessions.save(com.team.shop.entity.CheckoutSession.open("cs_other_merchant",
+                "another-merchant", "{}", "[{\"id\":\"1\"}]", 100)).getPublicId());
+        MvcResult r = preview(other);
+        assertEquals(404, r.getResponse().getStatus(), r.getResponse().getContentAsString());
+        assertEquals("SESSION_NOT_FOUND", body(r).path("code").asText());
     }
 
     @Test void aTotalBeyondSixtyFourBitsIsAProtocolError() throws Exception {

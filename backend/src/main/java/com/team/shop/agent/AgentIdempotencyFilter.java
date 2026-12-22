@@ -34,6 +34,7 @@ import java.util.Collections;
 import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -46,7 +47,8 @@ import java.util.concurrent.atomic.AtomicReference;
  *       {@code Idempotent-Replayed: true}. Same scope, different digest: 400 {@code INVALID_PARAMS}; for a repeated
  *       {@code complete} that already made an order: 409 {@code ORDER_ALREADY_EXISTS} with the original order.</li>
  *   <li>Two identical first requests at once: the one that loses the unique key rolls back its own writes and is
- *       answered from the winner's receipt.</li>
+ *       answered from the winner's receipt. The same holds when the later one was held on a row lock instead and then
+ *       found the work already done (a completed session, a cancelled cart): the receipt answers, not that refusal.</li>
  * </ul>
  */
 @Component
@@ -92,26 +94,38 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
                 request.getMethod().toUpperCase(), path, (String) request.getAttribute(AgentProtocol.IDEMPOTENCY_KEY_ATTRIBUTE),
                 digest(requestBody));
         try {
-            runInTransaction(scope, request, response, chain);
+            if (runInTransaction(scope, request, response, chain)) {
+                // Refused after running. A request with the same key may have committed while this one waited.
+                answerFromCommittedReceipt(scope, response);
+            }
         } catch (DataIntegrityViolationException race) {
             // Lost the unique key to an identical request running at the same time. Our own transaction is already
             // rolled back; answer from the winner's committed receipt instead of reporting a server error.
-            response.reset();
-            boolean answered = Boolean.TRUE.equals(transaction.execute(status -> {
-                try {
-                    return answerFromReceipt(scope, response);
-                } catch (IOException ex) {
-                    throw new IllegalStateException(ex);
-                }
-            }));
-            if (!answered) throw race;
+            if (!answerFromCommittedReceipt(scope, response)) throw race;
         }
         response.copyBodyToResponse();
     }
 
-    private void runInTransaction(Scope scope, HttpServletRequest request, ContentCachingResponseWrapper response,
+    /** Replaces the response with the answer a stored receipt gives, if there is one; leaves it alone otherwise. */
+    private boolean answerFromCommittedReceipt(Scope scope, ContentCachingResponseWrapper response) {
+        return Boolean.TRUE.equals(transaction.execute(status -> {
+            if (records.findScopeForUpdate(scope.merchant(), scope.method(), scope.path(), scope.key()).isEmpty()) {
+                return false;
+            }
+            response.reset();
+            try {
+                return answerFromReceipt(scope, response);
+            } catch (IOException ex) {
+                throw new IllegalStateException(ex);
+            }
+        }));
+    }
+
+    /** True when the request ran and was refused (not a 2xx), so its writes were rolled back. */
+    private boolean runInTransaction(Scope scope, HttpServletRequest request, ContentCachingResponseWrapper response,
                                   FilterChain chain) throws ServletException, IOException {
         AtomicReference<Exception> checked = new AtomicReference<>();
+        AtomicBoolean refused = new AtomicBoolean();
         transaction.executeWithoutResult(status -> {
             try {
                 if (answerFromReceipt(scope, response)) return;
@@ -127,6 +141,7 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
                     // A handled business error (409 STOCK_NOT_ENOUGH ...) must undo what the request wrote. Setting
                     // it here also keeps a rollback-only mark from an inner @Transactional from surfacing as a 500.
                     status.setRollbackOnly();
+                    refused.set(true);
                 }
             } catch (IOException | ServletException ex) {
                 checked.set(ex);
@@ -135,6 +150,7 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
         });
         if (checked.get() instanceof IOException ex) throw ex;
         if (checked.get() instanceof ServletException ex) throw ex;
+        return refused.get();
     }
 
     /** Replay or conflict when a receipt exists for the scope; false when this is a first request. */

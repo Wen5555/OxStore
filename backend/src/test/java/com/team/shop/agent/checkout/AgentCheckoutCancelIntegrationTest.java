@@ -106,7 +106,9 @@ class AgentCheckoutCancelIntegrationTest {
         JsonNode out = body(r);
         assertEquals("canceled", out.path("status").asText());
         assertEquals("self", out.path("links").get(0).path("rel").asText());
-        assertEquals(1, out.path("links").size());
+        // a finished session keeps only itself and the read-only page (no way to complete it)
+        assertEquals(2, out.path("links").size());
+        assertEquals("continue", out.path("links").get(1).path("rel").asText());
 
         assertEquals("CANCELED", statusOf(id));
         assertNotNull(db.queryForObject("select canceled_at from agent_checkout_session where public_id=?",
