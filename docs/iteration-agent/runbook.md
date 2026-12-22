@@ -106,3 +106,11 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
 
 远程脚本的注意事项：经 `ssh … bash -s` 喂脚本时，会读标准输入的子进程（`docker exec -i`、迁移工具）必须加 `</dev/null`，否则会吞掉脚本剩余部分。
 
+### 开到阶段 2（2026-12-22 16:52）
+
+依据：R2 通知“G1 已收口、AG-052 已通过”，要求开放 `carts` 供平台阶段 2 登记和 AG-061 复测。**切换时仓库里还没有 G1 关闭记录和 AG-052 报告**（`gate-record.md` 停在 12-21 的部分通过），请 R2 在出 AG-061 结论前提交。
+
+- 只改 `.env` 的 `AGENT_RELEASE_STAGE=2` 并 `up -d`，镜像不变；后端重建约 52 秒。配置备份 `backup/env-before-stage-switch-20261222-165213`。
+- `check_agent_public.py --expect-stage 2` 19/19 通过；发现文档 `services` 为 `product_feed`、`carts`，`carts` = `https://oxstore.orionwen.cn/carts`，结算与商家智能体仍为空；后端日志无 ERROR。
+- 回退：把该值改回 1 后 `up -d`（`/carts` 仍可带密钥调用，只是不再公布）。
+
