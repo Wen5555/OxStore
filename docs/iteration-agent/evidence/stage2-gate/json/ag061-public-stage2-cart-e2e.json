@@ -1,0 +1,186 @@
+{
+  "target": "https://oxstore.orionwen.cn",
+  "executed_at_utc8": "2026-12-22 17:13:10 CST (UTC+8)",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "PUB-S2-DISC",
+      "name": "Public /.well-known/acp.json advertises stage 2 (carts open, checkout/agent empty)",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "protocol": {
+          "name": "acp",
+          "supported_versions": [
+            "2026-11-19"
+          ]
+        },
+        "capabilities": {
+          "services": [
+            "product_feed",
+            "carts"
+          ]
+        },
+        "endpoints": {
+          "product_feed": "https://oxstore.orionwen.cn/api/agent/feed",
+          "carts": "https://oxstore.orionwen.cn/carts",
+          "checkout_sessions": "",
+          "merchant_agent": ""
+        }
+      }
+    },
+    {
+      "id": "PUB-S2-FEED",
+      "name": "Public /api/agent/feed returns live products; selected product for cart test",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "total": 13,
+        "product_id": "1",
+        "name": "轻薄笔记本电脑 14 英寸",
+        "unit_price_cents": 429900,
+        "initial_stock": "12"
+      }
+    },
+    {
+      "id": "PUB-S2-CREATE",
+      "name": "POST /carts -> 201, exact integer-cent totals, continue_url on https://oxstore.orionwen.cn",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "cart_id": "cart_819bc85cd5a64c79b1bf5f4e9cc5c9e6",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 429900
+          },
+          {
+            "type": "total",
+            "amount": 429900
+          }
+        ],
+        "continue_url": "https://oxstore.orionwen.cn/cart/cart_819bc85cd5a64c79b1bf5f4e9cc5c9e6",
+        "expires_at": "2026-12-23T09:12:52Z"
+      }
+    },
+    {
+      "id": "PUB-S2-CREATE-REPLAY",
+      "name": "POST /carts same Idempotency-Key -> 201 + Idempotent-Replayed: true + identical body",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "replayed": "true",
+        "identical_body": true
+      }
+    },
+    {
+      "id": "PUB-S2-GET",
+      "name": "GET /carts/{id} -> 200 matches created cart",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "matches_created": true
+      }
+    },
+    {
+      "id": "PUB-S2-PREVIEW-API",
+      "name": "Anonymous GET /api/cart-previews/{id} -> 200, whitelist keys only, no-store, 0 PII",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "keys": [
+          "currency",
+          "expires_at",
+          "id",
+          "line_items",
+          "totals"
+        ],
+        "cache_control": "no-store",
+        "no_pii": true
+      }
+    },
+    {
+      "id": "PUB-S2-PREVIEW-BROWSER",
+      "name": "Live Chrome visits public continue_url -> renders item/totals/登录并导入, 0 PII",
+      "passed": true,
+      "detail": {
+        "hasHeading": true,
+        "hasLoginImport": true,
+        "hasItem": true,
+        "noPiiDom": true
+      }
+    },
+    {
+      "id": "PUB-S2-PUT-QTY",
+      "name": "PUT /carts/{id} qty 1->2 -> 200, totals exact (2x), buyer retained, expires_at renewed",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "quantity": 2,
+        "total_cents": 859800,
+        "exp_before": "2026-12-23T09:12:52Z",
+        "exp_after": "2026-12-23T09:13:01Z"
+      }
+    },
+    {
+      "id": "PUB-S2-PUT-OVERSTOCK-PRESERVE",
+      "name": "PUT over-stock -> 409 STOCK_NOT_ENOUGH, original cart preserved unchanged",
+      "passed": true,
+      "detail": {
+        "over_status": 409,
+        "over_body": {
+          "type": "invalid_request",
+          "code": "STOCK_NOT_ENOUGH",
+          "message": "商品 1 不可售或库存不足",
+          "param": "$.line_items[0].quantity"
+        },
+        "cart_preserved": true
+      }
+    },
+    {
+      "id": "PUB-S2-PUT-CLEAR",
+      "name": "PUT /carts/{id} line_items=[] -> 200, empty cart, totals=0",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "line_items": [],
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 0
+          },
+          {
+            "type": "total",
+            "amount": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "PUB-S2-CANCEL-AND-404",
+      "name": "POST /carts/{id}/cancel -> 200 final snapshot; same-key replay 200+Replayed; post-cancel GET/PUT/cancel/preview -> 404 CART_NOT_FOUND",
+      "passed": true,
+      "detail": {
+        "cancel": 200,
+        "replay": 200,
+        "replayed_hdr": "true",
+        "post_get": 404,
+        "post_put": 404,
+        "post_cancel_newkey": 404,
+        "post_preview": 404
+      }
+    },
+    {
+      "id": "PUB-S2-ZERO-STOCK-DELTA",
+      "name": "Public product stock unchanged after full Cart lifecycle (zero reservation/deduction)",
+      "passed": true,
+      "detail": {
+        "product_id": "1",
+        "stock_before": "12",
+        "stock_after": "12"
+      }
+    }
+  ]
+}

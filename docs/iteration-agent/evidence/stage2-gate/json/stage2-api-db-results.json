@@ -1,0 +1,975 @@
+{
+  "ts_utc8": "2026-12-22 16:05:54 UTC+8",
+  "database": "oxstore_ag048_stage2",
+  "total_checks": 58,
+  "passed": 57,
+  "failed": 1,
+  "results": [
+    {
+      "case": "STAGE2-DISC",
+      "check": "Discovery doc stage=2 advertises carts only (not checkout/agent)",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "endpoints": {
+          "product_feed": "http://127.0.0.1:5173/api/agent/feed",
+          "carts": "http://127.0.0.1:5173/carts",
+          "checkout_sessions": "",
+          "merchant_agent": ""
+        }
+      }
+    },
+    {
+      "case": "REG-S1-FEED",
+      "check": "Stage 1 /api/agent/feed regression (excludes auction & offline)",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "total": 8,
+        "has_std": true,
+        "has_auc": false
+      }
+    },
+    {
+      "case": "REG-S1-ADMIN-STATUS",
+      "check": "Stage 1 /api/admin/agent/status with releaseStage=2, lastProbe, 0 key leak",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "releaseStage": 2,
+        "lastProbe": {
+          "success": true,
+          "httpStatus": 200,
+          "checkedAt": "2026-12-22T08:07:02.123056811Z",
+          "message": "本机发现接口鉴权通过，返回的文档与上方一致"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC1-POS",
+      "check": "POST /carts without buyer -> 201, nested item, exact totals, continue_url, expires_at",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "id": "cart_7623014c22194bd78809eaec9c57c99d",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 2500
+          },
+          {
+            "type": "total",
+            "amount": 2500
+          }
+        ],
+        "continue_url": "http://127.0.0.1:5173/cart/cart_7623014c22194bd78809eaec9c57c99d",
+        "expires_at": "2026-12-23T08:05:47Z"
+      }
+    },
+    {
+      "case": "PB-AG05-AC1-POS",
+      "check": "POST /carts partial buyer variant #1 -> 201",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "buyer": {
+          "phone": "13804801001"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC1-POS",
+      "check": "POST /carts partial buyer variant #2 -> 201",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "buyer": {
+          "name": "仅姓名买家"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC1-POS",
+      "check": "POST /carts partial buyer variant #3 -> 201",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "buyer": {
+          "id": "b-01",
+          "email": "b@example.com"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC1-POS",
+      "check": "POST /carts buyer non-string field -> 400 INVALID_PARAMS",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "buyer 仅接受 id/name/email/phone 可选字符串",
+          "param": "$.buyer.phone"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC1-POS",
+      "check": "POST /carts buyer unknown field -> 400 INVALID_PARAMS",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "buyer 仅接受 id/name/email/phone 可选字符串",
+          "param": "$.buyer.extra"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC1-POS",
+      "check": "GET /carts/{id} after seller reprice to 15.00 refreshes unit_amount=1500 & total=3000",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "unit_amount": 1500,
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 3000
+          },
+          {
+            "type": "total",
+            "amount": 3000
+          }
+        ],
+        "stock": "10"
+      }
+    },
+    {
+      "case": "PB-AG05-AC1-BIGINT",
+      "check": "Arbitrary precision quantity (>Long.MAX_VALUE) & integer-cent total exact",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "quantity": "123456789012345678901234",
+        "total_amount": "152345677641234567764122756"
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 empty_array",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "创建购物车须提供非空商品明细，PUT 须提供完整数组",
+          "param": "$.line_items"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 duplicate_id",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "商品 ID 不可重复",
+          "param": "$.line_items[1].id"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 qty_zero",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "数量必须是正整数",
+          "param": "$.line_items[0].quantity"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 qty_neg",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "数量必须是正整数",
+          "param": "$.line_items[0].quantity"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 qty_float",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "数量必须是正整数",
+          "param": "$.line_items[0].quantity"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 qty_string",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "数量必须是正整数",
+          "param": "$.line_items[0].quantity"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 extra_line_field",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "商品行仅接受 id 和 quantity",
+          "param": "$.line_items[0]"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 bad_id_text",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "商品 ID 无效",
+          "param": "$.line_items[0].id"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 custom_product",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "定制商品 7 需回 Web 端下单",
+          "param": "$.line_items[0].id"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG",
+      "check": "400 malformed JSON returns ACP 4-field error",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "请求体须为合法 JSON",
+          "param": "$"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG2",
+      "check": "Non-existent product -> 404 PRODUCT_NOT_FOUND",
+      "passed": true,
+      "detail": {
+        "status": 404,
+        "body": {
+          "type": "invalid_request",
+          "code": "PRODUCT_NOT_FOUND",
+          "message": "商品 999999999 不存在",
+          "param": "$.line_items[0].id"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG2",
+      "check": "409 STOCK_NOT_ENOUGH for P-OFF-M",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "type": "invalid_request",
+          "code": "STOCK_NOT_ENOUGH",
+          "message": "商品 6 不可售或库存不足",
+          "param": "$.line_items[0].quantity"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG2",
+      "check": "409 STOCK_NOT_ENOUGH for P-ZERO",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "type": "invalid_request",
+          "code": "STOCK_NOT_ENOUGH",
+          "message": "商品 5 不可售或库存不足",
+          "param": "$.line_items[0].quantity"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG2",
+      "check": "409 STOCK_NOT_ENOUGH for P-AUC",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "type": "invalid_request",
+          "code": "STOCK_NOT_ENOUGH",
+          "message": "商品 10 不可售或库存不足",
+          "param": "$.line_items[0].quantity"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-NEG2",
+      "check": "409 STOCK_NOT_ENOUGH for P-LOW-2_over",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "type": "invalid_request",
+          "code": "STOCK_NOT_ENOUGH",
+          "message": "商品 4 不可售或库存不足",
+          "param": "$.line_items[0].quantity"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC2-PERSIST",
+      "check": "Mixed PUT failure -> 409 line[1], original cart intact, 0 stock/order/payment change",
+      "passed": true,
+      "detail": {
+        "bad_status": 409,
+        "bad_body": {
+          "type": "invalid_request",
+          "code": "STOCK_NOT_ENOUGH",
+          "message": "商品 4 不可售或库存不足",
+          "param": "$.line_items[1].quantity"
+        },
+        "cart_preserved": true,
+        "orders": {
+          "shop_order": 0,
+          "payment_attempt": 0
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC3-POS",
+      "check": "PUT full replacement (no Idempotency-Key) replaces items, retains buyer, renews expires_at",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 11980
+          },
+          {
+            "type": "total",
+            "amount": 11980
+          }
+        ],
+        "buyer": {
+          "phone": "13804809999"
+        },
+        "exp0": "2026-12-23T08:05:48Z",
+        "exp1": "2026-12-23T08:05:49Z"
+      }
+    },
+    {
+      "case": "PB-AG05-AC3-POS",
+      "check": "PUT line_items=[] + buyer={} clears cart, totals=0, renews expires_at",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "line_items": [],
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 0
+          },
+          {
+            "type": "total",
+            "amount": 0
+          }
+        ],
+        "buyer": {}
+      }
+    },
+    {
+      "case": "PB-AG05-AC3-BND",
+      "check": "Expired cart -> GET/PUT/cancel/preview all return 404 CART_NOT_FOUND",
+      "passed": true,
+      "detail": {
+        "get": 404,
+        "put": 404,
+        "cancel": 404,
+        "preview": 404,
+        "get_body": {
+          "type": "invalid_request",
+          "code": "CART_NOT_FOUND",
+          "message": "购物车不存在、已取消或已过期",
+          "param": "cart_id"
+        }
+      }
+    },
+    {
+      "case": "PB-AG05-AC4-POS",
+      "check": "POST /carts/{id}/cancel returns final live snapshot (3600) & freezes DB",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 3600
+          },
+          {
+            "type": "total",
+            "amount": 3600
+          }
+        ],
+        "db_snap": "CANCELED\t1800\t2"
+      }
+    },
+    {
+      "case": "PB-AG05-AC4-POS",
+      "check": "Same-key cancel replay -> 200 + Idempotent-Replayed: true + identical snapshot",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "replayed_header": "true",
+        "same_body": true
+      }
+    },
+    {
+      "case": "PB-AG05-AC4-NEG",
+      "check": "Post-cancel GET / PUT / new-key cancel all -> 404 CART_NOT_FOUND",
+      "passed": true,
+      "detail": {
+        "get": {
+          "type": "invalid_request",
+          "code": "CART_NOT_FOUND",
+          "message": "购物车不存在、已取消或已过期",
+          "param": "cart_id"
+        },
+        "put": {
+          "type": "invalid_request",
+          "code": "CART_NOT_FOUND",
+          "message": "购物车不存在、已取消或已过期",
+          "param": "cart_id"
+        },
+        "cancel": {
+          "type": "invalid_request",
+          "code": "CART_NOT_FOUND",
+          "message": "购物车不存在、已取消或已过期",
+          "param": "cart_id"
+        }
+      }
+    },
+    {
+      "case": "ACP-IDEM",
+      "check": "Failed POST stores no receipt; canonical JSON replay=201+Replayed; diff body=400",
+      "passed": true,
+      "detail": {
+        "fail": 400,
+        "retry_ok": 201,
+        "replay": 201,
+        "replayed_hdr": "true",
+        "conflict": 400,
+        "conflict_body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "该幂等键已用于不同的请求，请换一个新的 Idempotency-Key。",
+          "param": "$.headers.Idempotency-Key"
+        }
+      }
+    },
+    {
+      "case": "ACP-AUTH",
+      "check": "Auth/Version/Idempotency-Key & Web/Agent token isolation",
+      "passed": true,
+      "detail": {
+        "noauth": 401,
+        "wrongkey": 401,
+        "buyerjwt": 401,
+        "sellerjwt": 401,
+        "nover": 400,
+        "noidem": 400,
+        "badidem": 400,
+        "mkey_on_web": 401
+      }
+    },
+    {
+      "case": "ACP-ISOLATION",
+      "check": "Other merchant cart invisible -> 404 CART_NOT_FOUND",
+      "passed": true,
+      "detail": {
+        "get": 404,
+        "put": 404,
+        "cancel": 404
+      }
+    },
+    {
+      "case": "ACP-UNKNOWN-PATHS",
+      "check": "Unknown Web path -> 404 JSON (no 500); probe unknown Agent path & wrong HTTP method",
+      "passed": true,
+      "detail": {
+        "web_404": {
+          "status": 404,
+          "body": {
+            "code": 404,
+            "message": "接口或资源不存在",
+            "data": null
+          }
+        },
+        "agent_unknown_path": {
+          "status": 404,
+          "body": {
+            "code": 404,
+            "message": "接口或资源不存在",
+            "data": null
+          }
+        },
+        "agent_wrong_method": {
+          "status": 405,
+          "body": {
+            "code": 405,
+            "message": "请求方法不支持：DELETE",
+            "data": null
+          }
+        }
+      }
+    },
+    {
+      "case": "ACP-CONC-CREATE",
+      "check": "10 concurrent same-key POST /carts -> all 201, 1 DB cart row",
+      "passed": true,
+      "detail": {
+        "statuses": [
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201
+        ],
+        "unique_ids": [
+          "cart_141885d0bf0e49cbbd14f9f03ad20bef"
+        ],
+        "delta_rows": 1
+      }
+    },
+    {
+      "case": "ACP-CONC-PUT",
+      "check": "6 concurrent PUT /carts/{id} -> all 200, intact 1-line carts",
+      "passed": true,
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "case": "ACP-CONC-CANCEL",
+      "check": "6 concurrent new-key cancels -> 1x200 + 5x404, 0x500",
+      "passed": true,
+      "detail": {
+        "statuses": [
+          200,
+          404,
+          404,
+          404,
+          404,
+          404
+        ]
+      }
+    },
+    {
+      "case": "AG008-PREVIEW-LOCKFREE",
+      "check": "Public preview reads without row lock (<1000ms) while platform GET waits for FOR UPDATE lock",
+      "passed": true,
+      "detail": {
+        "preview_status": 200,
+        "preview_ms": 8.1,
+        "cache_control": "no-store",
+        "platform_get_ms": 2118.8
+      }
+    },
+    {
+      "case": "PB-AG06-AC1-POS",
+      "check": "Anonymous preview returns only whitelist keys, Cache-Control: no-store, zero buyer PII, zero web cart writes",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "keys": [
+          "currency",
+          "expires_at",
+          "id",
+          "line_items",
+          "totals"
+        ],
+        "cache_control": "no-store"
+      }
+    },
+    {
+      "case": "PB-AG06-AC2-AUTH",
+      "check": "Import auth/header/empty/canceled/expired guards",
+      "passed": true,
+      "detail": {
+        "anon": [
+          401,
+          {
+            "code": 40101,
+            "message": "请先登录",
+            "data": null
+          }
+        ],
+        "seller": [
+          403,
+          {
+            "code": 40301,
+            "message": "角色无权访问",
+            "data": null
+          }
+        ],
+        "mkey": 401,
+        "nokey": [
+          400,
+          {
+            "code": 40001,
+            "message": "Idempotency-Key 必须为 UUID",
+            "data": null
+          }
+        ],
+        "badkey": 400,
+        "empty": [
+          400,
+          {
+            "code": 40005,
+            "message": "购物车中没有可导入的商品",
+            "data": null
+          }
+        ],
+        "canceled": [
+          404,
+          {
+            "code": 40404,
+            "message": "购物车不存在、已取消或已过期",
+            "data": null
+          }
+        ],
+        "expired": [
+          404,
+          {
+            "code": 40404,
+            "message": "购物车不存在、已取消或已过期",
+            "data": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "PB-AG06-AC2-AUTH",
+      "check": "Buyer1 import writes ONLY Buyer1 cart (qty=2), Buyer2 untouched, ACP cart intact",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "b1_cart": [
+          {
+            "product_id": "1",
+            "quantity": "2"
+          }
+        ],
+        "b2_cart": []
+      }
+    },
+    {
+      "case": "AG026-ACCUMULATE",
+      "check": "Second import accumulates quantity onto existing Web cart row (2+2=4)",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "b1_cart": [
+          {
+            "product_id": "1",
+            "quantity": "4"
+          }
+        ]
+      }
+    },
+    {
+      "case": "AG026-IDEM",
+      "check": "Import same-key replay succeeds after ACP cancel without re-adding; diff cart -> 409(40916)",
+      "passed": true,
+      "detail": {
+        "replay_status": 200,
+        "b1_cart_after_replay": [
+          {
+            "product_id": "1",
+            "quantity": "4"
+          }
+        ],
+        "diff_cart": [
+          409,
+          {
+            "code": 40916,
+            "message": "同一请求键不能用于不同请求",
+            "data": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "PB-AG06-AC2-NEG",
+      "check": "Import fails all-or-nothing on stock drop -> 409 naming item, 0 lines added, ACP cart & stock intact",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "code": 40901,
+          "message": "未导入任何商品。商品「AG048-低库存帆布袋-库存2」库存不足：当前库存 1，本次导入 2",
+          "data": null
+        },
+        "web_cart_unchanged": true
+      }
+    },
+    {
+      "case": "AG026-CUMULATIVE-STOCK",
+      "check": "Cumulative existing(4)+wanted(7)>stock(10) -> 409 naming existing qty, rollback",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "code": 40901,
+          "message": "未导入任何商品。商品「AG048-标准保温杯-足库存10」库存不足：当前库存 10，本次导入 7，你的购物车已有 4",
+          "data": null
+        }
+      }
+    },
+    {
+      "case": "AG026-OFFLINE-ROLLBACK",
+      "check": "Product taken OFFLINE after cart creation -> 409 rollback",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "code": 40901,
+          "message": "未导入任何商品。商品「AG048-低库存帆布袋-库存2」已下架",
+          "data": null
+        }
+      }
+    },
+    {
+      "case": "AG027-PROXY-AUTH",
+      "check": "Seller proxy /api/admin/agent/carts rejects anon(401), buyer(403), merchantKey(401)",
+      "passed": true,
+      "detail": {
+        "anon": 401,
+        "buyer": 403,
+        "mkey": 401
+      }
+    },
+    {
+      "case": "AG027-PROXY-CREATE",
+      "check": "Seller POST /api/admin/agent/carts -> 200 Web envelope, no buyer field, valid continue_url",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "id": "cart_add0ce7acb544d96bca5dcfe24363b2d",
+        "keys": [
+          "continue_url",
+          "currency",
+          "expires_at",
+          "id",
+          "line_items",
+          "totals"
+        ]
+      }
+    },
+    {
+      "case": "AG027-PROXY-BUYER-PRIVACY",
+      "check": "Seller GET/PUT hides buyer while preserving platform buyer in DB",
+      "passed": true,
+      "detail": {
+        "seller_get_has_buyer": false,
+        "platform_buyer_preserved": {
+          "name": "平台买家",
+          "phone": "13811112222"
+        }
+      }
+    },
+    {
+      "case": "AG027-PROXY-LIFECYCLE",
+      "check": "Seller clear([]), 409 errorCode/param propagation, cancel & post-cancel 404 CART_NOT_FOUND",
+      "passed": true,
+      "detail": {
+        "clear": 200,
+        "err409": {
+          "code": 40901,
+          "message": "商品 4 不可售或库存不足",
+          "data": {
+            "errorCode": "STOCK_NOT_ENOUGH",
+            "param": "$.line_items[0].quantity"
+          }
+        },
+        "cancel": 200,
+        "after404": {
+          "code": 40401,
+          "message": "购物车不存在、已取消或已过期",
+          "data": {
+            "errorCode": "CART_NOT_FOUND",
+            "param": "cart_id"
+          }
+        }
+      }
+    },
+    {
+      "case": "GLOBAL-INVARIANTS",
+      "check": "Zero stock mutation, zero orders, zero payment_attempts across entire Stage 2 API suite",
+      "passed": true,
+      "detail": {
+        "stocks_unchanged": true,
+        "orders": {
+          "shop_order": 0,
+          "payment_attempt": 0
+        }
+      }
+    },
+    {
+      "case": "AG026-CONC-IMPORT",
+      "check": "5 concurrent same-key POST /api/cart-previews/{id}/import -> all 200, qty added once (2)",
+      "passed": true,
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "qty_after": "2"
+      }
+    },
+    {
+      "case": "ACP-ERR-ENVELOPE-FALLTHROUGH",
+      "check": "Agent unknown subpaths & wrong HTTP method error envelope (ACP 4-field vs Web ApiResponse)",
+      "passed": false,
+      "detail": {
+        "GET /carts/foo/bar/baz": {
+          "status": 404,
+          "body": {
+            "code": 404,
+            "message": "接口或资源不存在",
+            "data": null
+          },
+          "is_acp_4field": false
+        },
+        "DELETE /carts/{id}": {
+          "status": 405,
+          "body": {
+            "code": 405,
+            "message": "请求方法不支持：DELETE",
+            "data": null
+          },
+          "is_acp_4field": false
+        },
+        "GET /api/agent/nonexistent": {
+          "status": 404,
+          "body": {
+            "code": 404,
+            "message": "接口或资源不存在",
+            "data": null
+          },
+          "is_acp_4field": false
+        }
+      }
+    },
+    {
+      "case": "AG027-PROXY-MALFORMED",
+      "check": "Seller proxy malformed JSON -> 400 Web JSON (no 500)",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "code": 40002,
+          "message": "请求体格式不正确或缺失",
+          "data": null
+        }
+      }
+    },
+    {
+      "case": "AG020-LOCAL-PROBE-STAGE2",
+      "check": "check_agent_public.py --expect-stage 2 against local :8080 (note: PLATFORM_BASE_URL is :5173 so URL-prefix & https checks differ by design)",
+      "passed": true,
+      "detail": {
+        "exit_code": 1,
+        "output": [
+          "FAIL 入口为 https  [http]",
+          "PASS 发现文档无密钥 -> 401 JSON（已分流到后端）",
+          "PASS /carts 已分流到后端（JSON，不是前端页面）",
+          "PASS /checkout_sessions 已分流到后端（JSON，不是前端页面）",
+          "PASS 发现文档（带密钥）-> 200 JSON",
+          "PASS 协议名 acp 且支持 2026-11-19",
+          "FAIL product_feed 为本入口下的 /api/agent/feed  [http://127.0.0.1:5173/api/agent/feed]",
+          "FAIL 所有已开放端点都在 PLATFORM_BASE_URL 之下  [product_feed,carts]",
+          "PASS 阶段 2：carts 已开放",
+          "PASS 阶段 2：checkout_sessions 未开放",
+          "PASS 阶段 2：merchant_agent 未开放",
+          "FAIL 购物车接口无密钥 -> 401  [200]",
+          "FAIL 不存在的购物车 -> 404 CART_NOT_FOUND（购物车表可读）  [200 text/html]",
+          "PASS 公开预览：不存在的购物车 -> 404 JSON",
+          "PASS 错误密钥 -> 401",
+          "PASS 缺 API-Version -> 400",
+          "PASS Feed（带密钥）-> 200 且含 products/total/page/size",
+          "FAIL 图片地址为 https 且在入口之下  [http://127.0.0.1:5173/api/images/f488550c-95d0-4bf5-a72f-c06f37316d16.png]",
+          "PASS 图片可公开读取（无需登录）",
+          "6 项失败"
+        ]
+      }
+    }
+  ]
+}

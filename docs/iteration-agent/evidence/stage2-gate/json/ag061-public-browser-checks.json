@@ -1,0 +1,16 @@
+{
+  "checked_at_utc8": "2026-12-22 16:39:26 CST (UTC+8)",
+  "results": [
+    {
+      "check": "PUBLIC_SPA_CART_PREVIEW_INVALID",
+      "url": "https://oxstore.orionwen.cn/cart/cart_ag061_probe",
+      "passed": true,
+      "importBtnCount": 0
+    },
+    {
+      "check": "PUBLIC_SPA_ADMIN_AGENT_CART_AUTH_GUARD",
+      "finalUrl": "https://oxstore.orionwen.cn/admin/login",
+      "passed": true
+    }
+  ]
+}

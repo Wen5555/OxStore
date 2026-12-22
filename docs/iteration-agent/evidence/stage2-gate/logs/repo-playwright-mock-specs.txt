@@ -1,0 +1,21 @@
+
+Running 12 tests using 2 workers
+
+(node:16828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16827) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › e2e/agent-cart-console.spec.ts:68:1 › 服务端拒绝时保留原来的展示并说明原因 (1.7s)
+  ✓   2 [chromium] › e2e/agent-cart-console.spec.ts:40:1 › 卖家创建、改量、清空、取消 Agent 购物车，全程只用卖家令牌 (2.1s)
+  ✓   3 [chromium] › e2e/agent-cart-console.spec.ts:82:1 › 数量不是正整数或商品重复时不能提交 (961ms)
+  ✓   4 [chromium] › e2e/agent-cart-preview.spec.ts:16:1 › continue_url 预览仅只读，不发送商户凭据或调用 ACP Cart 写接口 (833ms)
+  ✓   5 [chromium] › e2e/agent-cart-preview.spec.ts:52:1 › 已取消或过期的购物车明确展示失效状态并允许重试 (833ms)
+  ✓   6 [chromium] › e2e/agent-cart-preview.spec.ts:84:1 › 登录后只将 ACP Cart 导入当前买家的 Web 购物车 (858ms)
+  ✓   7 [chromium] › e2e/agent-cart-preview.spec.ts:116:1 › 未登录点击导入时登录回跳保留导入意图 (831ms)
+  ✓   8 [chromium] › e2e/agent-cart-preview.spec.ts:132:1 › 别人发来的带 import=1 链接不会自动导入，必须自己点按钮 (1.2s)
+  ✓   9 [chromium] › e2e/agent-cart-preview.spec.ts:149:1 › 自己点了登录并导入，登录回来后自动导入一次 (1.2s)
+  ✓  10 [chromium] › e2e/agent-config-page.spec.ts:28:1 › 后台 Agent+ 接入页读服务端状态与 Feed 预览，不直连发现文档也不带商户密钥 (947ms)
+  ✓  11 [chromium] › e2e/agent-config-page.spec.ts:69:1 › 后台 Agent+ 接入页：状态接口失败时给出错误且不影响其他卡片 (763ms)
+  ✓  12 [chromium] › e2e/agent-config-page.spec.ts:84:1 › 后台 Agent+ 接入页：本机网关自检失败或无响应时如实显示，旧后端没有该字段时不报错 (1.0s)
+
+  12 passed (8.3s)

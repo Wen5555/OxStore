@@ -1,0 +1,192 @@
+{
+  "ts_utc8": "2026-12-22 16:10:22 UTC+8",
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "UI-PB-AG06-AC1-POS",
+      "name": "Anonymous /cart/:id renders items & totals, 0 PII, 0 auth/key, Cache-Control: no-store",
+      "passed": true,
+      "detail": {
+        "noPii": true,
+        "noCartWrites": true,
+        "previewCacheControl": "no-store",
+        "apiCalls": [
+          {
+            "method": "GET",
+            "path": "/api/cart-previews/cart_f98d9127c95f4605b07f534253b858e1",
+            "hasAuth": false,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/cart-previews/cart_f98d9127c95f4605b07f534253b858e1",
+            "hasAuth": false,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/auth/login",
+            "hasAuth": false,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/cart-previews/cart_f98d9127c95f4605b07f534253b858e1",
+            "hasAuth": false,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/cart-previews/cart_f98d9127c95f4605b07f534253b858e1",
+            "hasAuth": false,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/cart-previews/cart_f98d9127c95f4605b07f534253b858e1/import",
+            "hasAuth": true,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/me/cart",
+            "hasAuth": true,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/me/cart",
+            "hasAuth": true,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/cart-previews/cart_7d7050d9ec7c4922915c225aa435fea3",
+            "hasAuth": false,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/cart-previews/cart_7d7050d9ec7c4922915c225aa435fea3",
+            "hasAuth": false,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/cart-previews/cart_049233124bcb48c4a711f6ea0f824b01",
+            "hasAuth": false,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "GET",
+            "path": "/api/cart-previews/cart_049233124bcb48c4a711f6ea0f824b01",
+            "hasAuth": false,
+            "hasMerchantKey": false
+          },
+          {
+            "method": "POST",
+            "path": "/api/cart-previews/cart_049233124bcb48c4a711f6ea0f824b01/import",
+            "hasAuth": true,
+            "hasMerchantKey": false
+          }
+        ],
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 409 (Conflict)"
+        ],
+        "pageErrors": [],
+        "non2xxUrlsVerified": [],
+        "note": "Console 404 verified as /favicon.ico only; 0 API or JS errors."
+      }
+    },
+    {
+      "id": "UI-PB-AG06-AC2-AUTH",
+      "name": "Click 登录并导入 -> real login -> auto-import once -> /me/cart shows item",
+      "passed": true,
+      "detail": {
+        "loginUrl": "http://127.0.0.1:5173/login?returnTo=%2Fcart%2Fcart_f98d9127c95f4605b07f534253b858e1%3Fimport%3D1",
+        "importPosts": [
+          {
+            "url": "http://127.0.0.1:5173/api/cart-previews/cart_f98d9127c95f4605b07f534253b858e1/import",
+            "hasIdem": true,
+            "hasAuth": true
+          },
+          {
+            "url": "http://127.0.0.1:5173/api/cart-previews/cart_049233124bcb48c4a711f6ea0f824b01/import",
+            "hasIdem": true,
+            "hasAuth": true
+          }
+        ],
+        "hasItemInWebCart": true,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 409 (Conflict)"
+        ],
+        "pageErrors": [],
+        "non2xxUrlsVerified": [],
+        "note": "Console 404 verified as /favicon.ico only; 0 API or JS errors."
+      }
+    },
+    {
+      "id": "UI-AG026-SECURITY-NO-AUTO-IMPORT",
+      "name": "Direct ?import=1 link for signed-in buyer does NOT auto-import (0 POSTs)",
+      "passed": true,
+      "detail": {
+        "secImportCount": 0,
+        "url": "http://127.0.0.1:5173/cart/cart_7d7050d9ec7c4922915c225aa435fea3?import=1"
+      }
+    },
+    {
+      "id": "UI-PB-AG06-AC2-NEG",
+      "name": "Stock insufficient on import -> clear error Alert, stays on /cart/:id",
+      "passed": true,
+      "detail": {
+        "alertText": "未导入任何商品。商品「AG048-低库存帆布袋-库存2」库存不足：当前库存 1，本次导入 2",
+        "url": "http://127.0.0.1:5173/cart/cart_049233124bcb48c4a711f6ea0f824b01"
+      }
+    },
+    {
+      "id": "UI-PB-AG06-AC1-NEG",
+      "name": "Canceled cart /cart/:id shows 购物车已失效 & 0 import buttons",
+      "passed": true,
+      "detail": {
+        "importBtnCount": 0
+      }
+    },
+    {
+      "id": "UI-AG027-CREATE-REPLACE",
+      "name": "Seller /admin/agent-cart auth guard, create & full replace, live totals, 0 merchant key, 0 /carts calls",
+      "passed": true,
+      "detail": {
+        "redirectedAnon": true,
+        "createdUrl": "http://127.0.0.1:5173/admin/agent-cart?cart=cart_5471a656dcc147e09078de768b116f73",
+        "noDirectAcp": true,
+        "requestCount": 6
+      }
+    },
+    {
+      "id": "UI-AG027-ERROR-CLEAR-CANCEL",
+      "name": "Seller /admin/agent-cart 409 preserves cart, clear([]), cancel shows final snapshot & hides actions",
+      "passed": true,
+      "detail": {
+        "err409Text": "商品 1 不可售或库存不足",
+        "preservedTotal": true,
+        "saveBtnLeft": 0,
+        "pageErrors": []
+      }
+    },
+    {
+      "id": "UI-REG-S1-ADMIN-CONFIG",
+      "name": "Stage 1 regression /admin/agent-config shows Stage 2, carts endpoint, lastProbe OK, 0 key leak",
+      "passed": true,
+      "detail": {
+        "hasStage2": true,
+        "hasCarts": true,
+        "hasLastProbe": true,
+        "pageErrors": []
+      }
+    }
+  ]
+}

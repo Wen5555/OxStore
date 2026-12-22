@@ -50,3 +50,20 @@ mvn -B -ntp -f backend/pom.xml test -Dtest=AgentCheckoutIntegrationTest
 ```
 
 `AgentCheckoutIntegrationTest` 共 9 用例：权威快照与库存不变、全量替换与 buyer 合并、非法请求保留原会话、商品错误码与行下标、404、终态 405、幂等重放/冲突、鉴权/版本/幂等头、商户隔离。R2 仍按 AG-053、AG-062 独立验收。
+
+## 买家页面的只读接口（AG-028，2026-12-22 确认的访问方案）
+
+`GET /api/checkout-previews/{id}`：公开、只读、`Cache-Control: no-store`，Web 包装 `{code:0,message,data}`。
+
+```json
+{"id":"cs_…","status":"in_progress","currency":"CNY",
+ "line_items":[{"id":"1","name":"…","quantity":2,"unit_price":1250,"line_total":2500}],
+ "totals":[{"label":"subtotal","amount":2500}]}
+```
+
+- 金额是整数“分”，数量是整数（与 ACP 一致，不是字符串）。`status` 为 `in_progress`、`completed`、`canceled`。
+- 不返回买家资料、地址、订单号和 ACP 链接；会话不存在或属于其他商户返回 404 `SESSION_NOT_FOUND`。
+- 页面只查看和轮询。修改、完成、取消只能走 ACP 接口（需商户密钥），浏览器不做。
+- `completed` 时页面引导买家登录查看订单，订单权限走现有的本人校验。
+- 会话响应的 `links` 增加 `{"rel":"continue","href":"<公网地址>/agent/checkout/{id}"}`，即页面地址（页面随 AG-028 合并后可用）。
+- 拿到链接的人能看到买了什么和价格；会话编号为随机 UUID。
