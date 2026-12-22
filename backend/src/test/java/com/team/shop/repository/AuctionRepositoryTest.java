@@ -46,7 +46,7 @@ class AuctionRepositoryTest {
     private int sequence;
 
     private Customer customer(String name) {
-        Customer c = new Customer(name, "hash", "13800000000", null, START);
+        Customer c = new Customer(name, "hash", "10000000000", null, START);
         em.persist(c);
         return c;
     }

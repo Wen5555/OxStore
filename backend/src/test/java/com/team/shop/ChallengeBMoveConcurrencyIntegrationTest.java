@@ -77,7 +77,7 @@ class ChallengeBMoveConcurrencyIntegrationTest {
 
     private Customer buyer() {
         return customers.saveAndFlush(new Customer("move-" + UUID.randomUUID(), "hash",
-                "13800000000", null, BusinessTime.now()));
+                "10000000000", null, BusinessTime.now()));
     }
     private Product product() {
         var category = categories.findAll().stream().filter(c -> !c.isRoot()).findFirst().orElseThrow();

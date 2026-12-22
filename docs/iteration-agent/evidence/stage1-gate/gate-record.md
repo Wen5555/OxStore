@@ -74,3 +74,17 @@
 - [x] ~~**关闭项 2（`E-03` Docker/Nginx 路由与重启/备份恢复演练）**：已由 CI `docker-check`（42/42）及 R5 真实镜像演练证据（`ag-018`/`ag-019`）补齐。~~
 - [x] ~~**关闭项 3（`E-01` 线上带密钥独立复跑 `check_agent_public.py`）**：R2 已于 `2026-12-22 15:54:48 CST (UTC+8)` 独立复跑 `--expect-stage 1`，退出码 `0`、16/16 PASS，脱敏证据见 [`json/g1-public-stage1-probe.json`](./json/g1-public-stage1-probe.json)。~~
 - [x] ~~**关闭项 4（`E-02` 课程平台 `merchant.html` 阶段 1 登记与「测试连接」）**：已完成平台登记、feed/鉴权测试连接通过并提示「接入成功」，脱敏截图见 [`screenshots/e02-platform-stage1-connect.jpg`](./screenshots/e02-platform-stage1-connect.jpg)（未另附商品同步视图，以本截图中的 feed 通过结果与接入成功为准；`carts`/`checkout_sessions` 400 为阶段 1 预期行为）。~~
+
+---
+
+## 六、配置经理更正（R5，2026-12-22）
+
+本节更正上文及 [`AG049-acceptance-report.md`](./AG049-acceptance-report.md) 中的同一表述。R2 的记录正文保留不改，`G1 / AG-060` 的 `PASS` 结论不变。
+
+1. **`carts` / `checkout_sessions` 返回 400 的原因。** 上文写作“线上 `AGENT_RELEASE_STAGE=1`（阶段 2/3 未开放）所致、属预期”，该原因不成立：发布阶段只决定发现文档公布哪些端点（`AgentDiscoveryController`），后端没有按发布阶段拒绝 `/carts` 请求的逻辑。
+   - 同日 17:23（公网已切到阶段 2）平台测试的 `POST /carts`、`POST /checkout_sessions` 仍返回 400，响应 159 字节，与本服务“`Idempotency-Key` 缺失或不是 UUID v4”的错误响应一致（缺 `API-Version` 时为 127 字节）。按检查顺序，鉴权与版本头此时已通过。
+   - 阶段 1 接入时那次请求的日志未单独核对。现有日志不记录请求头，分不清平台是没带该头还是格式不对。
+   - 课程《接入协议》第 0 节要求所有 `POST` 携带 UUID v4 `Idempotency-Key`，本组的拒绝行为保持不变。
+   - `checkout_sessions` 属阶段 3，尚未实现；即使请求头齐全也返回 404。
+   - 平台购物车测试未通过一事仍待处理（向助教确认测试请求携带的请求头），不能以“发布阶段未开放”结案。
+2. **“0 真实订单、0 库存扣减”** 未附数据库前后查询结果（`PB-AG01-AC4-POS` 步骤 3 要求核对 SQL 快照），不视为已由数据库验证。

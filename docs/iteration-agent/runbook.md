@@ -1,6 +1,6 @@
 # Agent+ 运维手册：数据库升级、公网探测、回滚（AG-019 / AG-020）
 
-> 范围：把已在线的挑战 C 数据库升到 Agent+ 结构（V10 商品目录、V11 幂等回执与结算会话、V12 Agent 订单契约 A、V13 ACP 购物车），
+> 范围：把已在线的挑战 C 数据库升到 Agent+ 结构（V10 商品目录、V11 幂等回执与结算会话、V12 Agent 订单契约 A、V13 ACP 购物车、V14 手机号归属与验证码），
 > 以及升级后的公网核对。不含密钥、口令。阶段 2 的购物车表（V13）在阶段 1 门禁通过前不要升到线上：阶段 1 升级用 `--through V12`。
 
 ## 1. 升级工具
@@ -8,26 +8,26 @@
 `scripts/migrate_agent.py`：按“先备份再改”升级 **一个明确指定的** Docker MySQL 库。
 
 ```bash
-python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名> --backup-dir <备份目录> [--through V12|V13] [--check-only]
+python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名> --backup-dir <备份目录> [--through V12|V13|V14] [--check-only]
 ```
 
-`--through V12` 在 V12 停下（阶段 1 的线上升级用它，购物车表不会被创建）；默认升到最新（V13）。库已经是 V13 时再用 `--through V12` 会拒绝，
-工具不降级。库所处阶段：`challenge_c`（待升级）、`agent_partial`（被打断的一次升级，重跑即可）、`agent_v12`（V10～V12 完整）、`agent_cart`（V13 也完整）。
+`--through V12` 在 V12 停下（阶段 1 的线上升级用它，购物车表不会被创建）；默认升到最新（V14，详见 [migrations.md](migrations.md)；新后端依赖它）。库已经高于 `--through` 时会拒绝，
+工具不降级。库所处阶段：`challenge_c`（待升级）、`agent_partial`（被打断的一次升级，重跑即可）、`agent_v12`（V10～V12 完整）、`agent_cart`（V13 也完整）、`agent_phone`（V14 也完整）。
 
 做的事（第 4 步之前不改任何数据）：
 
 1. 识别库的阶段；比挑战 C 更旧的库拒绝并提示先跑 `migrate_challenge_c.py`；不认识的结构拒绝。
 2. 对“必须保留的数据”按**升级前已有的列**取每表行数和 SHA-256。
 3. 写非空备份，并把备份恢复进临时库、核对摘要一致后删除临时库。
-4. 依次执行 V10 → V11 → V12 → V13，到 `--through` 为止（均可重复执行；DDL 会隐式提交，失败不会自动回滚，按提示恢复备份）。
+4. 依次执行 V10 → V11 → V12 → V13 → V14，到 `--through` 为止（均可重复执行；DDL 会隐式提交，失败不会自动回滚，按提示恢复备份）。
 5. 核对：旧数据逐字节不变；各合同版本订单数、各状态订单数不变；每个商品都有唯一 SKU/SPU；Agent 表为空；
    **升级后的结构（列、索引、CHECK、外键、触发器）与用 `schema.sql` 新建的库完全一致**（只在升到最新版本时比较，
    因为 `schema.sql` 描述的是最新结构；停在 V12 时报告 `schema_equals_fresh_install: null`）。
 
 有其他连接时拒绝执行：先停后端（所有写入），再升级。`--check-only` 只分类、不改任何东西。
 
-验证：`python scripts/verify_agent_migration.py`（需要 Docker；在一次性 MySQL 8.0.46 容器里造挑战 C 库，先 `--through V12` 再升 V13，
-另一个库一步到最新，23 项检查）。`verify_agent_v10/v11/v12/v13_database.py` 在 MySQL 8.0.46 上分别 24/24、56/56、47/47、55/55。
+验证：`python scripts/verify_agent_migration.py`（需要 Docker；在一次性 MySQL 8.0.46 容器里造挑战 C 库，先 `--through V12` 再升到最新，
+另一个库一步到最新，另查 V14 冲突清单）。`verify_agent_v10/v11/v12/v13_database.py` 在 MySQL 8.0.46 上分别 24/24、56/56、47/47、55/55。
 
 ## 2. 升级步骤（以阿里云演示站为例）
 

@@ -15,8 +15,10 @@ CREATE TABLE customer (
     phone VARCHAR(20) NOT NULL,
     location VARCHAR(200) NULL,
     registered_at DATETIME(6) NOT NULL,
+    phone_normalized VARCHAR(11) NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_customer_username (username),
+    UNIQUE KEY uk_customer_phone_normalized (phone_normalized),
     KEY idx_customer_registered (registered_at, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -1253,3 +1255,38 @@ BEGIN
   END IF;
 END//
 DELIMITER ;
+
+-- Phone identity (AG-016, V14). See db/migrations/V14__agent_phone_identity.sql for the rules.
+CREATE TABLE phone_identity_lock (
+    phone_normalized VARCHAR(11) NOT NULL,
+    PRIMARY KEY (phone_normalized)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE customer_phone_conflict (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    phone_normalized VARCHAR(11) NOT NULL,
+    customer_id BIGINT NOT NULL,
+    reason VARCHAR(20) NOT NULL,
+    detected_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    resolved_at DATETIME(6) NULL,
+    resolution_note VARCHAR(500) NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_customer_phone_conflict (phone_normalized, customer_id),
+    KEY idx_customer_phone_conflict_customer (customer_id),
+    CONSTRAINT fk_customer_phone_conflict_customer FOREIGN KEY (customer_id) REFERENCES customer (id),
+    CONSTRAINT chk_customer_phone_conflict_reason CHECK (reason IN ('DUPLICATE_PHONE', 'USERNAME_TAKEN'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE phone_verification_code (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    phone_normalized VARCHAR(11) NOT NULL,
+    code_hash VARCHAR(100) NOT NULL,
+    created_at DATETIME(6) NOT NULL,
+    expires_at DATETIME(6) NOT NULL,
+    failed_attempts INT NOT NULL DEFAULT 0,
+    consumed_at DATETIME(6) NULL,
+    PRIMARY KEY (id),
+    KEY idx_phone_verification_code_latest (phone_normalized, id),
+    CONSTRAINT chk_phone_verification_code_attempts CHECK (failed_attempts >= 0),
+    CONSTRAINT chk_phone_verification_code_window CHECK (expires_at > created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

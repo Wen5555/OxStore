@@ -13,6 +13,7 @@ import com.team.shop.security.JwtUtil;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 
@@ -22,14 +23,18 @@ public class CustomerAuthServiceImpl implements CustomerAuthService {
     private final PasswordEncoder encoder;
     private final JwtUtil jwt;
 
-    public CustomerAuthServiceImpl(CustomerRepository customers, PasswordEncoder encoder, JwtUtil jwt) {
+    private final PhoneIdentityService phones;
+
+    public CustomerAuthServiceImpl(CustomerRepository customers, PasswordEncoder encoder, JwtUtil jwt,
+                                   PhoneIdentityService phones) {
+        this.phones = phones;
         this.customers = customers;
         this.encoder = encoder;
         this.jwt = jwt;
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public CustomerResponse register(String username, String password, String phone, String location) {
         if (username == null || username.isBlank() || password == null || password.length() < 8
                 || phone == null || phone.isBlank()) {
@@ -38,6 +43,7 @@ public class CustomerAuthServiceImpl implements CustomerAuthService {
         if (customers.existsByUsername(username)) {
             throw new DuplicateUsernameException("用户名已存在");
         }
+        phones.checkRegistration(username.trim(), phone.trim());
         Customer customer = new Customer(username.trim(), encoder.encode(password), phone.trim(),
                 location == null || location.isBlank() ? null : location.trim(), BusinessTime.now());
         try {

@@ -74,6 +74,67 @@ def tool(container, database, *extra, backup_dir):
     return done.returncode, data, done.stderr.decode("utf-8", errors="replace")
 
 
+# Accounts as they can exist before V14: id, username, phone. The expected owner of each number follows MobilePhones.
+PHONE_SEED = """
+INSERT INTO customer(id,username,password_hash,phone,registered_at) VALUES
+ (2,'alone','x','13800000002',NOW(6)),
+ (3,'dup-spaced','x','138 0000-0003',NOW(6)),
+ (4,'dup-prefixed','x','+8613800000003',NOW(6)),
+ (5,'landline','x','0571-88888888',NOW(6)),
+ (6,'13800000006','x','13800000007',NOW(6)),
+ (7,'holder','x','13800000008',NOW(6)),
+ (8,'13800000008','x','none',NOW(6)),
+ (9,'tabbed','x','86\\t13800000009',NOW(6)),
+ (10,'not-mobile','x','12800000000',NOW(6)),
+ (11,'13800000011','x','008613800000011',NOW(6));
+"""
+ASSIGNED = ("SELECT GROUP_CONCAT(CONCAT(id,':',phone_normalized) ORDER BY id) FROM customer "
+            "WHERE phone_normalized IS NOT NULL")
+CONFLICTS = ("SELECT GROUP_CONCAT(CONCAT(phone_normalized,':',customer_id,':',reason) "
+             "ORDER BY phone_normalized,customer_id) FROM customer_phone_conflict")
+EXPECTED_ASSIGNED = "1:13800000001,2:13800000002,6:13800000007,9:13800000009,11:13800000011"
+EXPECTED_CONFLICTS = ("13800000003:3:DUPLICATE_PHONE,13800000003:4:DUPLICATE_PHONE,13800000006:6:USERNAME_TAKEN,"
+                      "13800000008:7:USERNAME_TAKEN,13800000008:8:USERNAME_TAKEN")
+
+
+def phone_identity_checks(run, container, load_baseline, backups):
+    load_baseline("phones")
+    mysql(container, "phones", PHONE_SEED)
+    before = mysql(container, "phones", "SELECT id,username,phone FROM customer ORDER BY id")
+    code, data, err = tool(container, "phones", "--through", "V13", backup_dir=backups)
+    run.check("phones: upgrade through V13 first", code == 0 and data.get("phase_after") == "agent_cart", err or data)
+    # an interrupted V14: the column exists, the tables do not
+    mysql(container, "phones", "ALTER TABLE customer ADD COLUMN phone_normalized VARCHAR(11) NULL, "
+                               "ADD UNIQUE KEY uk_customer_phone_normalized (phone_normalized)")
+    code, data, err = tool(container, "phones", backup_dir=backups)
+    run.check("phones: an interrupted V14 is finished by running again and equals a fresh install",
+              code == 0 and data.get("applied") == ["V14"] and data.get("schema_equals_fresh_install") is True,
+              err or data.get("error") or data)
+    run.check("phones: the result reports counts, not numbers", data.get("phone_identity") == {
+        "unresolved_conflict_numbers": 3, "accounts_in_conflict": 5, "accounts_with_assigned_number": 5}
+        and "13800000003" not in json.dumps(data), data.get("phone_identity"))
+    run.check("phones: only unquestioned numbers are assigned", mysql(container, "phones", ASSIGNED) == EXPECTED_ASSIGNED,
+              mysql(container, "phones", ASSIGNED))
+    run.check("phones: every side of each conflict is listed", mysql(container, "phones", CONFLICTS) == EXPECTED_CONFLICTS,
+              mysql(container, "phones", CONFLICTS))
+    run.check("phones: no existing account value changed",
+              mysql(container, "phones", "SELECT id,username,phone FROM customer ORDER BY id") == before)
+
+    mysql(container, "phones", "UPDATE customer SET phone_normalized='13800000003' WHERE id=3;"
+                               "UPDATE customer_phone_conflict SET resolved_at=NOW(6), resolution_note='checked' "
+                               "WHERE phone_normalized='13800000003'")
+    code, data, err = tool(container, "phones", backup_dir=backups)
+    run.check("phones: repeating keeps a person's decision and adds nothing",
+              code == 0 and mysql(container, "phones", CONFLICTS) == EXPECTED_CONFLICTS
+              and mysql(container, "phones", "SELECT COUNT(*) FROM customer_phone_conflict WHERE resolved_at IS NULL") == "3"
+              and mysql(container, "phones", "SELECT phone_normalized FROM customer WHERE id=3") == "13800000003",
+              err or data.get("error") or mysql(container, "phones", CONFLICTS))
+    duplicate = sh("docker", "exec", "-i", container, "sh", "-c",
+                   'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot phones',
+                   stdin=b"UPDATE customer SET phone_normalized='13800000003' WHERE id=4;", check=False)
+    run.check("phones: the number unique key is live", duplicate.returncode != 0 and b"1062" in duplicate.stderr)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--c-ref", default="8ad0137")
@@ -112,8 +173,8 @@ def main():
             mysql(container, database, SEED)
 
         code, data, err = tool(container, "shop", "--check-only", backup_dir=backups)
-        run.check("check-only: challenge_c, plan V10..V13 by default, nothing changed",
-                  code == 0 and data.get("phase") == "challenge_c" and data.get("plan") == ["V10", "V11", "V12", "V13"]
+        run.check("check-only: challenge_c, plan V10..V14 by default, nothing changed",
+                  code == 0 and data.get("phase") == "challenge_c" and data.get("plan") == ["V10", "V11", "V12", "V13", "V14"]
                   and data.get("changes_made") is False and data.get("products") == 4, err or data)
         run.check("check-only changed nothing", mysql(container, "shop", "SHOW TABLES LIKE 'agent_%'") == "")
 
@@ -123,7 +184,7 @@ def main():
                   and data.get("phase_after") == "agent_v12", err or data.get("error") or data)
         run.check("backup is non-empty and was proven restorable", data.get("restore_check", {}).get("digests_equal") is True
                   and data.get("backup_bytes", 0) > 1000 and Path(data.get("backup", "x")).is_file(), data.get("restore_check"))
-        run.check("a V12 stop does not claim equality with the (V13) schema.sql", data.get("schema_equals_fresh_install") is None)
+        run.check("a V12 stop does not claim equality with the (V14) schema.sql", data.get("schema_equals_fresh_install") is None)
         run.check("the stage-2 cart tables do not exist yet", mysql(container, "shop", "SHOW TABLES LIKE 'agent_cart%'") == "")
         run.check("orders keep their contract versions (B,B,C)", data.get("contract_profile_after") == {"B": "2", "C": "1"}
                   and data.get("contract_profile_before") == {"B": "2", "C": "1"}, data.get("contract_profile_after"))
@@ -142,21 +203,21 @@ def main():
         run.check("after a V12 stop: phase agent_v12, nothing left to do with --through V12",
                   code == 0 and data.get("phase") == "agent_v12" and data.get("plan") == [], err or data)
         code, data, err = tool(container, "shop", "--check-only", backup_dir=backups)
-        run.check("by default the next step is only V13", code == 0 and data.get("phase") == "agent_v12" and data.get("plan") == ["V13"], err or data)
+        run.check("by default the next steps are V13 and V14", code == 0 and data.get("phase") == "agent_v12" and data.get("plan") == ["V13", "V14"], err or data)
 
         # stage 2: V13 on top
         code, data, err = tool(container, "shop", backup_dir=backups)
-        run.check("upgrade to the latest applies only V13", code == 0 and data.get("applied") == ["V13"]
-                  and data.get("phase_after") == "agent_cart", err or data.get("error") or data)
+        run.check("upgrade to the latest applies only V13 and V14", code == 0 and data.get("applied") == ["V13", "V14"]
+                  and data.get("phase_after") == "agent_phone", err or data.get("error") or data)
         run.check("upgraded schema equals a fresh install", data.get("schema_equals_fresh_install") is True, data.get("schema_differences"))
         run.check("cart tables exist, are empty and have their six triggers",
                   mysql(container, "shop", "SELECT (SELECT COUNT(*) FROM agent_cart)+(SELECT COUNT(*) FROM agent_cart_item), "
                                            "(SELECT COUNT(DISTINCT trigger_name) FROM information_schema.triggers WHERE trigger_schema=DATABASE() "
                                            "AND trigger_name LIKE 'trg_agent_cart%')") == "0\t6")
         code, data, err = tool(container, "shop", "--check-only", backup_dir=backups)
-        run.check("afterwards the database classifies as agent_cart", code == 0 and data.get("phase") == "agent_cart" and data.get("plan") == ["V13"], err or data)
+        run.check("afterwards the database classifies as agent_phone", code == 0 and data.get("phase") == "agent_phone" and data.get("plan") == ["V14"], err or data)
         code, data, err = tool(container, "shop", backup_dir=backups)
-        run.check("a second run is repeatable and changes nothing", code == 0 and data.get("phase_after") == "agent_cart"
+        run.check("a second run is repeatable and changes nothing", code == 0 and data.get("phase_after") == "agent_phone"
                   and data.get("schema_equals_fresh_install") is True and data.get("products_after") == 4, err or data.get("error"))
         code, data, err = tool(container, "shop", "--through", "V12", backup_dir=backups)
         run.check("going back to --through V12 on a V13 database is refused", code != 0 and "never downgrades" in err, err[-200:])
@@ -164,9 +225,9 @@ def main():
         # a challenge-C database straight to the latest version
         load_baseline("direct")
         code, data, err = tool(container, "direct", backup_dir=backups)
-        run.check("challenge C -> latest in one run applies V10..V13 and equals a fresh install",
-                  code == 0 and data.get("applied") == ["V10", "V11", "V12", "V13"] and data.get("schema_equals_fresh_install") is True
-                  and data.get("phase_after") == "agent_cart", err or data.get("error") or data)
+        run.check("challenge C -> latest in one run applies V10..V14 and equals a fresh install",
+                  code == 0 and data.get("applied") == ["V10", "V11", "V12", "V13", "V14"] and data.get("schema_equals_fresh_install") is True
+                  and data.get("phase_after") == "agent_phone", err or data.get("error") or data)
 
         # Agent tables must really enforce their rules after an upgrade, not only exist.
         bad = sh("docker", "exec", "-i", container, "sh", "-c", 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot shop',
@@ -177,6 +238,8 @@ def main():
                               b"UPDATE agent_cart SET status='CANCELED', canceled_at=NOW(6) WHERE public_id='cart_a';"
                               b"UPDATE agent_cart SET expires_at=NOW(6) WHERE public_id='cart_a';"), check=False)
         run.check("a cancelled cart is frozen after the upgrade (trigger live)", cancelled.returncode != 0 and b"1644" in cancelled.stderr)
+
+        phone_identity_checks(run, container, load_baseline, backups)
 
         mysql(container, None, "CREATE DATABASE odd CHARACTER SET utf8mb4; CREATE TABLE odd.t (a INT)")
         code, data, err = tool(container, "odd", backup_dir=backups)
