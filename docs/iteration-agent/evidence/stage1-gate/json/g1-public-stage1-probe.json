@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "executor": "R2 (YanPeng240607)",
+    "executed_at_utc8": "2026-12-22 15:55:32 CST (UTC+8)",
+    "executed_at_utc": "2026-12-22T07:55:32Z",
+    "upstream_repo": "https://github.com/Wen5555/OxStore.git",
+    "upstream_branch": "develop",
+    "upstream_commit_sha": "63f4e8286c21461945afd1e456f1815a8c38c847",
+    "script_path": "scripts/check_agent_public.py",
+    "command": "AGENT_MERCHANT_API_KEY=***REDACTED*** python3 scripts/check_agent_public.py --base-url https://oxstore.orionwen.cn --expect-stage 1",
+    "target_base_url": "https://oxstore.orionwen.cn",
+    "expect_stage": 1,
+    "insecure_flag": false,
+    "read_only_get_only": true,
+    "redacted": true
+  },
+  "script_execution": {
+    "exit_code": 0,
+    "passed_count": 16,
+    "failed_count": 0,
+    "skipped_count": 0,
+    "total_checks": 16,
+    "summary_line": "全部通过",
+    "checks": [
+      "PASS 入口为 https",
+      "PASS 发现文档无密钥 -> 401 JSON（已分流到后端）",
+      "PASS /carts 已分流到后端（JSON，不是前端页面）",
+      "PASS /checkout_sessions 已分流到后端（JSON，不是前端页面）",
+      "PASS 发现文档（带密钥）-> 200 JSON",
+      "PASS 协议名 acp 且支持 2026-11-19",
+      "PASS product_feed 为本入口下的 /api/agent/feed",
+      "PASS 所有已开放端点都在 PLATFORM_BASE_URL 之下",
+      "PASS 阶段 1：carts 未开放",
+      "PASS 阶段 1：checkout_sessions 未开放",
+      "PASS 阶段 1：merchant_agent 未开放",
+      "PASS 错误密钥 -> 401",
+      "PASS 缺 API-Version -> 400",
+      "PASS Feed（带密钥）-> 200 且含 products/total/page/size",
+      "PASS 图片地址为 https 且在入口之下",
+      "PASS 图片可公开读取（无需登录）"
+    ]
+  },
+  "tls_certificate": {
+    "verified_with_system_ca": true,
+    "tls_version": "TLSv1.3",
+    "subject": {
+      "commonName": "oxstore.orionwen.cn"
+    },
+    "issuer": {
+      "countryName": "US",
+      "organizationName": "Let's Encrypt",
+      "commonName": "YE2"
+    },
+    "notBefore": "Dec  1 14:35:45 2026 GMT",
+    "notAfter": "Mar  1 14:35:44 2027 GMT"
+  },
+  "sanitized_responses": {
+    "discovery_no_key": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "carts_no_key": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "checkout_sessions_no_key": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "discovery_with_key": {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "name": "OxStore Agent+ 商城",
+        "protocol": {
+          "supported_versions": [
+            "2026-11-19"
+          ],
+          "name": "acp"
+        },
+        "transports": [
+          "rest"
+        ],
+        "capabilities": {
+          "services": [
+            "product_feed"
+          ]
+        },
+        "endpoints": {
+          "product_feed": "https://oxstore.orionwen.cn/api/agent/feed",
+          "carts": "",
+          "checkout_sessions": "",
+          "merchant_agent": ""
+        }
+      }
+    },
+    "feed_wrong_key": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "feed_missing_api_version": {
+      "status": 400,
+      "content_type": "application/json;charset=UTF-8",
+      "body": {
+        "type": "invalid_request",
+        "code": "INVALID_PARAMS",
+        "message": "API-Version 必须为 2026-11-19",
+        "param": "$.headers.API-Version"
+      }
+    },
+    "feed_with_key_summary": {
+      "status": 200,
+      "content_type": "application/json",
+      "total": 13,
+      "page": 1,
+      "size": 5,
+      "returned_products_count": 5,
+      "first_product_sample": {
+        "id": "1",
+        "sku": "OX-00000001",
+        "name": "轻薄笔记本电脑 14 英寸",
+        "price": 429900,
+        "stock": 12,
+        "category": "电脑办公",
+        "description": "14 英寸 2.2K 屏，16GB 内存 + 512GB 固态，续航约 12 小时。",
+        "images": [
+          "https://oxstore.orionwen.cn/api/images/1ceb8346-ebb7-4656-88ae-6adba70e3eb7.png"
+        ],
+        "attributes": {},
+        "created_at": "2026-12-01T15:40:54Z",
+        "updated_at": "2026-12-01T15:40:54Z"
+      }
+    },
+    "first_image_probe": {
+      "url": "https://oxstore.orionwen.cn/api/images/1ceb8346-ebb7-4656-88ae-6adba70e3eb7.png",
+      "under_base_url": true,
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 1069
+    }
+  }
+}
