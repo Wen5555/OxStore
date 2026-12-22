@@ -48,6 +48,9 @@ shop:
     orphan-retention: ${AFTER_SALE_ORPHAN_RETENTION:PT24H}
   admin:
     initial-password: ${ADMIN_INITIAL_PASSWORD:}
+  # 手机号验证码登录：未接短信服务商。留空即关闭；填服务器本地目录后，验证码写入 <手机号>.txt 模拟收件
+  sms:
+    outbox-dir: ${SMS_OUTBOX_DIR:}
   jwt:
     secret: ${JWT_SECRET}
     # 令牌有效期（毫秒），默认 2 小时

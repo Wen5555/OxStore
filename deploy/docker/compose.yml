@@ -48,6 +48,8 @@ services:
       SHOP_CHALLENGE_C_JOBS_DELAY_MS: ${C_JOBS_DELAY_MS:-30000}
       SHOP_CHALLENGE_C_LOGISTICS_SIMULATOR_DELAY_MS: ${C_LOGISTICS_DELAY_MS:-30000}
       AFTER_SALE_ORPHAN_RETENTION: ${AFTER_SALE_ORPHAN_RETENTION:-PT24H}
+      # 手机号验证码登录的模拟短信收件目录（未接短信服务商）。留空即关闭该登录方式
+      SMS_OUTBOX_DIR: ${SMS_OUTBOX_DIR:-}
     depends_on:
       mysql:
         condition: service_healthy

@@ -55,4 +55,6 @@ public class Customer {
     public String getPhoneNormalized() { return phoneNormalized; }
     public String getLocation() { return location; }
     public LocalDateTime getRegisteredAt() { return registeredAt; }
+
+    public void changePassword(String passwordHash) { this.passwordHash = passwordHash; }
 }
