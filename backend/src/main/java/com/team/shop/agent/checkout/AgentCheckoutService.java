@@ -237,6 +237,18 @@ public class AgentCheckoutService {
         return error(405, "INVALID_PARAMS", "结算会话已取消，不能完成下单", "status");
     }
 
+    /**
+     * AG-011 取消结算：IN_PROGRESS → CANCELED，不扣库存、不建单；终态会话（completed/canceled）不可取消。
+     * 只锁会话行，无需触碰商品或顾客。
+     */
+    public CheckoutSession cancel(String merchant, String id) {
+        CheckoutSession session = sessions.findByMerchantIdAndPublicIdForUpdate(merchant, id)
+                .orElseThrow(() -> notFound());
+        if (session.getStatus().isTerminal()) throw notCancelable();
+        session.cancel(BusinessTime.now().truncatedTo(ChronoUnit.MICROS));
+        return sessions.saveAndFlush(session);
+    }
+
     /** The authoritative status snapshot returned to the platform. */
     public JsonNode response(CheckoutSession session) {
         ObjectNode result = json.createObjectNode();
@@ -357,6 +369,10 @@ public class AgentCheckoutService {
 
     private AgentProtocolException terminal() {
         return error(405, "INVALID_PARAMS", "结算会话已结束，不能再更新", "status");
+    }
+
+    private AgentProtocolException notCancelable() {
+        return error(405, "SESSION_NOT_CANCELABLE", "已终态结算会话不可取消", "status");
     }
 
     private AgentProtocolException invalid(String param, String message) {
