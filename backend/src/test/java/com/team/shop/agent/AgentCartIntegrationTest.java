@@ -6,6 +6,7 @@ import com.team.shop.agent.cart.AgentCartService;
 import com.team.shop.domain.BusinessTime;
 import com.team.shop.entity.*;
 import com.team.shop.repository.AgentCartItemRepository;
+import com.team.shop.repository.AgentCartRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +41,7 @@ class AgentCartIntegrationTest {
     @Autowired JdbcTemplate db;
     @Autowired TransactionTemplate tx;
     @Autowired AgentCartService service;
+    @Autowired AgentCartRepository cartRows;
     @SpyBean AgentCartItemRepository items;
     long first, second, custom, auction;
 
@@ -247,5 +249,31 @@ class AgentCartIntegrationTest {
         assertEquals(401,mvc.perform(get("/carts/"+id)).andReturn().getResponse().getStatus());
         call("POST","/carts/"+id+"/cancel",null,UUID.randomUUID().toString());
         assertEquals(404,mvc.perform(get("/api/cart-previews/"+id)).andReturn().getResponse().getStatus());
+    }
+
+    /** Anyone can reopen continue_url, so the preview must not wait for (or cause a wait on) the cart's write lock. */
+    @Test void previewAnswersWhileAWriterHoldsTheCartLock() throws Exception {
+        String id=create();
+        CountDownLatch locked=new CountDownLatch(1), release=new CountDownLatch(1);
+        ExecutorService pool=Executors.newFixedThreadPool(2);
+        try {
+            Future<?> writer=pool.submit(()->tx.executeWithoutResult(s->{
+                cartRows.findByMerchantIdAndPublicIdForUpdate("cart-test-merchant",id).orElseThrow();
+                locked.countDown();
+                try { release.await(30,TimeUnit.SECONDS); } catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
+            }));
+            assertTrue(locked.await(10,TimeUnit.SECONDS));
+            var preview=pool.submit(()->service.preview("cart-test-merchant",id)).get(5,TimeUnit.SECONDS);
+            assertEquals(id,preview.id());
+            release.countDown(); writer.get(10,TimeUnit.SECONDS);
+        } finally { release.countDown(); pool.shutdownNow(); }
+    }
+
+    /** A missing id or a mistyped path is a 404 for the caller, not a 500. */
+    @Test void unknownPathsAreNotServerErrors() throws Exception {
+        for(String path:List.of("/carts/","/carts/cart_x/nothing")) {
+            assertEquals(404,call("GET",path,null,null).getResponse().getStatus(),path);
+        }
+        assertEquals(404,mvc.perform(get("/api/cart-previews/")).andReturn().getResponse().getStatus());
     }
 }

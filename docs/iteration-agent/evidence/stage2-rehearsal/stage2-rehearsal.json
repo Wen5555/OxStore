@@ -1,0 +1,104 @@
+{
+  "old_version": "0.1.0-agent-stage1.1",
+  "new_version": "0.1.0-agent-stage2.0-rc",
+  "mysql": "8.0.46",
+  "started": "2026-12-22T11:42:59+08:00",
+  "finished": "2026-12-22T11:46:17+08:00",
+  "results": [
+    {
+      "check": "1.1 two products published through the API",
+      "ok": true,
+      "detail": "['1', '2']"
+    },
+    {
+      "check": "1.2 the database has no cart tables yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1.3 public probe passes at stage 1 (https rule aside)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "2.1 migrate_agent.py applies only V13, backup restorable, equals a fresh install",
+      "ok": true,
+      "detail": "{'database': 'shop', 'mysql_version': '8.0.46', 'phase_before': 'agent_v12', 'plan': ['V13'], 'through': 'V13', 'open_connections_ignored': 0, 'backup': 'C:\\\\Users\\\\Wen\\\\AppData\\\\Local\\\\Temp\\\\oxstage2-h8qrww2c\\\\backups\\\\shop-before-agent-20261222-114406-1f32aa2d.sql', 'backup_bytes': 99436, 'backup_sha256': 'b7cf5d26fd5b0e145c689898d3e402e8a116ac2ee05c5c563005353c2074c5c3', 'contract_profile_before': {}, 'products_before': 2, 'applied': ['V13'], 'restore_check': {'scratch_database_dropped': 'shop_restorecheck_59e6661f', 'digests_equal': True}, 'schema_equals_fresh_install': True, 'contract_profile_after': {}, 'products_after': 2, 'phase_after': 'agent_cart'}"
+    },
+    {
+      "check": "2.2 no business row changed",
+      "ok": true,
+      "detail": "{'shop_order': 0, 'order_item': 0, 'payment_attempt': 0, 'payment_success': 0, 'refund_record': 0, 'order_logistics': 0, 'after_sale_application': 0, 'customer': 0, 'product': 2, 'category': 16}"
+    },
+    {
+      "check": "3.1 public probe passes at stage 2, 18 checks (https rule aside)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "3.2 create through Nginx -> 201 with integer-cent totals",
+      "ok": true,
+      "detail": "201 {'id': 'cart_c8ff987fadfa47729448e0da418196a1', 'line_items': [{'id': 'li_0', 'item': {'id': '1', 'name': '演练商品（带图）', 'unit_amount': 8800}, 'quantity': 2, 'totals': [{'type': 'subtotal', 'amount': 17600}]}], 'buyer': {}, 'currency': 'CNY', 'totals': [{'type': 'subtotal', 'amount': 17600}, {'type': 'total', 'amount': 17600}], 'continue_url': 'http://127.0.0.1:18088/cart/cart_c8ff987fadfa47729448e0da418196a1', 'expires_at': '2026-12-23T03:45:19Z'}"
+    },
+    {
+      "check": "3.3 same Idempotency-Key replays the same cart",
+      "ok": true,
+      "detail": "201"
+    },
+    {
+      "check": "3.4 PUT replaces the whole list",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "3.5 public preview answers without any credential and carries no buyer",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "3.6 with the cart row locked on real MySQL the preview still answers at once (the platform GET waits)",
+      "ok": true,
+      "detail": "preview 0.0s, platform GET done at 7.1s"
+    },
+    {
+      "check": "3.7 cancel, then 404 CART_NOT_FOUND",
+      "ok": true,
+      "detail": "200 404"
+    },
+    {
+      "check": "3.8 stock, orders and the web cart are untouched",
+      "ok": true,
+      "detail": "{'shop_order': 0, 'order_item': 0, 'payment_attempt': 0, 'payment_success': 0, 'refund_record': 0, 'order_logistics': 0, 'after_sale_application': 0, 'customer': 0, 'product': 2, 'category': 16}"
+    },
+    {
+      "check": "3.9 seller status page: stage 2, checks pass, gateway self-check succeeds inside the container",
+      "ok": true,
+      "detail": "{'success': True, 'httpStatus': 200, 'checkedAt': '2026-12-22T03:45:37.985717543Z', 'message': '本机发现接口鉴权通过，返回的文档与上方一致'}"
+    },
+    {
+      "check": "4.1 the old stage 1 images run on the V13 database and pass the stage 1 probe",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "4.2 the old images can still write (a product is published)",
+      "ok": true,
+      "detail": "201"
+    },
+    {
+      "check": "5.1 discovery stops advertising carts",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "5.2 the cart routes themselves stay reachable at stage 1: the stage flag only controls what is advertised",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "6.1 the cart created before the rollback is still there",
+      "ok": true,
+      "detail": "200"
+    }
+  ]
+}

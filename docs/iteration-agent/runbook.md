@@ -82,3 +82,7 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
 
 并发：服务端对一辆车的替换、取消先 `SELECT … FOR UPDATE` 锁这一行（锁顺序：幂等回执 → 购物车/结算会话 → 手机号/顾客 → 商品按编号升序）；
 锁住一辆车不阻塞其他车（`verify_agent_v13_database.py` 用 `NOWAIT` 验证）。查询走唯一索引（同脚本用 `EXPLAIN` 验证）。
+
+## 阶段 2 部署（V12 → V13，AGENT_RELEASE_STAGE=2）
+
+前提：G1 正式关闭且 AG-052 通过，部署另行授权（见 `evidence/stage1-gate/G1-unlock-decision.md` 第 1 条）。步骤、回退方法和本地演练结果（19/19）见 [evidence/stage2-rehearsal/README.md](evidence/stage2-rehearsal/README.md)。过期购物车不需要定时清理任务。

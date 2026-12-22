@@ -17,7 +17,7 @@ import check_agent_public as probe_module  # noqa: E402
 KEY = "stub-key-123"
 
 
-def make_handler(spa_fallback, base):
+def make_handler(spa_fallback, base, stage=1, carts_status=404):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -34,6 +34,13 @@ def make_handler(spa_fallback, base):
             path = self.path.split("?")[0]
             if path.startswith("/images/"):
                 return self.send(200, "image/png", b"\x89PNG")
+            if path.startswith("/api/cart-previews/"):
+                return self.send(404, "application/json", {"code": 404, "message": "nf"})
+            if path.startswith("/carts/"):
+                if self.headers.get("Authorization") != "Bearer " + KEY:
+                    return self.send(401, "application/json", {"code": "UNAUTHORIZED"})
+                code = "CART_NOT_FOUND" if carts_status == 404 else "INTERNAL_ERROR"
+                return self.send(carts_status, "application/json", {"code": code})
             routed = path in ("/.well-known/acp.json", "/api/agent/feed", "/carts", "/checkout_sessions")
             if routed and spa_fallback and path in ("/.well-known/acp.json", "/carts", "/checkout_sessions"):
                 return self.send(200, "text/html", b"<html>spa</html>")  # what a missing Nginx location looks like
@@ -46,7 +53,8 @@ def make_handler(spa_fallback, base):
             if path == "/.well-known/acp.json":
                 return self.send(200, "application/json", {
                     "protocol": {"name": "acp", "supported_versions": ["2026-11-19"]},
-                    "endpoints": {"product_feed": base() + "/api/agent/feed", "carts": "", "checkout_sessions": ""}})
+                    "endpoints": {"product_feed": base() + "/api/agent/feed",
+                                  "carts": base() + "/carts" if stage >= 2 else "", "checkout_sessions": ""}})
             if path == "/api/agent/feed":
                 return self.send(200, "application/json", {
                     "products": [{"id": "1", "images": [base() + "/images/a.png"]}], "total": 1, "page": 1, "size": 5})
@@ -55,9 +63,9 @@ def make_handler(spa_fallback, base):
 
 
 @contextlib.contextmanager
-def stub(spa_fallback=False):
+def stub(spa_fallback=False, stage=1, carts_status=404):
     holder = {}
-    server = HTTPServer(("127.0.0.1", 0), make_handler(spa_fallback, lambda: holder["base"]))
+    server = HTTPServer(("127.0.0.1", 0), make_handler(spa_fallback, lambda: holder["base"], stage, carts_status))
     holder["base"] = f"http://127.0.0.1:{server.server_address[1]}"
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -68,8 +76,8 @@ def stub(spa_fallback=False):
         server.server_close()
 
 
-def run_probe(base, key=KEY):
-    p = probe_module.Probe(base, key)
+def run_probe(base, key=KEY, expect_stage=None):
+    p = probe_module.Probe(base, key, expect_stage=expect_stage)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         p.run()
@@ -102,6 +110,25 @@ class ProbeTest(unittest.TestCase):
             failures, out = run_probe(base, key="wrong")
         self.assertIn("FAIL 发现文档（带密钥）", out)
         self.assertGreaterEqual(failures, 2)
+
+    def test_stage_two_checks_the_cart_routes(self):
+        with stub(stage=2) as base:
+            failures, out = run_probe(base, expect_stage=2)
+        self.assertEqual(1, failures, out)  # only the https rule
+        self.assertIn("PASS 不存在的购物车 -> 404 CART_NOT_FOUND", out)
+
+    def test_stage_two_with_missing_cart_tables_is_reported(self):
+        with stub(stage=2, carts_status=500) as base:
+            _, out = run_probe(base, expect_stage=2)
+        self.assertIn("FAIL 不存在的购物车", out)
+
+    def test_wrong_release_stage_is_reported_in_both_directions(self):
+        with stub(stage=1) as base:
+            _, out = run_probe(base, expect_stage=2)
+        self.assertIn("FAIL 阶段 2：carts 已开放", out)
+        with stub(stage=2) as base:
+            _, out = run_probe(base, expect_stage=1)
+        self.assertIn("FAIL 阶段 1：carts 未开放", out)
 
     def test_usage_error_without_key_or_url(self):
         saved = dict(os.environ)
