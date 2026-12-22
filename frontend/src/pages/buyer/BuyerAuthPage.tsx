@@ -153,7 +153,7 @@ export default function BuyerAuthPage({ registration = false }: { registration?:
             items={[
               {
                 key: 'password',
-                label: '用户名密码',
+                label: '账号登录',
                 children: (
                   <Form layout="vertical" onFinish={onFinish}>
                     <Form.Item label="用户名" name="username" rules={[{ required: true, whitespace: true, message: '请输入用户名' }]}>
@@ -168,7 +168,7 @@ export default function BuyerAuthPage({ registration = false }: { registration?:
               },
               {
                 key: 'phone',
-                label: '手机号验证码',
+                label: '手机号登录',
                 children: (
                   <Form form={phoneForm} layout="vertical" onFinish={onPhoneLogin}>
                     <Form.Item label="手机号" name="phone" rules={[{ required: true, whitespace: true, message: '请输入手机号' }, { pattern: /^1[3-9]\d{9}$/, message: '请输入有效的 11 位手机号' }]}>
