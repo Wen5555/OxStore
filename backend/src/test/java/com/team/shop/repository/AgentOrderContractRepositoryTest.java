@@ -49,7 +49,7 @@ class AgentOrderContractRepositoryTest {
     private int sequence;
 
     private Customer customer() {
-        Customer c = new Customer("buyer" + (++sequence), "hash", "13800000000", null, T0);
+        Customer c = new Customer("buyer" + (++sequence), "hash", "10000000000", null, T0);
         em.persist(c);
         return c;
     }

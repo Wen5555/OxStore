@@ -1,5 +1,6 @@
 package com.team.shop.entity;
 
+import com.team.shop.domain.MobilePhones;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -25,6 +26,10 @@ public class Customer {
     @Column(nullable = false, length = 20)
     private String phone;
 
+    /** The mobile number this account owns (11 digits), unique; null when it owns none (see MobilePhones). */
+    @Column(name = "phone_normalized", unique = true, length = 11)
+    private String phoneNormalized;
+
     @Column(length = 200)
     private String location;
 
@@ -38,6 +43,7 @@ public class Customer {
         this.username = username;
         this.passwordHash = passwordHash;
         this.phone = phone;
+        this.phoneNormalized = MobilePhones.normalize(phone);
         this.location = location;
         this.registeredAt = registeredAt;
     }
@@ -46,6 +52,7 @@ public class Customer {
     public String getUsername() { return username; }
     public String getPasswordHash() { return passwordHash; }
     public String getPhone() { return phone; }
+    public String getPhoneNormalized() { return phoneNormalized; }
     public String getLocation() { return location; }
     public LocalDateTime getRegisteredAt() { return registeredAt; }
 }
