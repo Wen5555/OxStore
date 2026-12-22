@@ -213,6 +213,18 @@ class PhoneIdentityIntegrationTest {
         assertFalse(codes.consume(number, second));
     }
 
+    @Test void aNumberGetsTwentyCodesADay() {
+        String number = number();
+        for (int i = 0; i < 20; i++) {
+            codes.issue(number);
+            age(number, 2);
+        }
+        ApiBusinessException spent = assertThrows(ApiBusinessException.class, () -> codes.issue(number));
+        assertEquals(42902, spent.getCode());
+        age(number, 24 * 60);
+        codes.issue(number);
+    }
+
     /** Moves the stored codes of a number into the past. */
     private void age(String number, int minutes) {
         db.query("select id, created_at, expires_at from phone_verification_code where phone_normalized=?", row -> {

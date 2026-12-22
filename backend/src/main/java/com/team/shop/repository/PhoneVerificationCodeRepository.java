@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface PhoneVerificationCodeRepository extends JpaRepository<PhoneVerificationCode, Long> {
     /** Only the newest code of a number is ever accepted. */
     Optional<PhoneVerificationCode> findFirstByPhoneNormalizedOrderByIdDesc(String phoneNormalized);
+
+    long countByPhoneNormalizedAndCreatedAtAfter(String phoneNormalized, java.time.LocalDateTime after);
 }
