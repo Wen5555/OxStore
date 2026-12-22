@@ -156,7 +156,7 @@ class BuyerPhoneWebApiIntegrationTest {
                 "{\"buyer\":{\"phone\":\"" + phone + "\"}}", 200);
         // ACP's order.id is the order number; the Web routes use the row id that the permalink carries
         String permalink = done.get("order").get("permalink_url").asText();
-        return permalink.replaceAll(".*/me/orders/(\\d+)/pay$", "$1");
+        return permalink.replaceAll(".*/orders/(\\d+)$", "$1");
     }
 
     private JsonNode acp(String path, String body, int status) throws Exception {
