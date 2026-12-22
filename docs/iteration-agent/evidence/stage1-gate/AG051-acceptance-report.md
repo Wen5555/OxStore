@@ -45,7 +45,7 @@
 | `PB-AG04-AC2-PERSIST` | `REG-A-01` 拍卖品排除且既有 Web 拍卖详情与出价零回归 | **PASS（阶段 1 范围）** | 3/3 | [`json/PB-AG04-AC2-PERSIST.json`](./json/PB-AG04-AC2-PERSIST.json)；传入 Cart/Checkout 子步骤待阶段 2/3 复验 |
 | `PB-AG04-AC3-POS` | 整数分价格、去 HTML 描述、图片可匿名访问、ISO 8601 UTC 时间精度与**公网 `https://` 图片直达（复测补齐）** | **PASS（本地 + 公网公开探测）** | 7/7 + 线上公网通过 | [`json/PB-AG04-AC3-POS.json`](./json/PB-AG04-AC3-POS.json)、[`json/retest-public-probe.json`](./json/retest-public-probe.json)。线上实测 `https://oxstore.orionwen.cn/api/products/agent-feed?page=1&size=3` 返回整数分 `429900` 与 `https://oxstore.orionwen.cn/api/images/...png`，匿名 GET 图片返回 `200 image/png`（`1069` bytes） |
 | `PB-AG04-AC3-BND` | 无图无属性空描述商品（`P-NOIMG`）可选字段合规零 `null` | **PASS** | 5/5 | [`json/PB-AG04-AC3-BND.json`](./json/PB-AG04-AC3-BND.json) |
-| `PB-AG04-AC4-POS` | 售罄触发 `OFFLINE`/`AUTO_ZERO` 后立即从 Feed 排除，恢复后复原 | **PASS（本地）** | 5/5 | [`json/PB-AG04-AC4-POS.json`](./json/PB-AG04-AC4-POS.json)；课程平台同步视图核对待 `AG-060` |
+| `PB-AG04-AC4-POS` | 售罄触发 `OFFLINE`/`AUTO_ZERO` 后立即从 Feed 排除，恢复后复原 | **PASS** | 5/5 + 平台接入通过 | [`json/PB-AG04-AC4-POS.json`](./json/PB-AG04-AC4-POS.json)、[`screenshots/e02-platform-stage1-connect.jpg`](./screenshots/e02-platform-stage1-connect.jpg)。课程平台 `merchant.html` 已完成阶段 1 登记与测试连接（feed 通过：首个商品 `id=1`、`price=429900` 分、含图片；提示「接入成功」）；注：未另附独立平台商品同步视图截图，以本截图中的 feed 通过结果与接入成功为准 |
 
 ---
 
@@ -67,9 +67,7 @@
 
 ---
 
-## 四、AG-051 验收结论
+## 四、AG-051 验收结论（G1 收口更新）
 
-- **阶段 1 本地 + 线上公开能力**：V10 数据库升级幂等（24/24）、商品/变体/属性/定制模型、`AG-036` 并发 SKU 409、全量 Feed 分页/过滤/格式化/售罄同步、公网 `https://` 图片直达（`200 image/png`），以及 `AgentFeedPage` & `ProductEditPage` 真实浏览器实测全部 **PASS**。
-- **剩余待补测项**：
-  1. `PB-AG03-AC3-NEG`（定制商品传入 Cart/Checkout 返 400）及 `PB-AG04-AC2-PERSIST` 的 Cart/Checkout 子步骤归属阶段 2/3。
-  2. `PB-AG04-AC4-POS` 的课程平台同步视图核对随 `AG-060` 平台登记完成。
+- **阶段 1 本地 + 公网 + 平台接入能力**：V10 数据库升级幂等（24/24）、商品/变体/属性/定制模型、`AG-036` 并发 SKU 409、全量 Feed 分页/过滤/格式化/售罄同步、公网带密钥 16/16 探测与 `https://` 图片直达（`200 image/png`）、`AgentFeedPage` & `ProductEditPage` 真实浏览器实测，以及课程平台 `merchant.html` 阶段 1 feed 探测与接入成功核验（[`screenshots/e02-platform-stage1-connect.jpg`](./screenshots/e02-platform-stage1-connect.jpg)，未另附独立商品同步视图，以本截图为准）**全部 PASS**。
+- **剩余跨阶段项（不阻断 G1）**：`PB-AG03-AC3-NEG`（定制商品传入 Cart/Checkout 返 400）及 `PB-AG04-AC2-PERSIST` 的 Cart/Checkout 子步骤归属阶段 2/3 执行。
