@@ -1,5 +1,6 @@
 """Backup-first upgrade of an explicitly selected Docker MySQL database from the challenge-C schema to the Agent+
-schema (V10 product catalog, V11 idempotency receipts + checkout sessions, V12 Agent order contract A, V13 ACP carts).
+schema (V10 product catalog, V11 idempotency receipts + checkout sessions, V12 Agent order contract A, V13 ACP carts,
+V14 one account per mobile number + login codes).
 
 Stage 2 (carts) stays behind the stage-1 gate: pass --through V12 to stop there. The default goes to the latest version.
 
@@ -11,16 +12,21 @@ before step 4:
      upgraded with migrate_challenge_c.py first);
   2. count the data that must survive (per-table row count + SHA-256 over the columns that exist today);
   3. write a non-empty backup and prove it restorable (load it into a scratch database, compare the digests, drop it);
-  4. apply V10 -> V11 -> V12 -> V13 up to --through (each script is repeatable; DDL commits implicitly, so a failure is never rolled back
+  4. apply V10 -> V11 -> V12 -> V13 -> V14 up to --through (each script is repeatable; DDL commits implicitly, so a failure is never rolled back
      automatically - restore the backup);
   5. verify: every pre-existing row is byte-identical on its old columns, orders keep their contract version and
      status, every product got a unique SKU/SPU, the Agent tables are empty, and (when going to the latest version)
      the upgraded schema has exactly the same columns, indexes, constraints and triggers as a database built from
      schema.sql.
 
-  challenge_c (or a repeated / interrupted run) -> V10, V11, V12 [, V13]     agent_v12 -> V13
+  challenge_c (or a repeated / interrupted run) -> V10, V11, V12 [, V13, V14]     agent_v12 -> V13 [, V14]
+  agent_cart -> V14
 
-  python scripts/migrate_agent.py --container <name> --database <db> [--through V12|V13] [--check-only]
+V14 assigns a mobile number to an account only when nothing is in question; numbers carried by several accounts, or taken
+as another account's username, are listed in customer_phone_conflict for a person to resolve (the result reports counts,
+never the numbers). The backend of the same release needs V14: upgrade the database before starting it.
+
+  python scripts/migrate_agent.py --container <name> --database <db> [--through V12|V13|V14] [--check-only]
 """
 from __future__ import annotations
 
@@ -38,13 +44,14 @@ from migrate_challenge_b import UpgradeFailed
 from migrate_challenge_c import C_COLUMNS, C_TABLES, ChallengeCUpgrade
 
 FILES = {"V10": "V10__agent_product_catalog.sql", "V11": "V11__agent_idempotency_checkout.sql",
-         "V12": "V12__agent_order_contract_a.sql", "V13": "V13__agent_cart.sql"}
-ORDER = ["V10", "V11", "V12", "V13"]
+         "V12": "V12__agent_order_contract_a.sql", "V13": "V13__agent_cart.sql", "V14": "V14__agent_phone_identity.sql"}
+ORDER = ["V10", "V11", "V12", "V13", "V14"]
 LATEST = ORDER[-1]
 V12_TABLES = C_TABLES | {"agent_idempotency_record", "agent_checkout_session"}
 CART_TABLES = {"agent_cart", "agent_cart_item"}
-AGENT_TABLES = V12_TABLES | CART_TABLES
-PHASE_OF = {"V12": "agent_v12", "V13": "agent_cart"}   # the phase a database is in once it is complete up to that version
+PHONE_TABLES = {"phone_identity_lock", "customer_phone_conflict", "phone_verification_code"}
+AGENT_TABLES = V12_TABLES | CART_TABLES | PHONE_TABLES
+PHASE_OF = {"V12": "agent_v12", "V13": "agent_cart", "V14": "agent_phone"}   # the phase a database is in once it is complete up to that version
 V10_COLUMNS = {"sku", "spu_code", "attributes_json", "requires_customization", "updated_at"}
 CHARSET_INTRODUCER = re.compile(r"_(?:latin1|utf8mb4|utf8mb3|utf8)(?=\\*')")
 SCHEMA_SQL = next(p for p in (ROOT / "backend/src/main/resources/db/schema.sql", ROOT / "database/schema.sql") if p.is_file())
@@ -76,7 +83,8 @@ class AgentUpgrade(ChallengeCUpgrade):
                                            f"WHERE table_schema=DATABASE() AND table_name='{table}'").splitlines()))
 
     def classify_agent(self):
-        """challenge_c | agent_partial (an interrupted run, repeatable) | agent_v12 (V10-V12 complete) | agent_cart (V13 too)."""
+        """challenge_c | agent_partial (an interrupted run, repeatable) | agent_v12 (V10-V12 complete) | agent_cart (V13 too)
+        | agent_phone (V14 too)."""
         tables = self.tables()
         if tables <= C_TABLES:
             phase_c = self.classify_c()
@@ -92,8 +100,10 @@ class AgentUpgrade(ChallengeCUpgrade):
                                                           "WHERE trigger_schema=DATABASE() AND trigger_name LIKE 'trg_agent_cart%'") == "6")
             if v12 and tables == V12_TABLES:
                 return "agent_v12"
-            if v12 and carts and tables == AGENT_TABLES:
+            if v12 and carts and tables == V12_TABLES | CART_TABLES:
                 return "agent_cart"
+            if v12 and carts and tables == AGENT_TABLES and "phone_normalized" in self.column_set("customer"):
+                return "agent_phone"
             return "agent_partial"
         raise RuntimeError("Unrecognised or partial schema (tables: %s); inspect it and restore a verified backup "
                            "into a scratch database instead of forcing a migration" % ", ".join(sorted(tables)))
@@ -103,9 +113,12 @@ class AgentUpgrade(ChallengeCUpgrade):
         """The versions to run. An interrupted run repeats everything up to --through (all scripts are repeatable)."""
         wanted = ORDER[:ORDER.index(through) + 1]
         if phase == "agent_v12":
-            return [v for v in wanted if v == "V13"]
+            return [v for v in wanted if v in ("V13", "V14")]
         if phase == "agent_cart":
-            return ["V13"]   # complete already: only the newest script is repeated (a no-op), never the older ones
+            # complete up to V13: apply V14, or repeat V13 (a no-op) when the run stops there
+            return ["V14"] if "V14" in wanted else ["V13"]
+        if phase == "agent_phone":
+            return ["V14"]   # complete already: only the newest script is repeated, never the older ones
         return wanted
 
     def digests_of(self, columns_by_table):
@@ -123,6 +136,16 @@ class AgentUpgrade(ChallengeCUpgrade):
             out[table] = self.query("SELECT column_name FROM information_schema.columns WHERE table_schema=DATABASE() "
                                     f"AND table_name='{table}' ORDER BY ordinal_position").splitlines()
         return out
+
+    def phone_profile(self):
+        """Counts only: the numbers themselves are personal data and stay in the database."""
+        numbers, accounts, assigned = self.query(
+            "SELECT CONCAT_WS(',', "
+            "(SELECT COUNT(DISTINCT phone_normalized) FROM customer_phone_conflict WHERE resolved_at IS NULL), "
+            "(SELECT COUNT(DISTINCT customer_id) FROM customer_phone_conflict WHERE resolved_at IS NULL), "
+            "(SELECT COUNT(*) FROM customer WHERE phone_normalized IS NOT NULL))").split(",")
+        return {"unresolved_conflict_numbers": int(numbers), "accounts_in_conflict": int(accounts),
+                "accounts_with_assigned_number": int(assigned)}
 
     def contract_profile(self):
         if "contract_version" not in self.column_set("shop_order"):
@@ -165,8 +188,10 @@ class AgentUpgrade(ChallengeCUpgrade):
 
     @staticmethod
     def require_not_newer(phase, through):
-        if phase == "agent_cart" and through != "V13":
-            raise RuntimeError("The database already has V13 (carts); this tool never downgrades. Use --through V13 to repeat it")
+        newest = {"agent_cart": "V13", "agent_phone": "V14"}.get(phase)
+        if newest and ORDER.index(through) < ORDER.index(newest):
+            raise RuntimeError(f"The database already has {newest}; this tool never downgrades. "
+                               f"Use --through {newest} or later to repeat it")
 
     def upgrade_to_agent(self, backup_dir: Path, allow_open_connections=False, skip_restore_check=False, through=LATEST):
         phase = self.classify_agent()
@@ -179,6 +204,12 @@ class AgentUpgrade(ChallengeCUpgrade):
         before_tables = self.tables()
         columns = self.columns_by_table(before_tables)
         before = self.digests_of(columns)
+        # What V14 itself derives may change when an interrupted run is finished or V14 is repeated; nothing else may.
+        kept = columns
+        if "V14" in plan:
+            kept = {table: [c for c in names if (table, c) != ("customer", "phone_normalized")]
+                    for table, names in columns.items() if table != "customer_phone_conflict"}
+        kept_before = self.digests_of(kept)
         contracts_before, products_before = self.contract_profile(), int(self.query("SELECT COUNT(*) FROM product"))
         status_before = self.order_profile()
         backup_dir = backup_dir.resolve()
@@ -206,7 +237,7 @@ class AgentUpgrade(ChallengeCUpgrade):
             except RuntimeError as error:
                 result["failed_at"] = version
                 result["error"] = str(error).strip()[-600:]
-                result["recovery"] = (f"Stop writes and keep {backup}. Either fix the reported data and re-run (V10-V13 are "
+                result["recovery"] = (f"Stop writes and keep {backup}. Either fix the reported data and re-run (V10-V14 are "
                                       "repeatable), or restore the backup into the database. DDL already applied is not rolled back.")
                 raise UpgradeFailed(result) from error
             result["applied"].append(version)
@@ -215,8 +246,8 @@ class AgentUpgrade(ChallengeCUpgrade):
         target = PHASE_OF[through]
         if self.classify_agent() != target:
             problems.append(f"post-upgrade schema is not the Agent+ layout for {through} (expected {target})")
-        after = self.digests_of(columns)
-        changed = [t for t in before if after.get(t) != before[t]]
+        after = self.digests_of(kept)
+        changed = [t for t in kept_before if after.get(t) != kept_before[t]]
         if changed:
             problems.append("data that existed before the upgrade changed: " + ", ".join(changed))
         if self.contract_profile() != contracts_before:
@@ -231,8 +262,10 @@ class AgentUpgrade(ChallengeCUpgrade):
         if phase == "challenge_c":   # nothing Agent-related existed, so nothing may exist right after the upgrade either
             rows = ["(SELECT COUNT(*) FROM agent_idempotency_record)", "(SELECT COUNT(*) FROM agent_checkout_session)",
                     "(SELECT COUNT(*) FROM shop_order WHERE checkout_session_id IS NOT NULL)"]
-            if through == "V13":
+            if "V13" in plan:
                 rows += ["(SELECT COUNT(*) FROM agent_cart)", "(SELECT COUNT(*) FROM agent_cart_item)"]
+            if "V14" in plan:
+                rows += ["(SELECT COUNT(*) FROM phone_identity_lock)", "(SELECT COUNT(*) FROM phone_verification_code)"]
             if self.query("SELECT " + " + ".join(rows)) != "0":
                 problems.append("Agent tables are not empty right after the upgrade")
         differences = {}
@@ -250,6 +283,8 @@ class AgentUpgrade(ChallengeCUpgrade):
             problems.append("the upgraded schema differs from a fresh install (" + ", ".join(differences) + ")")
         if problems:
             raise UpgradeFailed(dict(result, error="; ".join(problems) + "; keep the backup and inspect"))
+        if "V14" in plan:
+            result["phone_identity"] = self.phone_profile()
         result["contract_profile_after"] = self.contract_profile()
         result["products_after"] = products_before
         result["phase_after"] = target
@@ -261,8 +296,8 @@ def main():
     parser.add_argument("--container", required=True)
     parser.add_argument("--database", required=True)
     parser.add_argument("--backup-dir", type=Path, default=ROOT / ".work/db-backups")
-    parser.add_argument("--through", choices=["V12", "V13"], default=LATEST,
-                        help="last version to apply (V12 = stop before the stage-2 cart tables); default: the latest")
+    parser.add_argument("--through", choices=["V12", "V13", "V14"], default=LATEST,
+                        help="last version to apply (V12 = stop before the cart tables, V13 = before phone identity); default: the latest")
     parser.add_argument("--check-only", action="store_true", help="classify and report; change nothing")
     parser.add_argument("--allow-open-connections", action="store_true")
     parser.add_argument("--skip-restore-check", action="store_true")
