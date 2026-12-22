@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.team.shop.agent.AgentErrorResponse;
 import com.team.shop.agent.AgentProtocolException;
+import com.team.shop.domain.BusinessTime;
 import com.team.shop.domain.CheckoutSessionStatus;
 import com.team.shop.domain.ProductStatus;
 import com.team.shop.entity.CheckoutSession;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigInteger;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -68,6 +70,18 @@ public class AgentCheckoutService {
         CheckoutSession session = sessions.findByMerchantIdAndPublicId(merchant, id)
                 .orElseThrow(() -> notFound());
         return response(session);
+    }
+
+    /**
+     * AG-011 取消结算：IN_PROGRESS → CANCELED，不扣库存、不建单；终态会话（completed/canceled）不可取消。
+     * 只锁会话行，无需触碰商品或顾客。
+     */
+    public CheckoutSession cancel(String merchant, String id) {
+        CheckoutSession session = sessions.findByMerchantIdAndPublicIdForUpdate(merchant, id)
+                .orElseThrow(() -> notFound());
+        if (session.getStatus().isTerminal()) throw notCancelable();
+        session.cancel(BusinessTime.now().truncatedTo(ChronoUnit.MICROS));
+        return sessions.saveAndFlush(session);
     }
 
     /** The authoritative status snapshot returned to the platform. */
@@ -188,6 +202,10 @@ public class AgentCheckoutService {
 
     private AgentProtocolException terminal() {
         return error(405, "INVALID_PARAMS", "结算会话已结束，不能再更新", "status");
+    }
+
+    private AgentProtocolException notCancelable() {
+        return error(405, "SESSION_NOT_CANCELABLE", "已终态结算会话不可取消", "status");
     }
 
     private AgentProtocolException invalid(String param, String message) {

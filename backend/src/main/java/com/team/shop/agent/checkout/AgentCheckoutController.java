@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** AG-009 结算会话端点。complete/cancel 由 AG-010/AG-011 单独交付。 */
+/** AG-009/AG-011 结算会话端点：创建、全量更新、查询与取消。complete 由 AG-010 单独交付。 */
 @RestController
 @RequestMapping("/checkout_sessions")
 public class AgentCheckoutController {
@@ -37,6 +37,13 @@ public class AgentCheckoutController {
     @GetMapping("/{id}")
     public JsonNode get(HttpServletRequest request, @PathVariable String id) {
         return service.get(merchant(request), id);
+    }
+
+    @PostMapping("/{id}/cancel")
+    public JsonNode cancel(HttpServletRequest request, @PathVariable String id) {
+        CheckoutSession session = service.cancel(merchant(request), id);
+        request.setAttribute(AgentProtocol.CHECKOUT_SESSION_ATTRIBUTE, session);
+        return service.response(session);
     }
 
     private String merchant(HttpServletRequest request) {
