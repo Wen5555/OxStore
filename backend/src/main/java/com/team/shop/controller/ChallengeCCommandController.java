@@ -28,5 +28,7 @@ public class ChallengeCCommandController {
   try{outcome=PaymentProviderOutcome.valueOf(ChallengeBRequestParser.requireTextField(body,"outcome"));}catch(IllegalArgumentException e){throw new ApiBusinessException(400,40002,"模拟结果无效",null);}
   return ApiResponse.ok(payment.accept(payment.record(id,attemptId,outcome)));
  }
+ @org.springframework.web.bind.annotation.PutMapping("/api/me/orders/{id}/delivery-address")
+ public Object supplyAddress(@PathVariable Long id,@RequestBody JsonNode body){return ApiResponse.ok("收货地址已提交",orders.supplyAddress(id,body));}
  @PostMapping("/api/me/orders/{id}/confirm-receipt") public Object receive(@PathVariable Long id,@RequestBody JsonNode body){return ApiResponse.ok(orders.receive(id,body));}
 }
