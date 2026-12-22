@@ -4,6 +4,10 @@ import type { ColumnsType } from 'antd/es/table'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { createIdempotencyKey, importAgentCart } from '../../api/challengeB'
 
+// Set only when the buyer clicks the button on this page while signed out. A link carrying ?import=1 sent by someone
+// else must not put anything into a signed-in buyer's cart without a click.
+const PENDING_IMPORT = 'agent_cart_pending_import'
+
 interface AgentCartLineItem {
   id: string
   item: {
@@ -160,21 +164,18 @@ export default function AgentCartPage() {
   const importRequested = new URLSearchParams(location.search).get('import') === '1'
   useEffect(() => {
     if (!importRequested || loading || error || !cart || importStarted.current) return
-    if (!localStorage.getItem('customer_token')) {
-      const returnTo = `/cart/${encodeURIComponent(cartId)}?import=1`
-      navigate(`/login?returnTo=${encodeURIComponent(returnTo)}`, { replace: true })
-      return
-    }
+    if (!localStorage.getItem('customer_token') || sessionStorage.getItem(PENDING_IMPORT) !== cartId) return
+    sessionStorage.removeItem(PENDING_IMPORT)
     void submitImport()
-  }, [cart, cartId, error, importRequested, loading, navigate])
+  }, [cart, cartId, error, importRequested, loading])
 
   const requestImport = () => {
     if (!localStorage.getItem('customer_token')) {
+      sessionStorage.setItem(PENDING_IMPORT, cartId)
       const returnTo = `/cart/${encodeURIComponent(cartId)}?import=1`
       navigate(`/login?returnTo=${encodeURIComponent(returnTo)}`)
       return
     }
-    navigate(`${location.pathname}?import=1`, { replace: true })
     void submitImport()
   }
 
