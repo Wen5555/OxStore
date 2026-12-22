@@ -258,6 +258,8 @@ public class AgentCheckoutService {
         if (!session.getStatus().isTerminal()) {
             links.addObject().put("rel", "complete").put("href", self + "/complete");
         }
+        // the buyer's read-only page (AG-028); the two links above are API addresses that need the merchant key
+        links.addObject().put("rel", "continue").put("href", baseUrl + "/agent/checkout/" + session.getPublicId());
         return result;
     }
 
