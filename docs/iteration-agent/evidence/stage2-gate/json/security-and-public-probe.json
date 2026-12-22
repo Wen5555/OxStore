@@ -1,0 +1,56 @@
+{
+  "total_secret_hits": 0,
+  "files_scanned": {
+    "backend-stage2.log": {
+      "size_bytes": 13748,
+      "secret_hits": {}
+    },
+    "frontend-stage2.log": {
+      "size_bytes": 186,
+      "secret_hits": {}
+    },
+    "stage2-api-db-results.json": {
+      "size_bytes": 26074,
+      "secret_hits": {}
+    },
+    "stage2-browser-e2e-results.json": {
+      "size_bytes": 6427,
+      "secret_hits": {}
+    },
+    "v13-db-verify.json": {
+      "size_bytes": 6492,
+      "secret_hits": {}
+    },
+    "mysql-cart-checks.json": {
+      "size_bytes": 1150,
+      "secret_hits": {}
+    }
+  },
+  "public_readonly_probe": {
+    "/.well-known/acp.json": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "body": "{\"type\":\"invalid_request\",\"code\":\"UNAUTHORIZED\",\"message\":\"商户认证失败\",\"param\":\"$.headers.Authorization\"}"
+    },
+    "/carts": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "body": "{\"type\":\"invalid_request\",\"code\":\"UNAUTHORIZED\",\"message\":\"商户认证失败\",\"param\":\"$.headers.Authorization\"}"
+    },
+    "/carts/cart_probe_missing": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "body": "{\"type\":\"invalid_request\",\"code\":\"UNAUTHORIZED\",\"message\":\"商户认证失败\",\"param\":\"$.headers.Authorization\"}"
+    },
+    "/api/cart-previews/cart_probe_missing": {
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"type\":\"invalid_request\",\"code\":\"CART_NOT_FOUND\",\"message\":\"购物车不存在、已取消或已过期\",\"param\":\"cart_id\"}"
+    },
+    "/api/nonexistent-stage2-probe": {
+      "status": 404,
+      "content_type": "application/json",
+      "body": "{\"code\":404,\"message\":\"接口或资源不存在\",\"data\":null}"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+/workspace/scripts/test_check_agent_public (unittest.loader._FailedTest./workspace/scripts/test_check_agent_public) ... ERROR
+
+======================================================================
+ERROR: /workspace/scripts/test_check_agent_public (unittest.loader._FailedTest./workspace/scripts/test_check_agent_public)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: /workspace/scripts/test_check_agent_public
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '/workspace/scripts/test_check_agent_public'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
