@@ -28,6 +28,7 @@ import ProductDetailPage from './pages/buyer/ProductDetailPage'
 import ProductListPage from './pages/buyer/ProductListPage'
 import AgentFeedPage from './pages/buyer/AgentFeedPage'
 import AgentCartPage from './pages/buyer/AgentCartPage'
+import AgentCheckoutPage from './pages/buyer/AgentCheckoutPage'
 
 function RequireSeller({ children }: { children: JSX.Element }) {
   const location = useLocation()
@@ -51,6 +52,7 @@ export default function App() {
       <Route path="/" element={<ProductListPage />} />
       <Route path="/agent" element={<AgentFeedPage />} />
       <Route path="/cart/:cartId" element={<AgentCartPage />} />
+      <Route path="/agent/checkout/:sessionId?" element={<AgentCheckoutPage />} />
       <Route path="/products/:id" element={<ProductDetailPage />} />
       <Route path="/login" element={<BuyerAuthPage />} />
       <Route path="/register" element={<BuyerAuthPage registration />} />
