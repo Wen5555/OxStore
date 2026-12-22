@@ -39,6 +39,13 @@ public class AgentCheckoutController {
         return service.get(merchant(request), id);
     }
 
+    @PostMapping("/{id}/complete")
+    public JsonNode complete(HttpServletRequest request, @PathVariable String id, @RequestBody JsonNode body) {
+        CheckoutSession session = service.complete(merchant(request), id, body);
+        request.setAttribute(AgentProtocol.CHECKOUT_SESSION_ATTRIBUTE, session);
+        return service.completeResponse(session);
+    }
+
     private String merchant(HttpServletRequest request) {
         return (String) request.getAttribute(AgentProtocol.MERCHANT_ATTRIBUTE);
     }
