@@ -1,0 +1,279 @@
+{
+  "results": [
+    {
+      "check": "V12 baseline has contract A but no cart tables",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fresh: both tables, six triggers and six indexes exist",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "upgrade: existing products and categories are byte-identical",
+      "ok": true,
+      "detail": "3\t4e13d67f6b5c99063f6e640cd69e9587\t2"
+    },
+    {
+      "check": "upgrade: columns, indexes, CHECKs, foreign keys and triggers equal the fresh schema",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "repeat: a second run changes nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "refusal: V13 stops on a database without V12 (SIGNAL 1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a cart opens IN_PROGRESS with CNY, an empty buyer, version 0 and no expiry by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a cart cannot be opened CANCELED (SIGNAL 1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "public id is unique (1062)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "rejected: public id too short",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: public id with a space",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: blank merchant",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: non-CNY currency",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: buyer is an array",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: buyer is not JSON",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: negative version",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: canceled without a cancel time",
+      "ok": true,
+      "detail": "1644"
+    },
+    {
+      "check": "the same merchant may hold many carts and another merchant its own",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a line is accepted (quantity as text, price in cents)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a quantity of any length is kept exactly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "rejected: zero price (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: negative price (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: negative position (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: quantity 0 (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: quantity with a leading zero (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: negative quantity (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: fractional quantity (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "rejected: empty quantity (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "one line per product in a cart (1062)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "one line per position in a cart (1062)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the same product may be in another cart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a line needs a real cart (the line trigger refuses first, 1644; the foreign key is the backstop)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a line needs a real product (1452)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a product on a cart line cannot be deleted (1451)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "identity is immutable: public id (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "identity is immutable: merchant (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "identity is immutable: created_at (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "version moves forward and the expiry can be renewed or cleared",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "version cannot go back (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "an in-progress cart's lines can be edited and replaced as a whole",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a line cannot move to another cart (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "an in-progress cart cannot be deleted (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "cancel: IN_PROGRESS -> CANCELED with a cancel time",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a cancelled cart is frozen (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a cancelled cart is never deleted (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "lines of a cancelled cart cannot be added (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "lines of a cancelled cart cannot be edited (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "lines of a cancelled cart cannot be removed (1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the final snapshot is still there, byte for byte",
+      "ok": true,
+      "detail": "0:1:p:1999:4,1:2:p:1999:5"
+    },
+    {
+      "check": "other carts are unaffected by it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "lookup by (merchant, public id) uses the unique public-id index",
+      "ok": true,
+      "detail": "uk_agent_cart_public"
+    },
+    {
+      "check": "a cart's lines in order use an index on the cart (no scan of the table)",
+      "ok": true,
+      "detail": "uk_agent_cart_item_position"
+    },
+    {
+      "check": "an expiry sweep uses the status/expiry index",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "another merchant's id finds nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "locking one cart blocks only that cart (NOWAIT on it fails 3572, on another succeeds)",
+      "ok": true,
+      "detail": "3572/0"
+    }
+  ]
+}
