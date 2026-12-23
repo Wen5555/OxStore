@@ -1,0 +1,61 @@
+/* AG-032：Agent 页面的统一间距、可见焦点与响应式细节。 */
+
+.agent-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.agent-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 0;
+}
+
+.agent-empty {
+  padding: 24px 0;
+}
+
+.agent-hint {
+  margin-top: 8px;
+}
+
+/* 键盘操作时始终能看到当前焦点，鼠标点击不额外描边。 */
+.agent-page a:focus-visible,
+.agent-page button:focus-visible,
+.agent-page input:focus-visible,
+.agent-page textarea:focus-visible,
+.agent-page [tabindex]:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+}
+
+/* 只给读屏软件朗读的状态文本，不占可见布局。 */
+.agent-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .agent-page {
+    padding: 16px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-page *,
+  .agent-page *::before,
+  .agent-page *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

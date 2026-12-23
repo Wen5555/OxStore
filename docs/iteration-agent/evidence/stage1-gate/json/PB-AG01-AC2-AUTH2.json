@@ -1,0 +1,234 @@
+{
+  "case_id": "PB-AG01-AC2-AUTH2",
+  "ac_id": "PB-AG01-AC2",
+  "stage": "阶段 1",
+  "test_task": "AG-049",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:10Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/orders",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "code": 40101,
+          "message": "请重新登录",
+          "data": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/products",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "code": 40101,
+          "message": "请重新登录",
+          "data": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/categories/tree",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "code": 0,
+          "message": "ok",
+          "data": [
+            {
+              "id": 1,
+              "name": "数码电器",
+              "children": [
+                {
+                  "id": 2,
+                  "name": "手机数码",
+                  "children": []
+                },
+                {
+                  "id": 3,
+                  "name": "电脑办公",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "name": "家居生活",
+              "children": [
+                {
+                  "id": 5,
+                  "name": "家具家装",
+                  "children": []
+                },
+                {
+                  "id": 6,
+                  "name": "日用百货",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": 7,
+              "name": "服饰鞋包",
+              "children": [
+                {
+                  "id": 8,
+                  "name": "服装",
+                  "children": []
+                },
+                {
+                  "id": 9,
+                  "name": "鞋包配饰",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": 10,
+              "name": "食品饮料",
+              "children": [
+                {
+                  "id": 11,
+                  "name": "休闲零食",
+                  "children": []
+                },
+                {
+                  "id": 12,
+                  "name": "生鲜食品",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": 13,
+              "name": "其他",
+              "children": [
+                {
+                  "id": 14,
+                  "name": "其他",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": {
+    "idem_cnt": 0
+  },
+  "assertions": [
+    {
+      "check": "Agent Bearer on /api/me/orders -> 401",
+      "pass": true
+    },
+    {
+      "check": "Agent Bearer on /api/admin/products -> 401",
+      "pass": true
+    },
+    {
+      "check": "Buyer Web JWT on /api/agent/feed -> 401 UNAUTHORIZED",
+      "pass": true
+    },
+    {
+      "check": "Seller Web JWT on /api/agent/feed -> 401 UNAUTHORIZED",
+      "pass": true
+    },
+    {
+      "check": "Anonymous GET /api/categories/tree -> 200",
+      "pass": true
+    },
+    {
+      "check": "DB agent_idempotency_record == 0",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}

@@ -1,0 +1,10 @@
+{
+  "pageErrors": [],
+  "consoleErrors": [
+    "http://127.0.0.1:4173/admin/agent-cart?cart=cart_demo :: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "expectedResourceErrors": [
+    "http://127.0.0.1:4173/admin/agent-cart?cart=cart_demo :: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "unexpectedErrors": []
+}

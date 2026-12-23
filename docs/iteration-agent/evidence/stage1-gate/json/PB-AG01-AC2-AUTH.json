@@ -1,0 +1,355 @@
+{
+  "case_id": "PB-AG01-AC2-AUTH",
+  "ac_id": "PB-AG01-AC2",
+  "stage": "阶段 1",
+  "test_task": "AG-049",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:10Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/.well-known/acp.json",
+        "headers": {
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/.well-known/acp.json",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed",
+        "headers": {
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/carts",
+        "headers": {
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "a126aa0c-db78-417c-b269-5cbaf8c3c64d"
+        },
+        "body": {
+          "line_items": []
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/carts",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "3d1e0eae-132f-48ba-b4f1-880609a0e22e"
+        },
+        "body": {
+          "line_items": []
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/checkout_sessions",
+        "headers": {
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "25168787-6927-4446-aa8b-0097f379b5a0"
+        },
+        "body": {
+          "line_items": []
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/checkout_sessions",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "cd4ec83f-fbd0-4997-a610-559939106326"
+        },
+        "body": {
+          "line_items": []
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/chat",
+        "headers": {
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "e5dc6a35-1ed1-4f21-a21d-eb66d89f3a07"
+        },
+        "body": {
+          "session_id": "s1",
+          "question": "hi"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/chat",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "ea21386d-7fad-498f-a337-8b9e59ae7df9"
+        },
+        "body": {
+          "session_id": "s1",
+          "question": "hi"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/carts",
+        "headers": {
+          "API-Version": "2026-11-19",
+          "Idempotency-Key": "0aa1b620-8a10-4a5a-9e27-909dda0a26a5"
+        },
+        "body": {
+          "buyer": {
+            "id": "u1",
+            "phone": "13804801001"
+          },
+          "line_items": []
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": {
+    "wrong_key_idem_cnt": 0
+  },
+  "assertions": [
+    {
+      "check": "GET /.well-known/acp.json missing Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "GET /.well-known/acp.json wrong Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed missing Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed wrong Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "POST /carts missing Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "POST /carts wrong Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "POST /checkout_sessions missing Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "POST /checkout_sessions wrong Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "POST /api/agent/chat missing Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "POST /api/agent/chat wrong Bearer -> 401 UNAUTHORIZED ($.headers.Authorization)",
+      "pass": true
+    },
+    {
+      "check": "POST /carts with buyer body & no Bearer -> 401 UNAUTHORIZED",
+      "pass": true
+    },
+    {
+      "check": "DB agent_idempotency_record has 0 rows for wrong-key",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}

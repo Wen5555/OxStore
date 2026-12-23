@@ -1,0 +1,86 @@
+{
+  "case_id": "PB-AG04-AC3-POS",
+  "ac_id": "PB-AG04-AC3",
+  "stage": "阶段 1",
+  "test_task": "AG-051",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:12Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "image_probe": {
+        "url": "http://127.0.0.1:8080/api/images/cc04775d-5fbe-49a1-9122-243c021cb2c1.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      "feed_item": {
+        "id": "1",
+        "sku": "AG048-SKU-STD10",
+        "name": "AG048-标准保温杯-足库存10",
+        "price": 1250,
+        "stock": 10,
+        "category": "手机数码",
+        "description": "AG048标准保温杯，食品级316内胆，长效保温12小时。",
+        "images": [
+          "http://127.0.0.1:8080/api/images/cc04775d-5fbe-49a1-9122-243c021cb2c1.png"
+        ],
+        "attributes": {
+          "material": "316不锈钢",
+          "capacity": "500ml",
+          "color": "银色"
+        },
+        "created_at": "2026-12-21T11:40:10Z",
+        "updated_at": "2026-12-21T03:45:00Z"
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": {
+    "product": [
+      {
+        "id": 1,
+        "price": "12.50",
+        "stock": "10",
+        "description": "<p><strong>AG048标准保温杯</strong>，食品级316内胆，长效保温12小时。</p>",
+        "attributes_json": "{\"material\":\"316不锈钢\",\"capacity\":\"500ml\",\"color\":\"银色\"}",
+        "published_at": "2026-12-21 19:40:10.137852",
+        "updated_at": "2026-12-21 11:46:11.949343"
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "check": "id is string",
+      "pass": true
+    },
+    {
+      "check": "price === 1250 (int cents)",
+      "pass": true
+    },
+    {
+      "check": "stock === 10",
+      "pass": true
+    },
+    {
+      "check": "description stripped HTML tags",
+      "pass": true
+    },
+    {
+      "check": "images[0] anonymous GET -> 200 image/*",
+      "pass": true
+    },
+    {
+      "check": "created_at & updated_at ISO 8601 UTC (Z)",
+      "pass": true
+    },
+    {
+      "check": "updated_at UTC accurate (delta=72.2s < 600s)",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": "本机 PLATFORM_BASE_URL=http://127.0.0.1:8080 下图片匿名 GET 200 image/png 与 UTC 转换均通过；公网 https:// 前缀与可信 CA 外网直达留待公网环境复验"
+}

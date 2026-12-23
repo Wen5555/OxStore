@@ -96,6 +96,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/auth/login").permitAll()
                         .requestMatchers("/api/me/favorites/**", "/api/me/cart/**",
                                 "/api/me/legacy-intents").hasRole("CUSTOMER")
+                        .requestMatchers("/api/cart-previews/*/import").hasRole("CUSTOMER")
                         .requestMatchers("/api/admin/legacy-intents").hasRole("SELLER")
                         .requestMatchers("/api/after-sale-attachments/**", "/api/logistics/carriers").authenticated()
                         .requestMatchers("/api/admin/**").hasRole("SELLER")

@@ -1,4 +1,4 @@
-import { BellOutlined, FileSearchOutlined, FileTextOutlined, HistoryOutlined, LockOutlined, ShopOutlined, TrophyOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons'
+import { ApiOutlined, BellOutlined, ExperimentOutlined, FileSearchOutlined, FileTextOutlined, HistoryOutlined, LockOutlined, ReadOutlined, ShopOutlined, ShoppingCartOutlined, TrophyOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons'
 import { Button, Layout, Space, Typography } from 'antd'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
@@ -7,6 +7,11 @@ const { Text } = Typography
 
 const navigation = [
   { label: '商品管理', path: '/admin/products', icon: <ShopOutlined /> },
+  { label: 'Agent+ 接入', path: '/admin/agent-config', icon: <ApiOutlined /> },
+  { label: 'Agent 购物车', path: '/admin/agent-cart', icon: <ShoppingCartOutlined /> },
+  { label: 'Agent 知识库', path: '/admin/agent-knowledge', icon: <ReadOutlined /> },
+  { label: 'Agent 调用日志', path: '/admin/agent-audit', icon: <FileSearchOutlined /> },
+  { label: 'Agent 沙箱', path: '/admin/agent-sandbox', icon: <ExperimentOutlined /> },
   { label: '拍卖管理', path: '/admin/auctions', icon: <TrophyOutlined /> },
   { label: '发布商品', path: '/admin/products/publish', icon: <UploadOutlined /> },
   { label: '全部顾客', path: '/admin/customers', icon: <UserOutlined /> },
@@ -30,6 +35,14 @@ export default function AdminLayout() {
       ? '/admin/legacy-intents'
     : location.pathname.startsWith('/admin/auctions')
       ? '/admin/auctions'
+    : location.pathname.startsWith('/admin/agent-config')
+      ? '/admin/agent-config'
+    : location.pathname.startsWith('/admin/agent-knowledge')
+      ? '/admin/agent-knowledge'
+    : location.pathname.startsWith('/admin/agent-audit')
+      ? '/admin/agent-audit'
+    : location.pathname.startsWith('/admin/agent-sandbox')
+      ? '/admin/agent-sandbox'
     : location.pathname.startsWith('/admin/products')
       ? (location.pathname.endsWith('/publish') ? '/admin/products/publish' : '/admin/products')
       : location.pathname

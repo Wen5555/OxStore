@@ -4,8 +4,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createIdempotencyKey } from '../../api/challengeB'
 import { getMyOrder } from '../../api/orders'
 import { getMyPayment, simulateMyPaymentResult, startMyPayment } from '../../api/challengeC'
-import type { Order } from '../../types/challengeB'
-import type { PaymentInfo, PaymentMethod } from '../../types/challengeC'
+import type { ChallengeCOrder, PaymentInfo, PaymentMethod } from '../../types/challengeC'
+import { ORDER_ACCESS_DENIED_MESSAGE, orderDetailErrorMessage } from '../../guards'
 
 const paymentMethods: { value: PaymentMethod; label: string }[] = [
   { value: 'BANK_CARD', label: '银行卡' },
@@ -24,18 +24,18 @@ const methodLabels: Record<PaymentMethod, string> = {
 export default function BuyerPaymentPage() {
   const { orderId = '' } = useParams()
   const navigate = useNavigate()
-  const [order, setOrder] = useState<Order>()
+  const [order, setOrder] = useState<ChallengeCOrder>()
   const [payment, setPayment] = useState<PaymentInfo>()
   const [method, setMethod] = useState<PaymentMethod>('ALIPAY')
   const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
   const [starting, setStarting] = useState(false)
   const [simulating, setSimulating] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
-    setLoadError(false)
+    setLoadError('')
     try {
       const [latestOrder, latestPayment] = await Promise.all([
         getMyOrder(orderId),
@@ -46,7 +46,10 @@ export default function BuyerPaymentPage() {
       if (latestPayment.activeAttempt) setMethod(latestPayment.activeAttempt.method)
     } catch (error) {
       console.error('获取订单支付信息失败:', error)
-      setLoadError(true)
+      // 非本人或订单不存在时不能保留任何上一份订单快照（手机号、收货地址）。
+      setOrder(undefined)
+      setPayment(undefined)
+      setLoadError(orderDetailErrorMessage(error, '订单支付信息加载失败。'))
     } finally {
       setLoading(false)
     }
@@ -85,7 +88,10 @@ export default function BuyerPaymentPage() {
       const response = await simulateMyPaymentResult(orderId, attempt.attemptId, outcome)
       if (response.message) message.success(response.message)
       await load()
-      if (outcome === 'SUCCESS') navigate('/me/order-history')
+      // an Agent order may still need its address, which only its own page can add
+      if (outcome === 'SUCCESS') {
+        navigate(order?.contractVersion === 'A' ? `/orders/${encodeURIComponent(orderId)}` : '/me/order-history')
+      }
     } catch (error) {
       console.error('模拟支付结果提交失败:', error)
       await load()
@@ -108,8 +114,10 @@ export default function BuyerPaymentPage() {
           loadError ? <Alert
             type="error"
             showIcon
-            message="订单支付信息加载失败。"
-            action={<Button onClick={() => setRetryCount((count) => count + 1)}>重试</Button>}
+            message={loadError}
+            action={loadError === ORDER_ACCESS_DENIED_MESSAGE
+              ? undefined
+              : <Button onClick={() => setRetryCount((count) => count + 1)}>重试</Button>}
           /> : order && payment && (
             <Card>
               <Space direction="vertical" size="large" style={{ width: '100%' }}>
@@ -128,7 +136,9 @@ export default function BuyerPaymentPage() {
                     description={<Space direction="vertical">
                       <span>支付方式：{payment.method ? methodLabels[payment.method] : '—'}</span>
                       <span>支付时间：{payment.paidAt || '—'}</span>
-                      <Link to="/me/order-history">查看订单</Link>
+                      <Link to={order.contractVersion === 'A'
+                        ? `/orders/${encodeURIComponent(orderId)}`
+                        : '/me/order-history'}>查看订单</Link>
                     </Space>}
                   />
                 ) : canPay ? (

@@ -107,7 +107,8 @@ def logic(server, db):
     checks = server.query(db, "SELECT constraint_name, MD5(check_clause) FROM information_schema.check_constraints "
                               "WHERE constraint_schema=DATABASE() AND constraint_name LIKE 'chk_shop_order%' ORDER BY 1")
     trig = server.query(db, "SELECT trigger_name, event_object_table, action_timing, event_manipulation, MD5(action_statement) "
-                            "FROM information_schema.triggers WHERE trigger_schema=DATABASE() ORDER BY trigger_name")
+                            "FROM information_schema.triggers WHERE trigger_schema=DATABASE() AND trigger_name NOT LIKE 'trg_agent_cart%' "
+                            "ORDER BY trigger_name")   # V13 objects are not V12's
     return checks + "\n--\n" + trig
 
 

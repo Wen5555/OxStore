@@ -1,0 +1,16 @@
+{
+  "configured_db": "oxstore_ag048_stage2",
+  "connection_database": "oxstore_ag048_stage2",
+  "api_product_id": "9",
+  "api_product_name": "AG048-CANARY-70103baf",
+  "row_in_db": {
+    "id": 9,
+    "name": "AG048-CANARY-70103baf",
+    "sku": "OX-58ABA8923D93",
+    "spu_code": "SPU-F1FE3E1FABB4"
+  },
+  "ok": true,
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "base_url": "http://127.0.0.1:8080",
+  "ts_utc": "2026-12-22T07:58:26Z"
+}

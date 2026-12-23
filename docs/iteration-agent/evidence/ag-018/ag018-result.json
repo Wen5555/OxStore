@@ -1,0 +1,152 @@
+{
+  "task": "AG-018",
+  "mysql": "8.0.46",
+  "run_at": "2026-12-21T17:12:37+08:00",
+  "per_version": [
+    {
+      "script": "verify_agent_v10_database.py",
+      "passed": 24,
+      "total": 24,
+      "exit": 0,
+      "failed": []
+    },
+    {
+      "script": "verify_agent_v11_database.py",
+      "passed": 56,
+      "total": 56,
+      "exit": 0,
+      "failed": []
+    },
+    {
+      "script": "verify_agent_v12_database.py",
+      "passed": 47,
+      "total": 47,
+      "exit": 0,
+      "failed": []
+    },
+    {
+      "script": "verify_agent_v13_database.py",
+      "passed": 55,
+      "total": 55,
+      "exit": 0,
+      "failed": []
+    }
+  ],
+  "results": [
+    {
+      "check": "verify_agent_v10_database.py: 24/24 checks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "verify_agent_v11_database.py: 56/56 checks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "verify_agent_v12_database.py: 47/47 checks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "verify_agent_v13_database.py: 55/55 checks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "stock '-1' is refused (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "stock '01' is refused (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "stock '' is refused (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "stock '1.5' is refused (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "stock 'abc' is refused (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "stock ' 1' is refused (CHECK 3819)",
+      "ok": true,
+      "detail": "3819"
+    },
+    {
+      "check": "stock 0 and a 30-digit stock are accepted exactly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "8 concurrent first requests with one key: exactly one receipt is stored, the rest are refused (1062)",
+      "ok": true,
+      "detail": "[(1, 1062), (0, 0), (1, 1062), (1, 1062), (1, 1062), (1, 1062), (1, 1062), (1, 1062)]"
+    },
+    {
+      "check": "the receipt count is 1 and its response is unchanged",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a stored response cannot be edited (replay returns the first answer forever, 1644)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "8 concurrent completes of one session: exactly one order, the rest refused (1062)",
+      "ok": true,
+      "detail": "[(1, 1062), (1, 1062), (1, 1062), (1, 1062), (1, 1062), (0, 0), (1, 1062), (1, 1062)]"
+    },
+    {
+      "check": "the session has exactly one order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "8 concurrent saves of one SKU: exactly one wins, the rest get 1062",
+      "ok": true,
+      "detail": "[(1, 1062), (0, 0), (1, 1062), (1, 1062), (1, 1062), (1, 1062), (1, 1062), (1, 1062)]"
+    },
+    {
+      "check": "exactly one product has that SKU",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a failed replacement is refused (1062)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the failed replacement left the old lines exactly as they were (atomic)",
+      "ok": true,
+      "detail": "0:1:2,1:2:2,2:3:2"
+    },
+    {
+      "check": "while a writer replaces the list 60 times, a reader only ever sees a complete list (2 or 3 lines, never 0/1)",
+      "ok": true,
+      "detail": "values seen: [2, 3], writer rc 0"
+    },
+    {
+      "check": "cancel wins, the replacement that waited is refused (1644: a cancelled cart cannot change)",
+      "ok": true,
+      "detail": "[(0, 0), (1, 1644)]"
+    },
+    {
+      "check": "the cancelled cart's snapshot is unchanged and the cart is CANCELED",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

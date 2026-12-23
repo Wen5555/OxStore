@@ -29,6 +29,13 @@ public class OrderCommandService {
    o.applyStatus(next);return responseMapper.mapOne(o,true,true);
   });
  }
+ /** AG-030: the buyer adds the address an Agent order was placed without; same order lock as shipping. */
+ public OrderResponse supplyAddress(Long id,JsonNode body){return (OrderResponse)c.run(id,access.requireCustomerId(),o->{
+  ChallengeBRequestParser.requireObjectWithFields(body,"recipient","phone","region","detail");
+  var fields=CustomerAddressService.parseFields(body);
+  o.supplyDeliveryAddress(new com.team.shop.entity.OrderDeliveryAddress(fields.recipient(),fields.phone(),fields.region(),fields.detail()));
+  return responseMapper.mapOne(o,false,true);
+ });}
  public OrderResponse receive(Long id,JsonNode body){return (OrderResponse)c.run(id,access.requireCustomerId(),o->{
   ChallengeBRequestParser.requireObjectWithFields(body,"expectedStatus");
   if(o.getStatus()!=OrderStatus.SHIPPED)throw ChallengeCTransactions.error(40911,"当前订单状态不可确认收货");

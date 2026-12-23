@@ -12,6 +12,19 @@ export function getMyOrder(orderId: string) {
   return request<ChallengeCOrder>({ url: `/me/orders/${encodeURIComponent(orderId)}`, method: 'GET' })
 }
 
+export function supplyMyAgentOrderAddress(orderId: string, address: {
+  recipient: string
+  phone: string
+  region?: string
+  detail: string
+}) {
+  return requestWithMessage<ChallengeCOrder>({
+    url: `/me/orders/${encodeURIComponent(orderId)}/delivery-address`,
+    method: 'PUT',
+    data: address,
+  })
+}
+
 export function cancelMyOrder(orderId: string, expectedStatus: OrderStatus, reason?: string) {
   return requestWithMessage<Order>({
     url: `/me/orders/${encodeURIComponent(orderId)}/cancel`,

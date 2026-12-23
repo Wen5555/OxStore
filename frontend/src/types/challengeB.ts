@@ -108,7 +108,7 @@ export interface Order {
   cancelReason: string | null
   allowedActions: OrderAllowedAction[]
   contractVersion?: string
-  deliveryAddress?: DeliveryAddress
+  deliveryAddress?: DeliveryAddress | null
   payment?: PaymentInfo
   refunds?: Refund[]
   hasAfterSale?: boolean

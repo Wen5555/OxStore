@@ -267,7 +267,7 @@ SELECT id, sku, attributes_json FROM product WHERE sku = 'AG048-SKU-STD10';
 - SRS：`5.2 / G03` · 验收场景：`V20` · 组内决策：`D-U13 / D-U24` · 外部依赖：`—`
 - 实现任务：AG-000、AG-001、AG-012、AG-013、AG-018、AG-019、AG-021、AG-022、AG-023、AG-024、AG-033、AG-036 · 测试任务：AG-048、AG-051、AG-060、AG-058、AG-059
 - Fixtures：P-CUSTOM
-- 页面/入口：/buyer/agent-feed
+- 页面/入口：/agent
 - SEQ：—
 - 证据分类：真实 HTTP / 真实 MySQL
 

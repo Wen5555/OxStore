@@ -17,6 +17,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingResponseWrapper;
@@ -33,6 +34,9 @@ import java.util.Collections;
 import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -45,12 +49,16 @@ import java.util.concurrent.atomic.AtomicReference;
  *       {@code Idempotent-Replayed: true}. Same scope, different digest: 400 {@code INVALID_PARAMS}; for a repeated
  *       {@code complete} that already made an order: 409 {@code ORDER_ALREADY_EXISTS} with the original order.</li>
  *   <li>Two identical first requests at once: the one that loses the unique key rolls back its own writes and is
- *       answered from the winner's receipt.</li>
+ *       answered from the winner's receipt. The same holds when the later one was held on a row lock instead and then
+ *       found the work already done (a completed session, a cancelled cart): the receipt answers, not that refusal.</li>
  * </ul>
  */
 @Component
 public class AgentIdempotencyFilter extends OncePerRequestFilter {
     private static final int MAX_PATH = 255;
+    /** Chat writes no business data and waits seconds for a model, so it must not run inside the receipt transaction. */
+    private static final String CHAT_PATH = "/api/agent/chat";
+    private final ConcurrentHashMap<String, CompletableFuture<Void>> chatsInFlight = new ConcurrentHashMap<>();
 
     private final IdempotencyRecordRepository records;
     private final TransactionTemplate transaction;
@@ -60,6 +68,10 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
                                   ObjectMapper mapper) {
         this.records = records;
         this.transaction = new TransactionTemplate(transactionManager);
+        // A missing receipt must not acquire an InnoDB REPEATABLE READ gap lock: concurrent first requests
+        // would then deadlock when inserting their receipts. Existing receipts still use FOR UPDATE; the
+        // unique scope constraint makes the losing insert roll back and replay the committed winner.
+        this.transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         this.mapper = mapper;
     }
 
@@ -86,27 +98,75 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
         Scope scope = new Scope((String) request.getAttribute(AgentProtocol.MERCHANT_ATTRIBUTE),
                 request.getMethod().toUpperCase(), path, (String) request.getAttribute(AgentProtocol.IDEMPOTENCY_KEY_ATTRIBUTE),
                 digest(requestBody));
+        if (CHAT_PATH.equals(path)) {
+            runChat(scope, request, response, chain);
+            response.copyBodyToResponse();
+            return;
+        }
         try {
-            runInTransaction(scope, request, response, chain);
+            if (runInTransaction(scope, request, response, chain)) {
+                // Refused after running. A request with the same key may have committed while this one waited.
+                answerFromCommittedReceipt(scope, response);
+            }
         } catch (DataIntegrityViolationException race) {
             // Lost the unique key to an identical request running at the same time. Our own transaction is already
             // rolled back; answer from the winner's committed receipt instead of reporting a server error.
-            response.reset();
-            boolean answered = Boolean.TRUE.equals(transaction.execute(status -> {
-                try {
-                    return answerFromReceipt(scope, response);
-                } catch (IOException ex) {
-                    throw new IllegalStateException(ex);
-                }
-            }));
-            if (!answered) throw race;
+            if (!answerFromCommittedReceipt(scope, response)) throw race;
         }
         response.copyBodyToResponse();
     }
 
-    private void runInTransaction(Scope scope, HttpServletRequest request, ContentCachingResponseWrapper response,
+    /**
+     * Chat: no surrounding transaction, so a slow model never holds a database connection (the tools and the audit row
+     * use their own short transactions). Requests with the same key wait for the first one in this instance and then
+     * replay its receipt, so the model is called once. Only the receipt itself is written here, after a 2xx answer.
+     */
+    private void runChat(Scope scope, HttpServletRequest request, ContentCachingResponseWrapper response,
+                         FilterChain chain) throws ServletException, IOException {
+        String flight = scope.merchant() + "\n" + scope.key();
+        CompletableFuture<Void> mine = new CompletableFuture<>();
+        for (CompletableFuture<Void> other; (other = chatsInFlight.putIfAbsent(flight, mine)) != null; ) {
+            other.join();
+        }
+        try {
+            if (answerFromCommittedReceipt(scope, response)) return;
+            chain.doFilter(request, response);
+            int code = response.getStatus();
+            if (code < 200 || code >= 300) return;
+            String body = new String(response.getContentAsByteArray(), StandardCharsets.UTF_8);
+            try {
+                transaction.executeWithoutResult(status -> records.saveAndFlush(IdempotencyRecord.store(
+                        scope.merchant(), scope.method(), scope.path(), scope.key(), scope.digest(), code, body, null)));
+            } catch (DataIntegrityViolationException race) {
+                // Another instance stored this key first: its answer is the one every retry must see.
+                if (!answerFromCommittedReceipt(scope, response)) throw race;
+            }
+        } finally {
+            chatsInFlight.remove(flight, mine);
+            mine.complete(null);
+        }
+    }
+
+    /** Replaces the response with the answer a stored receipt gives, if there is one; leaves it alone otherwise. */
+    private boolean answerFromCommittedReceipt(Scope scope, ContentCachingResponseWrapper response) {
+        return Boolean.TRUE.equals(transaction.execute(status -> {
+            if (records.findScopeForUpdate(scope.merchant(), scope.method(), scope.path(), scope.key()).isEmpty()) {
+                return false;
+            }
+            response.reset();
+            try {
+                return answerFromReceipt(scope, response);
+            } catch (IOException ex) {
+                throw new IllegalStateException(ex);
+            }
+        }));
+    }
+
+    /** True when the request ran and was refused (not a 2xx), so its writes were rolled back. */
+    private boolean runInTransaction(Scope scope, HttpServletRequest request, ContentCachingResponseWrapper response,
                                   FilterChain chain) throws ServletException, IOException {
         AtomicReference<Exception> checked = new AtomicReference<>();
+        AtomicBoolean refused = new AtomicBoolean();
         transaction.executeWithoutResult(status -> {
             try {
                 if (answerFromReceipt(scope, response)) return;
@@ -122,6 +182,7 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
                     // A handled business error (409 STOCK_NOT_ENOUGH ...) must undo what the request wrote. Setting
                     // it here also keeps a rollback-only mark from an inner @Transactional from surfacing as a 500.
                     status.setRollbackOnly();
+                    refused.set(true);
                 }
             } catch (IOException | ServletException ex) {
                 checked.set(ex);
@@ -130,6 +191,7 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
         });
         if (checked.get() instanceof IOException ex) throw ex;
         if (checked.get() instanceof ServletException ex) throw ex;
+        return refused.get();
     }
 
     /** Replay or conflict when a receipt exists for the scope; false when this is a first request. */

@@ -16,6 +16,6 @@ public record AgentErrorResponse(String type, String code, String message, Strin
     /** 409 body for a repeated {@code complete}: the type is request_not_idempotent and the first order is returned. */
     public static AgentErrorResponse orderAlreadyExists(JsonNode order) {
         return new AgentErrorResponse("request_not_idempotent", "ORDER_ALREADY_EXISTS",
-                "该幂等键已成功创建订单，返回原订单。", "$.headers.Idempotency-Key", order);
+                "该会话已有订单", "checkout_session_id", order);
     }
 }

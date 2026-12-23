@@ -1,0 +1,52 @@
+{
+  "executed_at_cst": "2026-12-23 20:11:14 CST (UTC+8)",
+  "screenshot_verified": true,
+  "screenshot_paths": [
+    "/cursor/stores/bc-214c7f33-3811-4d54-8390-dc60fec7e51f/uploads/e02-platform-stage3-connect.jpg",
+    "/cursor/stores/bc-214c7f33-3811-4d54-8390-dc60fec7e51f/media/stage3-acceptance/12-platform-stage3-connect.jpg",
+    "docs/iteration-agent/evidence/stage3-gate/screenshots/12-platform-stage3-connect.jpg"
+  ],
+  "visual_checks": {
+    "group": "group-11",
+    "shop_name": "小组11-OxStore",
+    "feed_url": "https://oxstore.orionwen.cn/api/agent/feed",
+    "feed_pass": true,
+    "feed_first_product": {
+      "id": "1",
+      "price_cents": 429900,
+      "has_image": true
+    },
+    "cart_url": "https://oxstore.orionwen.cn/carts",
+    "cart_pass": true,
+    "cart_id": "cart_96d66780582f4f5eb0adb80795a09f0b",
+    "checkout_url": "https://oxstore.orionwen.cn/checkout_sessions",
+    "checkout_pass": true,
+    "checkout_session_id": "cs_4756bc3139a84d29b60edb60e52463d8",
+    "auth_401": true,
+    "submit_updated": true,
+    "api_key_masked": true,
+    "api_key_readable": false,
+    "merchant_agent_blank": true,
+    "capability_tags_blank": true
+  },
+  "public_corroboration": {
+    "checkout_preview_http": 200,
+    "checkout_preview_status": "canceled",
+    "checkout_preview_order_generated": false,
+    "cart_preview_http": 404,
+    "cart_preview_code": "CART_NOT_FOUND"
+  },
+  "g3_decision": "PASS",
+  "g3_decision_basis": "user decided at 2026-12-23 20:24 UTC+8 to skip public complete and mark G3 / AG-062 as PASS",
+  "local_complete": "PASS",
+  "public_complete_executed": false,
+  "public_pending_order_generated": false,
+  "retained_gap": "public complete was skipped by user decision; public site did not generate a pending-payment order",
+  "rule_basis": [
+    "AG-062 exit condition 2 requires course platform full demo through complete and a pending order",
+    "V30 requires a real order plus Web regression separate from test connection",
+    "runbook stage 3 public check requires checkout to permalink to OTP login to payment to address",
+    "G3-status condition 2 requires the platform chain through order generation",
+    "user decision 2026-12-23 20:24 UTC+8 overrides the remaining public-complete gap for this closeout record"
+  ]
+}

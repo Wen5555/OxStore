@@ -1,0 +1,58 @@
+PASS V12 baseline has contract A but no cart tables
+server 8.0.46-0ubuntu0.24.04.6; scratch databases are dropped at the end
+PASS fresh: both tables, six triggers and six indexes exist
+PASS upgrade: existing products and categories are byte-identical
+PASS upgrade: columns, indexes, CHECKs, foreign keys and triggers equal the fresh schema
+PASS repeat: a second run changes nothing
+PASS refusal: V13 stops on a database without V12 (SIGNAL 1644)
+PASS a cart opens IN_PROGRESS with CNY, an empty buyer, version 0 and no expiry by default
+PASS a cart cannot be opened CANCELED (SIGNAL 1644)
+PASS public id is unique (1062)
+PASS rejected: public id too short
+PASS rejected: public id with a space
+PASS rejected: blank merchant
+PASS rejected: non-CNY currency
+PASS rejected: buyer is an array
+PASS rejected: buyer is not JSON
+PASS rejected: negative version
+PASS rejected: canceled without a cancel time
+PASS the same merchant may hold many carts and another merchant its own
+PASS a line is accepted (quantity as text, price in cents)
+PASS a quantity of any length is kept exactly
+PASS rejected: zero price (CHECK 3819)
+PASS rejected: negative price (CHECK 3819)
+PASS rejected: negative position (CHECK 3819)
+PASS rejected: quantity 0 (CHECK 3819)
+PASS rejected: quantity with a leading zero (CHECK 3819)
+PASS rejected: negative quantity (CHECK 3819)
+PASS rejected: fractional quantity (CHECK 3819)
+PASS rejected: empty quantity (CHECK 3819)
+PASS one line per product in a cart (1062)
+PASS one line per position in a cart (1062)
+PASS the same product may be in another cart
+PASS a line needs a real cart (the line trigger refuses first, 1644; the foreign key is the backstop)
+PASS a line needs a real product (1452)
+PASS a product on a cart line cannot be deleted (1451)
+PASS identity is immutable: public id (1644)
+PASS identity is immutable: merchant (1644)
+PASS identity is immutable: created_at (1644)
+PASS version moves forward and the expiry can be renewed or cleared
+PASS version cannot go back (1644)
+PASS an in-progress cart's lines can be edited and replaced as a whole
+PASS a line cannot move to another cart (1644)
+PASS an in-progress cart cannot be deleted (1644)
+PASS cancel: IN_PROGRESS -> CANCELED with a cancel time
+PASS a cancelled cart is frozen (1644)
+PASS a cancelled cart is never deleted (1644)
+PASS lines of a cancelled cart cannot be added (1644)
+PASS lines of a cancelled cart cannot be edited (1644)
+PASS lines of a cancelled cart cannot be removed (1644)
+PASS the final snapshot is still there, byte for byte
+PASS other carts are unaffected by it
+PASS lookup by (merchant, public id) uses the unique public-id index
+PASS a cart's lines in order use an index on the cart (no scan of the table)
+PASS an expiry sweep uses the status/expiry index
+PASS another merchant's id finds nothing
+PASS locking one cart blocks only that cart (NOWAIT on it fails 3572, on another succeeds)
+
+55/55 checks passed on MySQL 8.0.46-0ubuntu0.24.04.6

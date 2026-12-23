@@ -1,0 +1,1 @@
+/workspace/scripts/check_nginx_routes.sh: line 17: docker: command not found

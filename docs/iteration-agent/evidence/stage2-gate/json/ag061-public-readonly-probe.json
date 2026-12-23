@@ -1,0 +1,235 @@
+{
+  "target": "https://oxstore.orionwen.cn",
+  "probed_at_utc8": "2026-12-22 16:39:00 CST (UTC+8)",
+  "tls": {
+    "verified_trusted_ca": true,
+    "common_name": "oxstore.orionwen.cn",
+    "issuer": {
+      "countryName": "US",
+      "organizationName": "Let's Encrypt",
+      "commonName": "YE2"
+    },
+    "notBefore_utc": "Dec  1 14:35:45 2026 GMT",
+    "notAfter_utc": "Mar  1 14:35:44 2027 GMT"
+  },
+  "http_redirect": {
+    "status": 308,
+    "location": "https://oxstore.orionwen.cn/.well-known/acp.json"
+  },
+  "probes": {
+    "GET /.well-known/acp.json (anon)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "GET /.well-known/acp.json (wrong key)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "GET /api/agent/feed (anon)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "GET /carts (anon)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "POST /carts (anon)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "GET /carts/cart_ag061_probe (anon)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "GET /carts/cart_ag061_probe (wrong key)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "GET /checkout_sessions (anon)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "type": "invalid_request",
+        "code": "UNAUTHORIZED",
+        "message": "商户认证失败",
+        "param": "$.headers.Authorization"
+      }
+    },
+    "GET /api/cart-previews/cart_ag061_probe (anon)": {
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "type": "invalid_request",
+        "code": "CART_NOT_FOUND",
+        "message": "购物车不存在、已取消或已过期",
+        "param": "cart_id"
+      }
+    },
+    "POST /api/cart-previews/cart_ag061_probe/import (anon)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "code": 40101,
+        "message": "请先登录",
+        "data": null
+      }
+    },
+    "POST /api/admin/agent/carts (anon)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "code": 40101,
+        "message": "请先登录",
+        "data": null
+      }
+    },
+    "GET /api/admin/agent/status (anon)": {
+      "status": 401,
+      "content_type": "application/json;charset=UTF-8",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "code": 40101,
+        "message": "请先登录",
+        "data": null
+      }
+    },
+    "GET /api/products/agent-feed?page=1&size=3 (anon)": {
+      "status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "products": [
+          {
+            "id": "1",
+            "sku": "OX-00000001",
+            "name": "轻薄笔记本电脑 14 英寸",
+            "price": 429900,
+            "stock": 12,
+            "category": "电脑办公",
+            "description": "14 英寸 2.2K 屏，16GB 内存 + 512GB 固态，续航约 12 小时。",
+            "images": [
+              "https://oxstore.orionwen.cn/api/images/1ceb8346-ebb7-4656-88ae-6adba70e3eb7.png"
+            ],
+            "attributes": {},
+            "created_at": "2026-12-01T15:40:54Z",
+            "updated_at": "2026-12-01T15:40:54Z"
+          },
+          {
+            "id": "2",
+            "sku": "OX-00000002",
+            "name": "无线降噪蓝牙耳机",
+            "price": 29900,
+            "stock": 59,
+            "category": "手机数码",
+            "description": "主动降噪，单次续航 30 小时，支持多设备连接。",
+            "images": [
+              "https://oxstore.orionwen.cn/api/images/a70c26db-975f-4b0f-bc57-bee85d8d32ed.png"
+            ],
+            "attributes": {},
+            "created_at": "2026-12-01T15:40:54Z",
+            "updated_at": "2026-12-01T15:40:57Z"
+          },
+          {
+            "id": "3",
+            "sku": "OX-00000003",
+            "name": "机械键盘 87 键青轴",
+            "price": 18900,
+            "stock": 34,
+            "category": "电脑办公",
+            "description": "热插拔轴体，PBT 键帽，Type-C 连接。",
+            "images": [
+              "https://oxstore.orionwen.cn/api/images/b006ef4b-0acd-4d41-a5c9-e331a48f9727.png"
+            ],
+            "attributes": {},
+            "created_at": "2026-12-01T15:40:55Z",
+            "updated_at": "2026-12-01T15:41:00Z"
+          }
+        ],
+        "total": 13,
+        "page": 1,
+        "size": 3
+      }
+    },
+    "GET /cart/cart_ag061_probe (SPA HTML)": {
+      "status": 200,
+      "content_type": "text/html",
+      "cache_control": null,
+      "body": "<!doctype html>\r\n<html lang=\"zh-CN\">\r\n  <head>\r\n    <meta charset=\"UTF-8\" />\r\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\r\n    <title>在线购物系统</title>\r\n    <script type=\"module\" crossorigin src=\"/assets/index-"
+    },
+    "GET /admin/agent-cart (SPA HTML)": {
+      "status": 200,
+      "content_type": "text/html",
+      "cache_control": null,
+      "body": "<!doctype html>\r\n<html lang=\"zh-CN\">\r\n  <head>\r\n    <meta charset=\"UTF-8\" />\r\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\r\n    <title>在线购物系统</title>\r\n    <script type=\"module\" crossorigin src=\"/assets/index-"
+    },
+    "GET /api/nonexistent-ag061-probe": {
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "no-cache, no-store, max-age=0, must-revalidate",
+      "body": {
+        "code": 404,
+        "message": "接口或资源不存在",
+        "data": null
+      }
+    }
+  },
+  "public_image_probe": {
+    "url": "https://oxstore.orionwen.cn/api/images/1ceb8346-ebb7-4656-88ae-6adba70e3eb7.png",
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 1069
+  }
+}

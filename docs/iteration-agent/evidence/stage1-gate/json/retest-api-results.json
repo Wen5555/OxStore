@@ -1,0 +1,333 @@
+{
+  "meta": {
+    "executor": "R2 (YanPeng240607)",
+    "retest_time_utc8": "2026-12-21 21:56 CST (UTC+8)",
+    "baseline_sha": "1e5bdbc50cfed87f24f3e5a82fe3ee0a6f1be1dd",
+    "branch": "agent/stage1-retest",
+    "sut_base_url": "http://127.0.0.1:8080",
+    "db_engine": "MySQL 8.0.46-0ubuntu0.24.04.6",
+    "redacted": true
+  },
+  "results": {
+    "def_ag_001_api": {
+      "admin_status_anonymous": {
+        "status": 401,
+        "body": {
+          "code": 40101,
+          "message": "请先登录",
+          "data": null
+        }
+      },
+      "admin_status_buyer_jwt": {
+        "status": 403,
+        "body": {
+          "code": 40301,
+          "message": "角色无权访问",
+          "data": null
+        }
+      },
+      "admin_status_merchant_key": {
+        "status": 401,
+        "body": {
+          "code": 40101,
+          "message": "请重新登录",
+          "data": null
+        }
+      },
+      "admin_status_seller_jwt": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "message": "ok",
+          "data": {
+            "discoveryUrl": "http://127.0.0.1:8080/.well-known/acp.json",
+            "publicBaseUrl": "http://127.0.0.1:8080",
+            "releaseStage": 1,
+            "merchantId": "acp-platform",
+            "merchantKeyConfigured": true,
+            "allChecksPassed": true,
+            "checks": [
+              {
+                "code": "MERCHANT_KEY",
+                "ok": true,
+                "message": "商户密钥已配置（值不显示）"
+              },
+              {
+                "code": "PLATFORM_BASE_URL",
+                "ok": true,
+                "message": "公网入口地址格式正确"
+              },
+              {
+                "code": "FEED_ENDPOINT",
+                "ok": true,
+                "message": "Feed 地址位于公网入口之下：http://127.0.0.1:8080/api/agent/feed"
+              }
+            ],
+            "discovery": {
+              "name": "OxStore Agent+ 商城",
+              "protocol": {
+                "supported_versions": [
+                  "2026-11-19"
+                ],
+                "name": "acp"
+              },
+              "transports": [
+                "rest"
+              ],
+              "capabilities": {
+                "services": [
+                  "product_feed"
+                ]
+              },
+              "endpoints": {
+                "product_feed": "http://127.0.0.1:8080/api/agent/feed",
+                "carts": "",
+                "checkout_sessions": "",
+                "merchant_agent": ""
+              }
+            }
+          }
+        }
+      },
+      "admin_config_seller_jwt_pr72_not_merged": {
+        "status": 500,
+        "body": {
+          "code": 50000,
+          "message": "服务器内部错误",
+          "data": null
+        }
+      },
+      "discovery_anonymous": {
+        "status": 401,
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      },
+      "discovery_seller_jwt": {
+        "status": 401,
+        "body": {
+          "type": "invalid_request",
+          "code": "UNAUTHORIZED",
+          "message": "商户认证失败",
+          "param": "$.headers.Authorization"
+        }
+      },
+      "discovery_merchant_key": {
+        "status": 200,
+        "body": {
+          "name": "OxStore Agent+ 商城",
+          "protocol": {
+            "supported_versions": [
+              "2026-11-19"
+            ],
+            "name": "acp"
+          },
+          "transports": [
+            "rest"
+          ],
+          "capabilities": {
+            "services": [
+              "product_feed"
+            ]
+          },
+          "endpoints": {
+            "product_feed": "http://127.0.0.1:8080/api/agent/feed",
+            "carts": "",
+            "checkout_sessions": "",
+            "merchant_agent": ""
+          }
+        }
+      },
+      "discovery_matches_admin_status": true,
+      "preview_feed_status": 200,
+      "preview_feed_count": 3,
+      "preview_feed_total": 6,
+      "secret_leaked_in_status": false,
+      "secret_leaked_in_preview": false,
+      "secret_leaked_in_backend_log": false,
+      "db_zero_side_effects": true,
+      "db_counts_before": {
+        "agent_cart": 0,
+        "agent_cart_item": 0,
+        "agent_checkout_session": 0,
+        "agent_idempotency_record": 0,
+        "cart_item": 0,
+        "cart_item_tombstone": 1,
+        "checkout_confirmation": 0,
+        "checkout_confirmation_item": 0,
+        "order_history": 0,
+        "order_item": 0,
+        "order_logistics": 0,
+        "product": 10,
+        "product_image": 9,
+        "product_status_event": 19,
+        "shop_order": 0
+      },
+      "db_counts_after": {
+        "agent_cart": 0,
+        "agent_cart_item": 0,
+        "agent_checkout_session": 0,
+        "agent_idempotency_record": 0,
+        "cart_item": 0,
+        "cart_item_tombstone": 1,
+        "checkout_confirmation": 0,
+        "checkout_confirmation_item": 0,
+        "order_history": 0,
+        "order_item": 0,
+        "order_logistics": 0,
+        "product": 10,
+        "product_image": 9,
+        "product_status_event": 19,
+        "shop_order": 0
+      }
+    },
+    "gateway_regression": {
+      "bad_api_version": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "API-Version 必须为 2026-11-19",
+          "param": "$.headers.API-Version"
+        }
+      },
+      "missing_idempotency_key": {
+        "status": 400,
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符",
+          "param": "$.headers.Idempotency-Key"
+        }
+      },
+      "agent_feed_ok": {
+        "status": 200,
+        "total": 6,
+        "count": 6
+      }
+    },
+    "sku_concurrency_retest": [
+      {
+        "round": 1,
+        "threads": 2,
+        "target_sku": "RETEST-RACE-SKU-R1-NP6NXB",
+        "statuses": [
+          409,
+          200
+        ],
+        "count_200": 1,
+        "count_409": 1,
+        "count_500": 0,
+        "db_rows_with_sku": 1,
+        "sample_409_body": {
+          "code": 40901,
+          "message": "SKU 已被其他商品使用，请刷新后换一个唯一 SKU。",
+          "data": null
+        }
+      },
+      {
+        "round": 2,
+        "threads": 2,
+        "target_sku": "RETEST-RACE-SKU-R2-QH4W8E",
+        "statuses": [
+          409,
+          200
+        ],
+        "count_200": 1,
+        "count_409": 1,
+        "count_500": 0,
+        "db_rows_with_sku": 1,
+        "sample_409_body": {
+          "code": 40901,
+          "message": "SKU 已被其他商品使用，请刷新后换一个唯一 SKU。",
+          "data": null
+        }
+      },
+      {
+        "round": 3,
+        "threads": 2,
+        "target_sku": "RETEST-RACE-SKU-R3-20LWED",
+        "statuses": [
+          409,
+          200
+        ],
+        "count_200": 1,
+        "count_409": 1,
+        "count_500": 0,
+        "db_rows_with_sku": 1,
+        "sample_409_body": {
+          "code": 40901,
+          "message": "SKU 已被其他商品使用，请刷新后换一个唯一 SKU。",
+          "data": null
+        }
+      },
+      {
+        "round": 4,
+        "threads": 2,
+        "target_sku": "RETEST-RACE-SKU-R4-B29WT0",
+        "statuses": [
+          200,
+          409
+        ],
+        "count_200": 1,
+        "count_409": 1,
+        "count_500": 0,
+        "db_rows_with_sku": 1,
+        "sample_409_body": {
+          "code": 40901,
+          "message": "SKU 已被其他商品使用，请刷新后换一个唯一 SKU。",
+          "data": null
+        }
+      },
+      {
+        "round": 5,
+        "threads": 2,
+        "target_sku": "RETEST-RACE-SKU-R5-WJC5BC",
+        "statuses": [
+          200,
+          409
+        ],
+        "count_200": 1,
+        "count_409": 1,
+        "count_500": 0,
+        "db_rows_with_sku": 1,
+        "sample_409_body": {
+          "code": 40901,
+          "message": "SKU 已被其他商品使用，请刷新后换一个唯一 SKU。",
+          "data": null
+        }
+      },
+      {
+        "round": 6,
+        "threads": 8,
+        "target_sku": "RETEST-RACE-SKU-R6-QDT8WZ",
+        "statuses": [
+          409,
+          400,
+          400,
+          400,
+          409,
+          409,
+          400,
+          200
+        ],
+        "count_200": 1,
+        "count_409": 3,
+        "count_500": 0,
+        "db_rows_with_sku": 1,
+        "sample_409_body": {
+          "code": 40901,
+          "message": "SKU 已被其他商品使用，请刷新后换一个唯一 SKU。",
+          "data": null
+        }
+      }
+    ],
+    "feed_clean_after_cleanup": {
+      "status": 200,
+      "total": 6
+    }
+  }
+}

@@ -40,6 +40,15 @@ payment:
 agent:
   merchant-api-key: ${AGENT_MERCHANT_API_KEY:}
   merchant-id: ${AGENT_MERCHANT_ID:acp-platform}
+  # 阶段 4（AG-041/AG-043）：模型密钥只从环境注入，绝不能写入代码、日志、响应或审计表。
+  deepseek:
+    base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+    api-key: ${DEEPSEEK_API_KEY:}
+    model: ${DEEPSEEK_MODEL:deepseek-chat}
+    timeout-ms: ${DEEPSEEK_TIMEOUT_MS:7000}
+  sandbox:
+    # 仅测试环境显式开启；生产默认关闭故障注入。
+    fault-injection-enabled: ${AGENT_SANDBOX_FAULT_INJECTION:false}
 
 # 应用自定义配置
 shop:
@@ -48,6 +57,9 @@ shop:
     orphan-retention: ${AFTER_SALE_ORPHAN_RETENTION:PT24H}
   admin:
     initial-password: ${ADMIN_INITIAL_PASSWORD:}
+  # 手机号验证码登录：未接短信服务商。留空即关闭；填服务器本地目录后，验证码写入 <手机号>.txt 模拟收件
+  sms:
+    outbox-dir: ${SMS_OUTBOX_DIR:}
   jwt:
     secret: ${JWT_SECRET}
     # 令牌有效期（毫秒），默认 2 小时

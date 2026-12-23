@@ -101,3 +101,44 @@ Linux 将第一行换为 `sh ./init-tls.sh`。证书是自签的（CN=localhost�
 - 售后附件与商品图片共用 `uploads` 数据卷（附件在 `/app/uploads/after-sale/`），`down` 不会删除；Nginx 与后端对售后附件不设大小上限。
 - 完整说明、故障现象与排查、证据位置见源码 `docs/iterationC/C-039-配置HTTPS图片卷与模拟器运行交接.md`。
 
+
+## 7. Agent+ 公网入口、密钥与探测（AG-020）
+
+Agent+ 的对外协议入口都在同一个公网 HTTPS 域名下，由前端容器的 Nginx 分流：
+
+| 路径 | 去向 | 说明 |
+| --- | --- | --- |
+| `= /.well-known/acp.json` | 后端 | 发现文档，阶段 1 |
+| `/api/agent/…` | 后端 | Feed、Chat（被既有 `/api/` 规则覆盖） |
+| `/carts…`、`/checkout_sessions…` | 后端 | 阶段 2、3；未发布时无密钥得 401，**不会**落到前端页面 |
+| `/api/…` | 后端 | 既有 Web API |
+| 其余 | 静态前端（SPA 回退） | 最后匹配 |
+
+改 location 时必须同步三处：`frontend/nginx.conf`、`nginx.https.conf` 的两个 server；上线前跑下面的探测确认没有被 SPA 吞掉。
+
+**环境变量**（只放 `.env`，已被 `.gitignore` 忽略；不要写进代码、日志、截图、PR）：
+
+| 变量 | 含义 |
+| --- | --- |
+| `PLATFORM_BASE_URL` | 本商城自己的公网 HTTPS 入口，无结尾斜杠，如 `https://shop.example.com`。发现文档和商品图片地址由它生成；留空时发现文档只有相对路径，平台无法使用 |
+| `AGENT_MERCHANT_API_KEY` | 商户密钥，在课程平台 `merchant.html` 登记同一个值。**留空 = 所有 Agent 接口一律 401**。`init-env` 会随机生成 |
+| `AGENT_MERCHANT_ID` | 公开的商户标识（默认 `acp-platform`），幂等回执存的是它而不是密钥；不得等于密钥 |
+| `AGENT_RELEASE_STAGE` | 已开放到第几阶段（1～4）。未通过门禁的阶段，发现文档里对应地址留空 |
+| `DEEPSEEK_BASE_URL` / `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` | 阶段 4 商家智能体真实模型调用；密钥只放 `.env`/部署环境，不入库、不打印；`base URL` 留空时使用 `https://api.deepseek.com` |
+| `DEEPSEEK_TIMEOUT_MS` | 模型调用硬超时，默认 `7000`；客户端会把大于 `7000` 的值截断到 7000 ms |
+| `AGENT_SANDBOX_FAULT_INJECTION` | 沙箱故障注入开关，默认 `false`；仅测试/演练环境设为 `true`，生产保持 `false`。Compose 已透传该变量，设置后需重启后端容器 |
+
+后端启动时会在日志里写一行 Agent 配置摘要：是否配置了密钥（不打印密钥）、阶段、`PLATFORM_BASE_URL`，若地址为空、不是 https 或带结尾斜杠会给出 WARN。
+
+**可信 CA 证书**：`init-tls` 生成的是自签证书，只用于本机演示。线上用可信 CA（如 Let’s Encrypt）时，把完整证书链和私钥分别放成 `deploy/docker/certs/server.crt`、`server.key`（`nginx.https.conf` 读取这两个文件名），用 `compose.https.yml` 启动；平台要求公网可达，宿主机防火墙/安全组需放行 443。证书与私钥不入库。
+
+**探测**（只读，不创建订单、不扣库存）：
+
+```powershell
+$env:AGENT_MERCHANT_API_KEY = '<从 .env 读取，不要贴到聊天或日志>'
+python scripts/check_agent_public.py --base-url https://shop.example.com
+```
+
+它检查：入口为 https；`/.well-known/acp.json`、`/carts`、`/checkout_sessions` 确实到了后端而不是前端页面；缺密钥/错密钥得 401，缺 `API-Version` 得 400；发现文档里的地址都在 `PLATFORM_BASE_URL` 之下；Feed 字段齐全；第一张商品图片无需登录即可读取。全部通过退出码为 0。自签证书的内部演示可加 `--insecure`，**验收不得使用**。
+
+**日志脱敏**：后端不记录 `Authorization` 与请求体；`AgentLogRedactionTest` 在最详细日志级别下验证真实密钥和被猜测的错误密钥都不会进入日志。Nginx 保持默认访问日志格式（不含请求头），不要为 Agent 路径自定义去记录 `Authorization`。

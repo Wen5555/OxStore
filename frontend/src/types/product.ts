@@ -31,6 +31,10 @@ export interface Product {
   name: string
   price: number
   stock: string
+  sku: string
+  spuCode: string
+  attributes: Record<string, string>
+  requiresCustomization: boolean
   category2Id: number
   categoryName: string
   status: ProductStatus
@@ -69,6 +73,10 @@ export interface ProductDetailResponse {
   statusUpdatedAt: string
   sellingMode?: SellingMode
   auction?: AuctionSummary
+  sku: string
+  spuCode: string
+  attributes: Record<string, string>
+  requiresCustomization: boolean
 }
 
 export function mapProductSummary(response: ProductSummaryResponse): ProductSummary {
@@ -90,6 +98,10 @@ export function mapProductDetail(response: ProductDetailResponse): Product {
     name: response.name,
     price: response.price,
     stock: String(response.stock),
+    sku: response.sku,
+    spuCode: response.spuCode,
+    attributes: response.attributes,
+    requiresCustomization: response.requiresCustomization,
     category2Id: response.category2Id,
     categoryName: response.category2Name,
     status: response.status,

@@ -1,0 +1,29 @@
+{
+  "case_id": "PB-AG03-AC2-PERSIST",
+  "ac_id": "PB-AG03-AC2",
+  "stage": "阶段 1",
+  "test_task": "AG-051",
+  "evidence_type": "真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:10Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [],
+  "sql_before": null,
+  "sql_after": {
+    "v10_verify_summary": {
+      "server_version": "8.0.46-0ubuntu0.24.04.6",
+      "checks": 24,
+      "failed": 0
+    }
+  },
+  "assertions": [
+    {
+      "check": "verify_agent_v10_database.py all 24 checks passed",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}

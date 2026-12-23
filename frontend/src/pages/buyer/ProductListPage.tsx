@@ -4,11 +4,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import { getCategoryTree, getProducts } from '../../api/catalog'
 import type { CategoryTreeItem, Page } from '../../types/common'
 import type { ProductSummary } from '../../types/product'
+import { clearSession, getSessionStatus, toHttpsMediaUrl } from '../../guards'
 
 const PAGE_SIZE = 10
 
 function productImage(product: ProductSummary) {
-  return product.mainImageUrl || '/placeholder-product.svg'
+  return toHttpsMediaUrl(product.mainImageUrl)
 }
 
 export default function ProductListPage() {
@@ -22,7 +23,7 @@ export default function ProductListPage() {
   const [categoryError, setCategoryError] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
   const navigate = useNavigate()
-  const loggedIn = Boolean(localStorage.getItem('customer_token'))
+  const loggedIn = getSessionStatus('customer') === 'authenticated'
 
   useEffect(() => {
     getCategoryTree()
@@ -62,9 +63,7 @@ export default function ProductListPage() {
                 <Button onClick={() => navigate('/me/account')}>我的账户</Button>
                 <Button onClick={() => navigate('/me/order-history')}>订单历史</Button>
                 <Button onClick={() => {
-                  localStorage.removeItem('customer_token')
-                  localStorage.removeItem('customer_username')
-                  localStorage.removeItem('customer_user_id')
+                  clearSession('customer')
                   window.location.reload()
                 }}>退出登录</Button>
               </>

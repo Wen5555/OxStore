@@ -977,6 +977,7 @@ test('卖家库存改为正数不会触发自动上架，旧意向归档可按�
     if (method === 'PATCH') {
       await route.fulfill(apiResponse({
         productId: 7, name: '零库存商品', price: 20, category2Id: 2, category2Name: '家居',
+        sku: 'SKU-7', spuCode: 'SPU-7', attributes: {}, requiresCustomization: false,
         stock: '3', descriptionHtml: '', images: [], mainImagePath: null, status: 'OFFLINE',
         canPurchase: false, publishedAt: '2026-11-16T10:00:00', statusUpdatedAt: '2026-11-16T10:00:00',
         sellingMode: 'FIXED_PRICE',
@@ -986,6 +987,7 @@ test('卖家库存改为正数不会触发自动上架，旧意向归档可按�
     await route.fulfill(apiResponse({
       items: [{
         productId: 7, name: '零库存商品', price: 20, category2Id: 2, category2Name: '家居',
+        sku: 'SKU-7', spuCode: 'SPU-7', attributes: {}, requiresCustomization: false,
         stock: '0', descriptionHtml: '', images: [], mainImagePath: null, status: 'OFFLINE',
         canPurchase: false, publishedAt: '2026-11-16T10:00:00', statusUpdatedAt: '2026-11-16T10:00:00',
         sellingMode: 'FIXED_PRICE',
@@ -1009,7 +1011,7 @@ test('卖家库存改为正数不会触发自动上架，旧意向归档可按�
   await page.goto('/admin/products/7/edit')
   await expect(page.getByText('库存恢复为正数不会自动上架')).toBeVisible()
   await page.getByLabel('库存数量').fill('3')
-  await page.getByRole('button', { name: '保存库存和类目' }).click()
+  await page.getByRole('button', { name: '保存商品信息' }).click()
   await expect(page).toHaveURL('/admin/products')
   expect(onlineRequests).toBe(0)
   await page.goto('/admin/legacy-intents?customerId=17')

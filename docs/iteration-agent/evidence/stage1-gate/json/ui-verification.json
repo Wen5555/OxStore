@@ -1,0 +1,59 @@
+{
+  "executed_at_utc": "2026-12-21T03:46:56.935Z",
+  "frontend_url": "http://127.0.0.1:5173",
+  "checks": {
+    "agent_feed_page": {
+      "url": "http://127.0.0.1:5173/agent",
+      "assertions": {
+        "has_std10": true,
+        "has_var_blk": true,
+        "has_var_wht": true,
+        "has_low2": true,
+        "has_custom_tag": true,
+        "has_noimg": true,
+        "excludes_zero": true,
+        "excludes_offm": true,
+        "excludes_auc": true,
+        "detail_navigation_ok": true
+      },
+      "verdict": "PASS",
+      "screenshot": "/workspace/docs/iteration-agent/evidence/stage1-gate/screenshots/ag051-agent-feed-page.png"
+    },
+    "product_edit_page": {
+      "url": "http://127.0.0.1:5173/admin/products/1/edit",
+      "assertions": {
+        "page_loaded": true,
+        "preview_has_sku": true,
+        "preview_has_spu": true,
+        "preview_has_attrs": true,
+        "preview_has_custom_flag": true
+      },
+      "verdict": "PASS",
+      "screenshot": "/workspace/docs/iteration-agent/evidence/stage1-gate/screenshots/ag051-product-edit-page.png"
+    },
+    "agent_config_page_ag038": {
+      "url": "http://127.0.0.1:5173/admin/agent-config",
+      "assertions": {
+        "discovery_probe_failed_shown": true,
+        "feed_preview_is_placeholder": true,
+        "public_url_is_placeholder": true,
+        "recent_probe_is_placeholder": true,
+        "no_secret_rendered": true,
+        "discovery_network_capture": [
+          {
+            "url": "http://127.0.0.1:5173/.well-known/acp.json",
+            "status": 404,
+            "contentType": ""
+          },
+          {
+            "url": "http://127.0.0.1:5173/.well-known/acp.json",
+            "status": 404,
+            "contentType": ""
+          }
+        ]
+      },
+      "verdict": "FAIL (DEF-AG-001 REPRODUCED)",
+      "screenshot": "/workspace/docs/iteration-agent/evidence/stage1-gate/screenshots/ag038-agent-config-defect.png"
+    }
+  }
+}

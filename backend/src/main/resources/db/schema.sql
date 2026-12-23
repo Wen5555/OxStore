@@ -1,4 +1,7 @@
 -- MySQL 8.0.16+ / InnoDB / utf8mb4. Application business timestamps use Asia/Shanghai.
+-- The MySQL image's init script reads this file with a latin1 client; without the next line the Chinese
+-- seed data (logistics_carrier names) is stored double-encoded.
+SET NAMES utf8mb4;
 CREATE TABLE seller (
     id BIGINT NOT NULL AUTO_INCREMENT,
     username VARCHAR(50) NOT NULL,
@@ -15,8 +18,10 @@ CREATE TABLE customer (
     phone VARCHAR(20) NOT NULL,
     location VARCHAR(200) NULL,
     registered_at DATETIME(6) NOT NULL,
+    phone_normalized VARCHAR(11) NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_customer_username (username),
+    UNIQUE KEY uk_customer_phone_normalized (phone_normalized),
     KEY idx_customer_registered (registered_at, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -1141,3 +1146,206 @@ DELIMITER ;
 -- session and Web orders must not have one. The address checks, guard trigger and payment/refund/after-sale triggers
 -- above already accept A. The address may be supplied once before shipping and is required to ship or complete.
 ALTER TABLE shop_order ADD CONSTRAINT chk_shop_order_agent CHECK ((contract_version = 'A') = (checkout_session_id IS NOT NULL));
+
+-- ======================= Agent+ ACP Cart (V13, AG-014) =======================
+-- Stage-2 tables (created empty; nothing writes to them until the stage-1 gate has passed and AG-007/AG-008 ship).
+-- agent_cart is one platform cart isolated by merchant_id (lookups are always by merchant + public_id); agent_cart_item
+-- holds its lines with price/name snapshots in cents. A cancelled cart and its lines are frozen and kept for life.
+CREATE TABLE agent_cart (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    public_id VARCHAR(40) NOT NULL,
+    merchant_id VARCHAR(64) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS',
+    currency CHAR(3) NOT NULL DEFAULT 'CNY',
+    buyer_json LONGTEXT NOT NULL DEFAULT ('{}'),
+    expires_at DATETIME(6) NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    canceled_at DATETIME(6) NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_agent_cart_public (public_id),
+    KEY idx_agent_cart_merchant (merchant_id, id),
+    KEY idx_agent_cart_expiry (status, expires_at),
+    CONSTRAINT chk_agent_cart_public CHECK (public_id REGEXP '^[A-Za-z0-9_-]{3,40}$'),
+    CONSTRAINT chk_agent_cart_merchant CHECK (CHAR_LENGTH(TRIM(merchant_id)) > 0),
+    CONSTRAINT chk_agent_cart_currency CHECK (currency = 'CNY'),
+    CONSTRAINT chk_agent_cart_buyer CHECK (JSON_VALID(buyer_json) AND JSON_TYPE(buyer_json) = 'OBJECT'),
+    CONSTRAINT chk_agent_cart_version CHECK (version >= 0),
+    CONSTRAINT chk_agent_cart_state CHECK (
+        (status = 'IN_PROGRESS' AND canceled_at IS NULL) OR
+        (status = 'CANCELED' AND canceled_at IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE agent_cart_item (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    cart_id BIGINT NOT NULL,
+    position INT NOT NULL,
+    product_id BIGINT NOT NULL,
+    product_name_snapshot VARCHAR(200) NOT NULL,
+    unit_price_cents BIGINT NOT NULL,
+    quantity LONGTEXT NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_agent_cart_item_product (cart_id, product_id),
+    UNIQUE KEY uk_agent_cart_item_position (cart_id, position),
+    KEY idx_agent_cart_item_product (product_id),
+    CONSTRAINT fk_agent_cart_item_cart FOREIGN KEY (cart_id) REFERENCES agent_cart (id),
+    CONSTRAINT fk_agent_cart_item_product FOREIGN KEY (product_id) REFERENCES product (id),
+    CONSTRAINT chk_agent_cart_item_position CHECK (position >= 0),
+    CONSTRAINT chk_agent_cart_item_price CHECK (unit_price_cents > 0),
+    CONSTRAINT chk_agent_cart_item_quantity CHECK (
+        quantity <> '' AND quantity NOT REGEXP '[^0-9]' AND quantity NOT LIKE '0%')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DELIMITER //
+-- A cart is always opened IN_PROGRESS, at version 0.
+CREATE TRIGGER trg_agent_cart_insert BEFORE INSERT ON agent_cart
+FOR EACH ROW
+BEGIN
+  IF NEW.status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cart starts IN_PROGRESS';
+  END IF;
+END//
+-- Identity never changes, a cancelled cart is frozen, the version only moves forward.
+CREATE TRIGGER trg_agent_cart_update BEFORE UPDATE ON agent_cart
+FOR EACH ROW
+BEGIN
+  IF NEW.public_id <> OLD.public_id OR NEW.merchant_id <> OLD.merchant_id OR NEW.created_at <> OLD.created_at THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'cart identity is immutable';
+  END IF;
+  IF OLD.status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cancelled cart cannot change';
+  END IF;
+  IF NEW.version < OLD.version THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cart version cannot go back';
+  END IF;
+END//
+CREATE TRIGGER trg_agent_cart_delete BEFORE DELETE ON agent_cart
+FOR EACH ROW
+BEGIN
+  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'carts are kept for life';
+END//
+
+-- Lines can only be written while their cart is IN_PROGRESS; a line never moves to another cart.
+CREATE TRIGGER trg_agent_cart_item_insert BEFORE INSERT ON agent_cart_item
+FOR EACH ROW
+BEGIN
+  DECLARE c_status VARCHAR(20);
+  SELECT status INTO c_status FROM agent_cart WHERE id = NEW.cart_id;
+  IF c_status IS NULL OR c_status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'lines can only be written to an in-progress cart';
+  END IF;
+END//
+CREATE TRIGGER trg_agent_cart_item_update BEFORE UPDATE ON agent_cart_item
+FOR EACH ROW
+BEGIN
+  DECLARE c_status VARCHAR(20);
+  IF NEW.cart_id <> OLD.cart_id THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'a cart line cannot move to another cart';
+  END IF;
+  SELECT status INTO c_status FROM agent_cart WHERE id = OLD.cart_id;
+  IF c_status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'the lines of a cancelled cart cannot change';
+  END IF;
+END//
+CREATE TRIGGER trg_agent_cart_item_delete BEFORE DELETE ON agent_cart_item
+FOR EACH ROW
+BEGIN
+  DECLARE c_status VARCHAR(20);
+  SELECT status INTO c_status FROM agent_cart WHERE id = OLD.cart_id;
+  IF c_status <> 'IN_PROGRESS' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'the lines of a cancelled cart cannot be removed';
+  END IF;
+END//
+DELIMITER ;
+
+-- Phone identity (AG-016, V14). See db/migrations/V14__agent_phone_identity.sql for the rules.
+CREATE TABLE phone_identity_lock (
+    phone_normalized VARCHAR(11) NOT NULL,
+    PRIMARY KEY (phone_normalized)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE customer_phone_conflict (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    phone_normalized VARCHAR(11) NOT NULL,
+    customer_id BIGINT NOT NULL,
+    reason VARCHAR(20) NOT NULL,
+    detected_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    resolved_at DATETIME(6) NULL,
+    resolution_note VARCHAR(500) NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_customer_phone_conflict (phone_normalized, customer_id),
+    KEY idx_customer_phone_conflict_customer (customer_id),
+    CONSTRAINT fk_customer_phone_conflict_customer FOREIGN KEY (customer_id) REFERENCES customer (id),
+    CONSTRAINT chk_customer_phone_conflict_reason CHECK (reason IN ('DUPLICATE_PHONE', 'USERNAME_TAKEN'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE phone_verification_code (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    phone_normalized VARCHAR(11) NOT NULL,
+    code_hash VARCHAR(100) NOT NULL,
+    created_at DATETIME(6) NOT NULL,
+    expires_at DATETIME(6) NOT NULL,
+    failed_attempts INT NOT NULL DEFAULT 0,
+    consumed_at DATETIME(6) NULL,
+    PRIMARY KEY (id),
+    KEY idx_phone_verification_code_latest (phone_normalized, id),
+    CONSTRAINT chk_phone_verification_code_attempts CHECK (failed_attempts >= 0),
+    CONSTRAINT chk_phone_verification_code_window CHECK (expires_at > created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Agent+ merchant knowledge and chat audit (V15, AG-017).
+CREATE TABLE agent_merchant_knowledge (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    category VARCHAR(20) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    content VARCHAR(4000) NOT NULL,
+    published TINYINT(1) NOT NULL DEFAULT 0,
+    version BIGINT NOT NULL DEFAULT 0,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_agent_knowledge_title (category, title),
+    KEY idx_agent_knowledge_published (published, category, id),
+    CONSTRAINT chk_agent_knowledge_category CHECK (
+        category IN ('CUSTOMIZATION', 'MATERIAL_CRAFT', 'SHIPPING', 'PAYMENT', 'AFTER_SALE')),
+    CONSTRAINT chk_agent_knowledge_title CHECK (CHAR_LENGTH(TRIM(title)) > 0),
+    CONSTRAINT chk_agent_knowledge_content CHECK (CHAR_LENGTH(TRIM(content)) > 0),
+    CONSTRAINT chk_agent_knowledge_version CHECK (version >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE agent_chat_audit_log (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    source VARCHAR(10) NOT NULL DEFAULT 'PLATFORM',
+    merchant_id VARCHAR(64) NULL,
+    session_id VARCHAR(2000) NOT NULL,
+    trace_id VARCHAR(64) NULL,
+    provider VARCHAR(40) NULL,
+    model VARCHAR(80) NULL,
+    model_called TINYINT(1) NOT NULL DEFAULT 0,
+    latency_ms INT NOT NULL,
+    prompt_tokens INT NULL,
+    completion_tokens INT NULL,
+    upstream_request_id VARCHAR(128) NULL,
+    fallback_used TINYINT(1) NOT NULL DEFAULT 0,
+    fallback_reason VARCHAR(40) NULL,
+    guard_blocked TINYINT(1) NOT NULL DEFAULT 0,
+    guard_reason VARCHAR(40) NULL,
+    fault_injected VARCHAR(40) NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    KEY idx_agent_audit_created (created_at, id),
+    KEY idx_agent_audit_session (session_id(191), id),
+    KEY idx_agent_audit_source (source, id),
+    KEY idx_agent_audit_fallback (fallback_used, id),
+    KEY idx_agent_audit_guard (guard_blocked, id),
+    CONSTRAINT chk_agent_audit_source CHECK (source IN ('PLATFORM', 'SANDBOX')),
+    CONSTRAINT chk_agent_audit_session CHECK (CHAR_LENGTH(TRIM(session_id)) > 0),
+    CONSTRAINT chk_agent_audit_latency CHECK (latency_ms >= 0),
+    CONSTRAINT chk_agent_audit_tokens CHECK (
+        (prompt_tokens IS NULL OR prompt_tokens >= 0) AND (completion_tokens IS NULL OR completion_tokens >= 0)),
+    CONSTRAINT chk_agent_audit_guard CHECK (guard_blocked = 0 OR model_called = 0),
+    CONSTRAINT chk_agent_audit_model CHECK (model_called = 0 OR provider IS NOT NULL),
+    CONSTRAINT chk_agent_audit_fault CHECK (fault_injected IS NULL OR source = 'SANDBOX')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+

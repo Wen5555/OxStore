@@ -86,7 +86,7 @@ class ChallengeBCheckoutPublicApiConcurrencyTest {
         return request("POST", "/api/me/orders", f.token(), Map.of("confirmationToken", f.confirmation(), "addressId", addresses.findByCustomerIdOrderByIdAsc(f.buyer().getId()).get(0).getId().toString()), key);
     }
     private Fixture fixture() throws Exception {
-        Customer c = customers.saveAndFlush(new Customer("http-" + UUID.randomUUID(), "hash", "13800000000",
+        Customer c = customers.saveAndFlush(new Customer("http-" + UUID.randomUUID(), "hash", "10000000000",
                 null, BusinessTime.now()));
         var category = categories.findAll().stream().filter(v -> !v.isRoot()).findFirst().orElseThrow();
         Product p = products.saveAndFlush(Product.create("http-" + UUID.randomUUID(), "",

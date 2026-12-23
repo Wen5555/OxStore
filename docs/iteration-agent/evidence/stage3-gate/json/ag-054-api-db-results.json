@@ -1,0 +1,541 @@
+{
+  "task": "AG-054",
+  "total": 23,
+  "passed": 23,
+  "failed": 0,
+  "results": [
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC1-POS-REUSE",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "order": {
+          "id": 6,
+          "customer_id": 1,
+          "status": "PENDING_PAYMENT",
+          "contract_version": "A",
+          "delivery_detail": null
+        },
+        "customer_before": {
+          "id": 1,
+          "username": "ag048_buyer_exist"
+        },
+        "counts": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC1-POS-AUTOCREATE",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "username": "13804809001",
+        "hash_prefix": "$2a$"
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC1-POS-SESSION-PHONE",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "customer_id": 1
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC1-NEG-NO-PHONE",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "error": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "请在对话中补充手机号",
+          "param": "$.buyer.phone"
+        },
+        "session": {
+          "status": "IN_PROGRESS"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC1-AUTH-SHIPPHONE",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "order": {
+          "customer_id": 1,
+          "delivery_phone": "13900000000",
+          "delivery_recipient": "李四",
+          "delivery_detail": "归属对照地址"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC1-AUTH-USERNAME-CONFLICT",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "error": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "该手机号的账号资料有冲突，请联系商城核实",
+          "param": "$.buyer.phone"
+        },
+        "session": {
+          "status": "IN_PROGRESS"
+        },
+        "accounts": [
+          {
+            "id": 4,
+            "username": "13804808888",
+            "phone_normalized": "13804801099"
+          }
+        ],
+        "conflict_id": 4
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC2-POS-OMIT-ADDRESS",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "order": {
+          "delivery_detail": null,
+          "status": "PENDING_PAYMENT"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC2-NEG",
+      "passed": true,
+      "detail": {
+        "status": 400,
+        "error": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "收货地址必须包含收件人、电话与详细地址",
+          "param": "$.shipping_address"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC3-NEG-ROLLBACK",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "error": {
+          "type": "invalid_request",
+          "code": "STOCK_NOT_ENOUGH",
+          "message": "商品 4 下架或库存不足",
+          "param": "$.line_items[1].quantity"
+        },
+        "std_stock": [
+          10,
+          10
+        ],
+        "orders": [
+          10,
+          10
+        ],
+        "session": {
+          "status": "IN_PROGRESS"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC3-RETRY",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "low": {
+          "stock": "0",
+          "status": "OFFLINE",
+          "offline_reason": "AUTO_ZERO",
+          "price": "33.30"
+        },
+        "std": {
+          "stock": "8",
+          "status": "ONLINE",
+          "offline_reason": null,
+          "price": "12.50"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC3-NEG2-PRICE",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "error": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "请更新会话并重新确认价格",
+          "param": "$.line_items[0].unit_price"
+        },
+        "session": {
+          "status": "IN_PROGRESS"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG09-AC1-POS",
+      "passed": true,
+      "detail": {
+        "cancel": 200,
+        "replay": 200,
+        "new_cancel": [
+          405,
+          {
+            "type": "invalid_request",
+            "code": "SESSION_NOT_CANCELABLE",
+            "message": "已终态结算会话不可取消",
+            "param": "status"
+          }
+        ]
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG09-AC1-NEG",
+      "passed": true,
+      "detail": {
+        "status": 405,
+        "error": {
+          "type": "invalid_request",
+          "code": "SESSION_NOT_CANCELABLE",
+          "message": "已终态结算会话不可取消",
+          "param": "status"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG09-AC1-NEG-COMPLETED",
+      "passed": true,
+      "detail": {
+        "status": 405,
+        "error": {
+          "type": "invalid_request",
+          "code": "SESSION_NOT_CANCELABLE",
+          "message": "已终态结算会话不可取消",
+          "param": "status"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "SEQ-AG05-LOCK-ORDER",
+      "passed": true,
+      "detail": {
+        "rounds": [
+          {
+            "statuses": [
+              200,
+              409
+            ],
+            "loser": {
+              "type": "invalid_request",
+              "code": "STOCK_NOT_ENOUGH",
+              "message": "商品 4 下架或库存不足",
+              "param": "$.line_items[1].quantity"
+            }
+          },
+          {
+            "statuses": [
+              200,
+              409
+            ],
+            "loser": {
+              "type": "invalid_request",
+              "code": "STOCK_NOT_ENOUGH",
+              "message": "商品 4 下架或库存不足",
+              "param": "$.line_items[1].quantity"
+            }
+          },
+          {
+            "statuses": [
+              200,
+              409
+            ],
+            "loser": {
+              "type": "invalid_request",
+              "code": "STOCK_NOT_ENOUGH",
+              "message": "商品 4 下架或库存不足",
+              "param": "$.line_items[1].quantity"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "SEQ-AG06-COMPLETE-VS-CANCEL",
+      "passed": true,
+      "detail": {
+        "statuses": [
+          405,
+          200
+        ],
+        "session": {
+          "status": "CANCELED",
+          "order_id": null
+        },
+        "stock": [
+          10,
+          10
+        ],
+        "bodies": [
+          {
+            "type": "invalid_request",
+            "code": "INVALID_PARAMS",
+            "message": "结算会话已取消，不能完成下单",
+            "param": "status"
+          },
+          {
+            "id": "cs_982da21e139444b4b66a3bd293795d28",
+            "status": "canceled",
+            "currency": "CNY",
+            "line_items": [
+              {
+                "id": "1",
+                "name": "AG048-标准保温杯-足库存10",
+                "quantity": 1,
+                "unit_price": 1250,
+                "line_total": 1250
+              }
+            ],
+            "totals": [
+              {
+                "label": "subtotal",
+                "amount": 1250
+              }
+            ],
+            "messages": [],
+            "links": [
+              {
+                "rel": "self",
+                "href": "http://127.0.0.1:5173/checkout_sessions/cs_982da21e139444b4b66a3bd293795d28"
+              },
+              {
+                "rel": "continue",
+                "href": "http://127.0.0.1:5173/agent/checkout/cs_982da21e139444b4b66a3bd293795d28"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "SEQ-AG04-PHONE-CONCUR",
+      "passed": true,
+      "detail": {
+        "phone": "13804809901",
+        "complete": [
+          200,
+          200
+        ],
+        "login": 200,
+        "login_uid": 5,
+        "customers": [
+          {
+            "id": 5,
+            "username": "13804809901"
+          }
+        ],
+        "orders": [
+          {
+            "customer_id": 5
+          },
+          {
+            "customer_id": 5
+          }
+        ]
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG08-AC4-TIMEOUT",
+      "passed": true,
+      "detail": {
+        "live_complete": [
+          200,
+          {
+            "id": 18,
+            "status": "PENDING_PAYMENT",
+            "contract_version": "A"
+          },
+          {
+            "id": "e9f3e9a2-826b-439d-9547-e6ecd795a02d",
+            "checkout_session_id": "cs_d10298d5cf3f4bd1a1815af0fcf0811e",
+            "permalink_url": "http://127.0.0.1:5173/orders/18"
+          }
+        ],
+        "inserted": {
+          "id": 19,
+          "status": "PENDING_PAYMENT",
+          "created_at": "2026-12-22 17:48:08.732003"
+        },
+        "order": {
+          "status": "CANCELLED",
+          "cancelled_by": "SYSTEM"
+        },
+        "low_after_order": {
+          "stock": "2",
+          "status": "ONLINE",
+          "offline_reason": null,
+          "price": "33.30"
+        },
+        "low_after_timeout": {
+          "stock": "2",
+          "status": "ONLINE",
+          "offline_reason": null,
+          "price": "33.30"
+        },
+        "session": {
+          "status": "COMPLETED"
+        },
+        "method": "C-046 INSERT aged created_at in Asia/Shanghai; API complete separately proved PENDING_PAYMENT"
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "SEQ-AG08-A-FIRST",
+      "passed": true,
+      "detail": {
+        "pay": 200,
+        "paid": {
+          "status": "PAID",
+          "paid_at": "2026-12-23 18:48:11.831154"
+        },
+        "after_due": {
+          "status": "PAID",
+          "cancelled_by": null,
+          "paid_at": "2026-12-23 18:48:11.831154"
+        },
+        "stock": {
+          "stock": "0",
+          "status": "OFFLINE",
+          "offline_reason": "AUTO_ZERO",
+          "price": "33.30"
+        },
+        "session": {
+          "status": "COMPLETED"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "SEQ-AG08-B-FIRST",
+      "passed": true,
+      "detail": {
+        "order": {
+          "id": 21,
+          "status": "CANCELLED",
+          "cancelled_by": "SYSTEM",
+          "paid_at": null
+        },
+        "pay": [
+          409,
+          {
+            "code": 40911,
+            "message": "订单已取消",
+            "data": null
+          }
+        ],
+        "stock": {
+          "stock": "2",
+          "status": "ONLINE",
+          "offline_reason": null,
+          "price": "33.30"
+        },
+        "session": {
+          "status": "COMPLETED"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "SEQ-AG08-SIMULTANEOUS",
+      "passed": true,
+      "detail": {
+        "pay": 200,
+        "final": {
+          "status": "PAID",
+          "cancelled_by": null,
+          "paid_at": "2026-12-23 18:49:23.985657"
+        },
+        "stock": {
+          "stock": "0",
+          "status": "OFFLINE",
+          "offline_reason": "AUTO_ZERO",
+          "price": "33.30"
+        },
+        "session": {
+          "status": "COMPLETED"
+        }
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "PB-AG09-AC4-SEVEN-STATES",
+      "passed": true,
+      "detail": {
+        "states": [
+          "PENDING_PAYMENT",
+          "PAID",
+          "CONFIRMED",
+          "PREPARED",
+          "SHIPPED",
+          "COMPLETED"
+        ],
+        "order_id": "23"
+      }
+    },
+    {
+      "task": "AG-054",
+      "case_id": "REG-C-AFTERSALE-ENTRY",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "body": {
+          "code": 0,
+          "message": "ok",
+          "data": {
+            "afterSaleId": "1",
+            "orderId": "23",
+            "orderNo": "7b8dc5d8-adf0-4372-b8b8-295b4d08d0b3",
+            "orderItemId": "27",
+            "productId": "1",
+            "productName": "AG048-标准保温杯-足库存10",
+            "customerId": "1",
+            "customerName": "ag048_buyer_exist",
+            "quantity": "1",
+            "title": "阶段3回归售后",
+            "description": "按商品行售后入口",
+            "images": [],
+            "status": "PENDING",
+            "submittedAt": "2026-12-23T18:49:28.119520",
+            "result": null,
+            "processedAt": null,
+            "refund": null
+          }
+        }
+      }
+    }
+  ]
+}

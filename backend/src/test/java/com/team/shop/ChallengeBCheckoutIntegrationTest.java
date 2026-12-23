@@ -59,7 +59,7 @@ class ChallengeBCheckoutIntegrationTest {
     @SpyBean CartItemRepository cart;
 
     record Reply(int status, JsonNode body) { JsonNode data() { return body.path("data"); } int code() { return body.path("code").asInt(); } }
-    private Customer buyer() { return customers.saveAndFlush(new Customer("checkout-"+UUID.randomUUID(),"hash","13800000000",null,BusinessTime.now())); }
+    private Customer buyer() { return customers.saveAndFlush(new Customer("checkout-"+UUID.randomUUID(),"hash","10000000000",null,BusinessTime.now())); }
     private String token(Customer c) { return jwt.generate(c.getId(),"CUSTOMER",c.getUsername()); }
     private String seller() { return jwt.generate(1L,"SELLER","admin"); }
     private Product product(String stock, String price) {

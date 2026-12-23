@@ -1,0 +1,123 @@
+[
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/auth/phone/code",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"验证码已发送\",\"data\":null}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/auth/phone/login",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"token\":\"<redacted-jwt>\",\"userId\":2,\"role\":\"CUSTOMER\",\"username\":\"ag033_buyer_b\"}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/products?page=1&size=10",
+    "status": 200,
+    "body": ""
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/me/orders/4",
+    "status": 403,
+    "body": "{\"code\":40302,\"message\":\"无权操作该订单\",\"data\":null}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/me/orders/4",
+    "status": 403,
+    "body": "{\"code\":40302,\"message\":\"无权操作该订单\",\"data\":null}"
+  }
+]

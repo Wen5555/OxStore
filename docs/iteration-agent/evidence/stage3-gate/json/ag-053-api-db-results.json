@@ -1,0 +1,219 @@
+{
+  "task": "AG-053",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "task": "AG-053",
+      "case_id": "PB-AG07-AC1-POS-CREATE",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "session": {
+          "id": "cs_34da68ed43a141c3b15b7c0ea1f3352d",
+          "status": "in_progress",
+          "currency": "CNY",
+          "line_items": [
+            {
+              "id": "1",
+              "name": "AG048-标准保温杯-足库存10",
+              "quantity": 1,
+              "unit_price": 1250,
+              "line_total": 1250
+            }
+          ],
+          "totals": [
+            {
+              "label": "subtotal",
+              "amount": 1250
+            }
+          ],
+          "messages": [],
+          "links": [
+            {
+              "rel": "self",
+              "href": "http://127.0.0.1:5173/checkout_sessions/cs_34da68ed43a141c3b15b7c0ea1f3352d"
+            },
+            {
+              "rel": "complete",
+              "href": "http://127.0.0.1:5173/checkout_sessions/cs_34da68ed43a141c3b15b7c0ea1f3352d/complete"
+            },
+            {
+              "rel": "continue",
+              "href": "http://127.0.0.1:5173/agent/checkout/cs_34da68ed43a141c3b15b7c0ea1f3352d"
+            }
+          ]
+        },
+        "db": {
+          "status": "IN_PROGRESS",
+          "total_cents": 1250,
+          "order_id": null,
+          "buyer_json": "{}"
+        }
+      }
+    },
+    {
+      "task": "AG-053",
+      "case_id": "PB-AG07-AC1-POS-UPDATE",
+      "passed": true,
+      "detail": {
+        "update1": 200,
+        "update2": 200,
+        "get": 200,
+        "buyer_phone": "13804801001",
+        "lines": [
+          {
+            "id": "1",
+            "name": "AG048-标准保温杯-足库存10",
+            "quantity": 2,
+            "unit_price": 1250,
+            "line_total": 2500
+          }
+        ]
+      }
+    },
+    {
+      "task": "AG-053",
+      "case_id": "PB-AG07-AC2-POS",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "fields_ok": true,
+        "totals": [
+          {
+            "label": "subtotal",
+            "amount": 8490
+          }
+        ],
+        "stock_unchanged": true
+      }
+    },
+    {
+      "task": "AG-053",
+      "case_id": "AG028-PREVIEW-WHITELIST",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "keys": [
+          "line_items",
+          "id",
+          "status",
+          "currency",
+          "totals"
+        ],
+        "cache": "no-store"
+      }
+    },
+    {
+      "task": "AG-053",
+      "case_id": "PB-AG07-AC2-NEG",
+      "passed": true,
+      "detail": {
+        "cases": [
+          {
+            "name": "empty",
+            "ok": true,
+            "status": 400,
+            "code": "INVALID_PARAMS",
+            "param": "$.line_items"
+          },
+          {
+            "name": "dup",
+            "ok": true,
+            "status": 400,
+            "code": "INVALID_PARAMS",
+            "param": "$.line_items[1].id"
+          },
+          {
+            "name": "qty0",
+            "ok": true,
+            "status": 400,
+            "code": "INVALID_PARAMS",
+            "param": "$.line_items[0].quantity"
+          },
+          {
+            "name": "custom",
+            "ok": true,
+            "status": 400,
+            "code": "INVALID_PARAMS",
+            "param": "$.line_items[0].id"
+          },
+          {
+            "name": "missing",
+            "ok": true,
+            "status": 404,
+            "code": "PRODUCT_NOT_FOUND",
+            "param": "$.line_items[0].id"
+          },
+          {
+            "name": "offline",
+            "ok": true,
+            "status": 409,
+            "code": "STOCK_NOT_ENOUGH",
+            "param": "$.line_items[0].quantity"
+          },
+          {
+            "name": "overstock",
+            "ok": true,
+            "status": 409,
+            "code": "STOCK_NOT_ENOUGH",
+            "param": "$.line_items[0].quantity"
+          }
+        ],
+        "failed_update": 409,
+        "preserved": true
+      }
+    },
+    {
+      "task": "AG-053",
+      "case_id": "PB-AG07-AC3-404",
+      "passed": true,
+      "detail": {
+        "get": [
+          404,
+          {
+            "type": "invalid_request",
+            "code": "SESSION_NOT_FOUND",
+            "message": "结算会话不存在",
+            "param": "checkout_session_id"
+          }
+        ],
+        "post": [
+          404,
+          {
+            "type": "invalid_request",
+            "code": "SESSION_NOT_FOUND",
+            "message": "结算会话不存在",
+            "param": "checkout_session_id"
+          }
+        ]
+      }
+    },
+    {
+      "task": "AG-053",
+      "case_id": "PB-AG07-AC3-TERMINAL-405",
+      "passed": true,
+      "detail": {
+        "canceled": [
+          405,
+          {
+            "type": "invalid_request",
+            "code": "INVALID_PARAMS",
+            "message": "结算会话已结束，不能再更新",
+            "param": "status"
+          }
+        ],
+        "completed": [
+          405,
+          {
+            "type": "invalid_request",
+            "code": "INVALID_PARAMS",
+            "message": "结算会话已结束，不能再更新",
+            "param": "status"
+          }
+        ]
+      }
+    }
+  ]
+}

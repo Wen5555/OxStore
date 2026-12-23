@@ -1,0 +1,201 @@
+{
+  "case_id": "PB-AG01-AC3-NEG",
+  "ac_id": "PB-AG01-AC3",
+  "stage": "阶段 1",
+  "test_task": "AG-049",
+  "evidence_type": "真实 HTTP / 真实 MySQL",
+  "sut_sha": "28eb2c5ae2dcc6ee7e7104a234b289091268a445",
+  "release_stage_env": "AGENT_RELEASE_STAGE=1",
+  "base_url": "http://127.0.0.1:8080",
+  "executed_at_utc": "2026-12-21T03:46:10Z",
+  "executor": "R2 (YanPeng240607)",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/.well-known/acp.json",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "API-Version 必须为 2026-11-19",
+          "param": "$.headers.API-Version"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "API-Version 必须为 2026-11-19",
+          "param": "$.headers.API-Version"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/carts",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "Idempotency-Key": "0dbe147f-2e7e-47e6-ae10-8b12814231e6"
+        },
+        "body": {
+          "line_items": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "API-Version 必须为 2026-11-19",
+          "param": "$.headers.API-Version"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/checkout_sessions",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2025-01-01",
+          "Idempotency-Key": "e4c3bc85-3a06-472c-80d1-5c6ddb642de6"
+        },
+        "body": {
+          "line_items": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "API-Version 必须为 2026-11-19",
+          "param": "$.headers.API-Version"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/agent/chat",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "2025-01-01",
+          "Idempotency-Key": "2677f68b-4991-47f3-b426-829b6ec7a20f"
+        },
+        "body": {
+          "session_id": "s1",
+          "question": "hi"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "API-Version 必须为 2026-11-19",
+          "param": "$.headers.API-Version"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/agent/feed",
+        "headers": {
+          "Authorization": "Bearer ***REDACTED***",
+          "API-Version": "   "
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json;charset=UTF-8",
+          "idempotent-replayed": null
+        },
+        "body": {
+          "type": "invalid_request",
+          "code": "INVALID_PARAMS",
+          "message": "API-Version 必须为 2026-11-19",
+          "param": "$.headers.API-Version"
+        }
+      }
+    }
+  ],
+  "sql_before": null,
+  "sql_after": {
+    "idem_cnt": 0
+  },
+  "assertions": [
+    {
+      "check": "GET /.well-known/acp.json API-Version=None -> 400 INVALID_PARAMS ($.headers.API-Version)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed API-Version=None -> 400 INVALID_PARAMS ($.headers.API-Version)",
+      "pass": true
+    },
+    {
+      "check": "POST /carts API-Version=None -> 400 INVALID_PARAMS ($.headers.API-Version)",
+      "pass": true
+    },
+    {
+      "check": "POST /checkout_sessions API-Version='2025-01-01' -> 400 INVALID_PARAMS ($.headers.API-Version)",
+      "pass": true
+    },
+    {
+      "check": "POST /api/agent/chat API-Version='2025-01-01' -> 400 INVALID_PARAMS ($.headers.API-Version)",
+      "pass": true
+    },
+    {
+      "check": "GET /api/agent/feed API-Version='   ' -> 400 INVALID_PARAMS ($.headers.API-Version)",
+      "pass": true
+    },
+    {
+      "check": "DB agent_idempotency_record == 0",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "note": ""
+}

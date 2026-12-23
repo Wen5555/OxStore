@@ -1,0 +1,171 @@
+[
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/products?page=1&size=10",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"items\":[{\"productId\":4,\"name\":\"AG033 联调商品 1798002344907\",\"price\":99.00,\"mainImagePath\":null,\"category2Id\":2,\"category2Name\":\"手机数码\",\"sellingMode\":\"FIXED_PRICE\",\"auction\":null},{\"productId\":3,\"name\":\"AG033 联调商品 1798002294459\",\"price\":99.00,\"mainImagePath\":null,\"category2Id\":2,\"category2Name\":\"手机数码\",\"sellingMode\":\"FIXED_PRICE\",\"auction\":null},{\"productId\":2,\"name\":\"AG033 联调商品 1798002252260\",\"price\":99.00,\"mainImagePath\":null,\"category2Id\":2,\"category2Name\":\"手机数码\",\"sellingMode\":\"FIXED_PRICE\",\"auction\":null},{\"productId\":1,\"name\":\"AG033 联调商品 1798002214533\",\"price\":99.00,\"mainImagePath\":null,\"category2Id\":2,\"category2Name\":\"手机数码\",\"sellingMode\":\"FIXED_PRICE\",\"auction\":null}],\"page\":1,\"size\":10,\"total\":4,\"pages\":1}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/categories/tree",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":[{\"id\":1,\"name\":\"数码电器\",\"children\":[{\"id\":2,\"name\":\"手机数码\",\"children\":[]},{\"id\":3,\"name\":\"电脑办公\",\"children\":[]}]},{\"id\":4,\"name\":\"家居生活\",\"children\":[{\"id\":5,\"name\":\"家具家装\",\"children\":[]},{\"id\":6,\"name\":\"日用百货\",\"children\":[]}]},{\"id\":7,\"name\":\"服饰鞋包\",\"children\":[{\"id\":8,\"name\":\"服装\",\"children\":[]},{\"id\":9,\"name\":\"鞋包配饰\",\"children\":[]}]},{\"id\":10,\"name\":\"食品饮料\",\"children\":[{\"id\":11,\"name\":\"休闲零食\",\"children\":[]},{\"id\":12,\"name\":\"生鲜食品\",\"children\":[]}]},{\"id\":13,\"name\":\"其他\",\"children\":[{\"id\":14,\"name\":\"其他\",\"children\":[]}]}]}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/products?page=1&size=10",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"items\":[{\"productId\":4,\"name\":\"AG033 联调商品 1798002344907\",\"price\":99.00,\"mainImagePath\":null,\"category2Id\":2,\"category2Name\":\"手机数码\",\"sellingMode\":\"FIXED_PRICE\",\"auction\":null},{\"productId\":3,\"name\":\"AG033 联调商品 1798002294459\",\"price\":99.00,\"mainImagePath\":null,\"category2Id\":2,\"category2Name\":\"手机数码\",\"sellingMode\":\"FIXED_PRICE\",\"auction\":null},{\"productId\":2,\"name\":\"AG033 联调商品 1798002252260\",\"price\":99.00,\"mainImagePath\":null,\"category2Id\":2,\"category2Name\":\"手机数码\",\"sellingMode\":\"FIXED_PRICE\",\"auction\":null},{\"productId\":1,\"name\":\"AG033 联调商品 1798002214533\",\"price\":99.00,\"mainImagePath\":null,\"category2Id\":2,\"category2Name\":\"手机数码\",\"sellingMode\":\"FIXED_PRICE\",\"auction\":null}],\"page\":1,\"size\":10,\"total\":4,\"pages\":1}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/categories/tree",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":[{\"id\":1,\"name\":\"数码电器\",\"children\":[{\"id\":2,\"name\":\"手机数码\",\"children\":[]},{\"id\":3,\"name\":\"电脑办公\",\"children\":[]}]},{\"id\":4,\"name\":\"家居生活\",\"children\":[{\"id\":5,\"name\":\"家具家装\",\"children\":[]},{\"id\":6,\"name\":\"日用百货\",\"children\":[]}]},{\"id\":7,\"name\":\"服饰鞋包\",\"children\":[{\"id\":8,\"name\":\"服装\",\"children\":[]},{\"id\":9,\"name\":\"鞋包配饰\",\"children\":[]}]},{\"id\":10,\"name\":\"食品饮料\",\"children\":[{\"id\":11,\"name\":\"休闲零食\",\"children\":[]},{\"id\":12,\"name\":\"生鲜食品\",\"children\":[]}]},{\"id\":13,\"name\":\"其他\",\"children\":[{\"id\":14,\"name\":\"其他\",\"children\":[]}]}]}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/me/orders/4",
+    "status": 401,
+    "body": ""
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 304
+  }
+]
