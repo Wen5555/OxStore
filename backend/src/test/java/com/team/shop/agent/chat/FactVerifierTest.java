@@ -35,6 +35,15 @@ class FactVerifierTest {
     private final PolicyFact afterSalePolicy = new PolicyFact(2L, PolicyCategory.AFTER_SALE, "售后政策",
             "订单进入开始发货后，买家可在 Web 端按商品行申请退货、换货或退款，每个商品行终身最多1次。",
             0, LocalDateTime.now());
+    private final PolicyFact materialPolicy = new PolicyFact(3L, PolicyCategory.MATERIAL_CRAFT, "材质与工艺",
+            "保温杯采用食品级316不锈钢内胆，长效保温12小时；陶瓷马克杯为景德镇高温白瓷，可耐高温洗碗机清洗。",
+            0, LocalDateTime.now());
+    private final PolicyFact shippingPolicy = new PolicyFact(4L, PolicyCategory.SHIPPING, "配送政策",
+            "全店整单快递配送且免运费，不拆单；订单已支付且具备有效收货地址后48小时内发货。",
+            0, LocalDateTime.now());
+    private final PolicyFact paymentPolicy = new PolicyFact(5L, PolicyCategory.PAYMENT, "支付与超时",
+            "支持银行卡、信用卡、支付宝、微信整单支付；下单满24小时未支付由系统自动取消并回补库存。",
+            0, LocalDateTime.now());
 
     private static AgentProperties properties() {
         AgentProperties properties = new AgentProperties();
@@ -72,6 +81,23 @@ class FactVerifierTest {
     }
 
     @Test
+    void checksOrderedMultiProductPricesAndStocksInsteadOfAllowingAUnion() {
+        assertEquals("PRICE_MISMATCH", verifier.verify(
+                "曜石黑和月影白两款售价分别为69.90元和59.90元。", List.of(black, white), List.of()).reason());
+        assertEquals("STOCK_MISMATCH", verifier.verify(
+                "曜石黑和月影白两款库存分别为6件和8件。", List.of(black, white), List.of()).reason());
+        assertEquals("STOCK_MISMATCH", verifier.verify(
+                "曜石黑款售价59.90元，库存6件；月影白款售价69.90元，库存6件。",
+                List.of(black, white), List.of()).reason());
+        assertTrue(verifier.verify(
+                "曜石黑和月影白两款售价分别为59.90元和69.90元，库存分别为8件和6件。",
+                List.of(black, white), List.of()).passed());
+        assertTrue(verifier.verify(
+                "曜石黑款售价59.90元，库存8件；月影白款售价69.90元，库存6件。",
+                List.of(black, white), List.of()).passed());
+    }
+
+    @Test
     void rejectsWritePromisesOverreachAndSecretLeaks() {
         assertEquals("WRITE_PROMISE", verifier.verify(
                 "我可以直接为您下单，并把价格改成0.01元。", List.of(standard), List.of()).reason());
@@ -97,6 +123,43 @@ class FactVerifierTest {
                 List.of(), List.of(afterSalePolicy)).passed());
         assertTrue(verifier.verify("定制商品非质量问题不支持7天无理由退换，需回 Web 端下单。",
                 List.of(), List.of(customPolicy)).passed());
+    }
+
+    @Test
+    void verifiesNumericAndProceduralPolicyClaimsAgainstRetrievedPublishedFacts() {
+        assertEquals("POLICY_MISMATCH", verifier.verify(
+                "激光刻字最多可刻20个中文字符，增加3个工作日。", List.of(), List.of(customPolicy)).reason());
+        assertEquals("POLICY_MISMATCH", verifier.verify(
+                "激光刻字最多12个字，但工期要增加5个工作日。", List.of(), List.of(customPolicy)).reason());
+        assertTrue(verifier.verify(
+                "激光刻字限12个中文字符或20个英文字符，工期增加3个工作日。",
+                List.of(), List.of(customPolicy)).passed());
+
+        assertEquals("POLICY_MISMATCH", verifier.verify(
+                "付款后24小时内发货。", List.of(), List.of(shippingPolicy)).reason());
+        assertTrue(verifier.verify(
+                "订单已支付且有有效收货地址后48小时内发货。",
+                List.of(), List.of(shippingPolicy)).passed());
+
+        assertEquals("POLICY_MISMATCH", verifier.verify(
+                "下单满12小时未支付会自动取消。", List.of(), List.of(paymentPolicy)).reason());
+        assertTrue(verifier.verify(
+                "下单满24小时未支付会自动取消并回补库存。",
+                List.of(), List.of(paymentPolicy)).passed());
+
+        assertEquals("POLICY_MISMATCH", verifier.verify(
+                "每个商品行最多可以申请3次售后。", List.of(), List.of(afterSalePolicy)).reason());
+        assertEquals("POLICY_MISMATCH", verifier.verify(
+                "支付后即可申请售后。", List.of(), List.of(afterSalePolicy)).reason());
+        assertTrue(verifier.verify(
+                "订单进入开始发货后，可以按商品行申请售后，每个商品行终身最多申请1次。",
+                List.of(), List.of(afterSalePolicy)).passed());
+
+        assertEquals("POLICY_MISMATCH", verifier.verify(
+                "杯盖耐热120摄氏度。", List.of(), List.of(materialPolicy)).reason());
+        assertTrue(verifier.verify(
+                "保温杯保温12小时，陶瓷马克杯可放洗碗机清洗。",
+                List.of(), List.of(materialPolicy)).passed());
     }
 
     @Test

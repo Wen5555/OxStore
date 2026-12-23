@@ -146,6 +146,8 @@ Chat 请求体：
 | `UPSTREAM_ERROR` | 200；`fallback_reason=UPSTREAM_ERROR` |
 | `VERIFICATION_FAILED` | 200；`fallback_reason=VERIFICATION_FAILED` |
 
+`VERIFICATION_FAILED` 演练会先根据当前商品/政策生成必然错误的合成模型输出（例如错误价格或虚构折扣），真实交给 `FactVerifier` 核验失败后再走确定性降级；它不调用外部模型，因此审计仍如实记录 `model_called=0` 与 `fault_injected=VERIFICATION_FAILED`。
+
 沙箱记录 `source=SANDBOX`，不写 `product/shop_order/order_item/cart_item/after_sale_application`，只新增脱敏审计。`AGENT_SANDBOX_FAULT_INJECTION=false` 时提交非 `NONE` 的 fault 返回 403。
 
 ## 6. 已知边界与责任分工

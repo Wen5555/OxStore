@@ -2,6 +2,7 @@ package com.team.shop.agent.audit;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.team.shop.agent.chat.FactVerifier;
 import com.team.shop.agent.llm.DeepSeekClient;
 import com.team.shop.agent.llm.DeepSeekResult;
 import com.team.shop.domain.ChatAuditSource;
@@ -10,12 +11,14 @@ import com.team.shop.entity.Category;
 import com.team.shop.entity.Product;
 import com.team.shop.repository.AgentChatAuditLogRepository;
 import jakarta.persistence.EntityManager;
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -33,6 +36,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -66,6 +70,7 @@ class AgentAuditSandboxIntegrationTest {
     @Autowired TransactionTemplate tx;
     @Autowired AgentChatAuditLogRepository audits;
     @MockBean DeepSeekClient deepSeek;
+    @SpyBean FactVerifier factVerifier;
 
     private long standardId;
 
@@ -236,6 +241,7 @@ class AgentAuditSandboxIntegrationTest {
     void sandboxCanInjectAllFourFaultsAsCanonicalFallbacksWithNoBusinessWrites() throws Exception {
         String token = sellerToken();
         Map<String, Object> before = protectedSnapshot();
+        clearInvocations(factVerifier);
         int count = 0;
         for (String fault : List.of("TIMEOUT", "RATE_LIMITED", "UPSTREAM_ERROR", "VERIFICATION_FAILED")) {
             String body = "{\"session_id\":\"sb-fault-" + fault + "\","
@@ -255,6 +261,14 @@ class AgentAuditSandboxIntegrationTest {
             count++;
             assertEquals(count, audits.count());
         }
+        ArgumentCaptor<String> tampered = ArgumentCaptor.forClass(String.class);
+        verify(factVerifier, times(1)).verify(tampered.capture(), anyList(), anyList());
+        assertTrue(tampered.getValue().contains("0.01元"), tampered.getValue());
+        assertTrue(factVerifier.verify(tampered.getValue(), List.of(
+                new com.team.shop.agent.tools.ProductFact(String.valueOf(standardId), null, null,
+                        "AG048-标准保温杯-足库存10", 1250, BigInteger.TEN, null, null, Map.of(), false,
+                        true, true, true, null)), List.of()).reason() != null,
+                "the synthetic sandbox output must actually fail FactVerifier");
         verifyNoInteractions(deepSeek);
         assertEquals(before, protectedSnapshot());
         assertEquals(400, postJson(SANDBOX,

@@ -79,6 +79,18 @@ public class ProductMentionResolver {
         return false;
     }
 
+    /** First identity mention in the text, or -1. Used to preserve the order of "分别" claims. */
+    public static int firstMentionIndex(String text, ProductFact fact) {
+        String answer = normalize(text);
+        if (answer.isEmpty() || fact == null) return -1;
+        int first = Integer.MAX_VALUE;
+        for (String candidate : identityCandidates(fact)) {
+            int index = answer.indexOf(candidate);
+            if (index >= 0 && index < first) first = index;
+        }
+        return first == Integer.MAX_VALUE ? -1 : first;
+    }
+
     private static Set<String> distinctValues(ProductFact fact, List<ProductFact> family) {
         Set<String> others = new HashSet<>();
         for (ProductFact member : family) {

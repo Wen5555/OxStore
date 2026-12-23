@@ -23,9 +23,9 @@ cd backend
 实际结果：
 
 - Maven 退出码 `0`
-- 61 个测试类，385 项测试
+- 61 个测试类，387 项测试
 - failures `0`、errors `0`、skipped `0`
-- 新增阶段 4 R4 测试 50 项全部通过：
+- 新增阶段 4 R4 测试 52 项全部通过：
   - `PolicyControllerIntegrationTest` 4
   - `SafetyGuardTest` 5
   - `HistoryTrimmerTest` 4
@@ -33,12 +33,12 @@ cd backend
   - `ReadOnlyAgentToolsIntegrationTest` 5
   - `PromptBuilderTest` 2
   - `ProductMentionResolverTest` 3
-  - `FactVerifierTest` 6
+  - `FactVerifierTest` 8
   - `DeterministicResponderTest` 4
   - `AgentChatIntegrationTest` 6
   - `AgentAuditSandboxIntegrationTest` 4
   - `AgentSandboxDisabledIntegrationTest` 1
-- 覆盖验证：政策五类 CRUD/草稿/版本、Chat 400、四类注入/越权拦截、正常模型调用计数、同键重放、换键实时事实、history 裁剪、超时/429/5xx/核验失败降级、审计脱敏、沙箱四类故障、故障开关默认关闭、五张业务表前后零写入、卖家/买家权限隔离。
+- 覆盖验证：政策五类 CRUD/草稿/版本、Chat 400、四类注入/越权拦截、正常模型调用计数、同键重放、换键实时事实、history 裁剪、超时/429/5xx/核验失败降级、多商品“分别”价格/库存错配、五类政策数字与流程核验、审计脱敏、沙箱四类故障（`VERIFICATION_FAILED` 真实调用核验器确认合成错误输出失败）、故障开关默认关闭、五张业务表前后零写入、卖家/买家权限隔离。
 
 ### 2.2 前端生产构建
 

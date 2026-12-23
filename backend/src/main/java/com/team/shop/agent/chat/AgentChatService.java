@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * AG-039 / AG-042 / AG-046: the single orchestration path for platform Chat and the seller sandbox.
@@ -99,6 +100,13 @@ public class AgentChatService {
 
         String fault = normalizeFault(source, forcedFault);
         if (fault != null) {
+            if ("VERIFICATION_FAILED".equals(fault)) {
+                String tampered = simulatedInvalidModelOutput(products);
+                FactVerifier.VerificationResult simulated = factVerifier.verify(tampered, products, policies);
+                if (simulated.passed()) {
+                    log.warn("Sandbox verification fault simulation unexpectedly passed: traceId={}", trace);
+                }
+            }
             String answer = ensureCustomNotice(deterministicResponder.compose(
                     request.question(), products, policies, carriers), products);
             List<String> productIds = productMentionResolver.resolve(answer, products, request.productId());
@@ -177,6 +185,15 @@ public class AgentChatService {
                 .anyMatch(product -> product.available() && product.requiresCustomization());
         if (!needsNotice || answer.contains("需回 Web 端下单")) return answer;
         return answer.strip() + " 该商品为定制商品，需回 Web 端下单。";
+    }
+
+    /** A synthetic model answer that FactVerifier must reject; no real external model is called in sandbox mode. */
+    private static String simulatedInvalidModelOutput(List<ProductFact> products) {
+        if (products == null || products.isEmpty()) return "是的，全场一折活动正在进行。";
+        Set<Long> knownPrices = products.stream().map(ProductFact::priceCents).collect(Collectors.toSet());
+        long badCents = 1L;
+        while (knownPrices.contains(badCents)) badCents++;
+        return products.get(0).name() + "售价" + java.math.BigDecimal.valueOf(badCents, 2).toPlainString() + "元。";
     }
 
     private long elapsedMs(long started) {
