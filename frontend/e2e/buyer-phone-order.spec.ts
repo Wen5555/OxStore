@@ -188,6 +188,32 @@ test('补址被服务端拒绝时展示服务端原因并刷新订单快照', as
   expect(orderLoads).toBeGreaterThanOrEqual(2)
 })
 
+test('补址时订单恰好超时取消，页面刷新为已取消', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  let expired = false
+  await page.route('**/api/me/orders/123/delivery-address', (route) => {
+    expired = true
+    return route.fulfill({
+      status: 409,
+      contentType: 'application/json',
+      body: JSON.stringify({ code: 40911, message: '订单已取消', data: null }),
+    })
+  })
+  await page.route('**/api/me/orders/123', (route) => route.fulfill(apiResponse(expired
+    ? agentOrder({ status: 'CANCELLED', allowedActions: [], deliveryAddress: null })
+    : agentOrder())))
+
+  await page.goto('/orders/123')
+  await page.getByRole('button', { name: '补充收货地址' }).click()
+  await page.getByLabel('收货人').fill('张三')
+  await page.getByLabel('收货电话').fill('13800000000')
+  await page.getByLabel('详细地址').fill('学正街 18 号')
+  await page.getByRole('button', { name: /保\s?存/ }).click()
+
+  await expect(page.getByRole('alert').filter({ hasText: '订单已取消' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '补充收货地址' })).toHaveCount(0)
+})
+
 test('已发货与已取消的 Agent 订单都不再显示补址入口', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
   await page.route('**/api/me/orders/123', (route) => route.fulfill(apiResponse(agentOrder({

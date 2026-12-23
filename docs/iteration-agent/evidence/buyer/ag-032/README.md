@@ -16,11 +16,12 @@
 - 复跑命令（在 `frontend/` 下）：
 
 ```powershell
-cd D:\SourceCode\OxStore\frontend
+cd frontend
 npx playwright test e2e/agent-032-evidence.spec.ts --reporter=line
 ```
 
-- 输出目录可用环境变量 `AG032_EVIDENCE_DIR` 覆盖，默认写到本目录。
+- 默认写到不入库的 `frontend/test-results/ag-032/`，日常跑全量测试不会改动本目录；要更新本目录的证据，先设置
+  `$env:AG032_EVIDENCE_DIR = '../docs/iteration-agent/evidence/buyer/ag-032'` 再运行。
 - 本次结果：**10 passed**，生成下列全部截图与控制台报告。
 
 ## 截图清单

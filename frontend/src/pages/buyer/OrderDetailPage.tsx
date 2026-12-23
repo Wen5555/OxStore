@@ -88,7 +88,8 @@ export default function OrderDetailPage() {
       // 服务端原因直接展示，不能吞掉；订单被发货、取消、已有地址或不再属于本人时页面快照已过期，重新拉取。
       if (error instanceof ApiError) {
         setAddressError(error.message)
-        const staleSnapshot = error.code === 40901 || error.code === 40302
+        // 40911：订单恰好超时，被这次请求取消
+        const staleSnapshot = error.code === 40901 || error.code === 40911 || error.code === 40302
           || (error.code !== undefined && error.code >= 40400 && error.code < 40500)
         if (staleSnapshot) {
           setAddressOpen(false)
