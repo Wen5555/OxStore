@@ -164,6 +164,16 @@ export default function AgentConfigPage() {
                     : <Tag color="red">未配置</Tag>}
                   <Typography.Text type="secondary"> 密钥值不会显示</Typography.Text>
                 </Descriptions.Item>
+                {status.deepseek && (
+                  <Descriptions.Item label="DeepSeek 模型">
+                    {status.deepseek.configured
+                      ? <Tag color="green">已配置</Tag>
+                      : <Tag color="red">未配置</Tag>}
+                    <Typography.Text type="secondary">
+                      {' '}{status.deepseek.provider} / {status.deepseek.model} · 硬超时 {status.deepseek.timeoutMs} ms · 密钥值不会显示
+                    </Typography.Text>
+                  </Descriptions.Item>
+                )}
                 <Descriptions.Item label="自检结论">
                   {status.allChecksPassed ? <Tag color="green">全部通过</Tag> : <Tag color="red">有未通过项</Tag>}
                 </Descriptions.Item>

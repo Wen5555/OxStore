@@ -11,6 +11,8 @@ const status = {
     releaseStage: 1,
     merchantId: 'acp-platform',
     merchantKeyConfigured: true,
+    deepseek: { configured: true, provider: 'deepseek', model: 'deepseek-chat', baseUrlConfigured: true, timeoutMs: 7000 },
+    sandboxFaultInjectionEnabled: false,
     allChecksPassed: false,
     checks: [
       { code: 'MERCHANT_KEY', ok: true, message: '商户密钥已配置（值不显示）' },
@@ -49,6 +51,9 @@ test('后台 Agent+ 接入页读服务端状态与 Feed 预览，不直连发现
   await expect(page.getByText('已读取')).toBeVisible()
   await expect(page.getByText('阶段 1')).toBeVisible()
   await expect(page.getByText('已配置').first()).toBeVisible()
+  await expect(page.getByText('DeepSeek 模型')).toBeVisible()
+  await expect(page.getByText(/deepseek \/ deepseek-chat/)).toBeVisible()
+  await expect(page.getByText('7000 ms')).toBeVisible()
   await expect(page.getByText('有未通过项')).toBeVisible()
   await expect(page.getByText("PLATFORM_BASE_URL ends with '/' (remove it)")).toBeVisible()
   await expect(page.getByText('本机网关自检')).toBeVisible()

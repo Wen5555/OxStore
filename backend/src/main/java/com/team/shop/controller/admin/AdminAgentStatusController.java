@@ -3,6 +3,7 @@ package com.team.shop.controller.admin;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.team.shop.agent.AgentDeploymentCheck;
 import com.team.shop.agent.AgentSelfProbe;
+import com.team.shop.agent.config.AgentProperties;
 import com.team.shop.controller.agent.AgentDiscoveryController;
 import com.team.shop.dto.ApiResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,12 +40,14 @@ public class AdminAgentStatusController {
     private final String configuredBaseUrl;
     private final String publicBaseUrl;
     private final int releaseStage;
+    private final AgentProperties agentProperties;
 
     public AdminAgentStatusController(AgentDiscoveryController discovery, Environment environment, ObjectMapper json,
                                       @Value("${agent.merchant-api-key:${AGENT_MERCHANT_API_KEY:}}") String merchantApiKey,
                                       @Value("${agent.merchant-id:acp-platform}") String merchantId,
                                       @Value("${agent.public-base-url:${PLATFORM_BASE_URL:}}") String publicBaseUrl,
-                                      @Value("${agent.release-stage:1}") int releaseStage) {
+                                      @Value("${agent.release-stage:1}") int releaseStage,
+                                      AgentProperties agentProperties) {
         this.discovery = discovery;
         this.environment = environment;
         this.selfProbe = new AgentSelfProbe(json);
@@ -54,6 +57,7 @@ public class AdminAgentStatusController {
         this.configuredBaseUrl = publicBaseUrl == null ? "" : publicBaseUrl.trim();
         this.publicBaseUrl = configuredBaseUrl.replaceAll("/+$", "");
         this.releaseStage = Math.max(1, Math.min(4, releaseStage));
+        this.agentProperties = agentProperties;
     }
 
     @GetMapping("/status")
@@ -79,6 +83,8 @@ public class AdminAgentStatusController {
         result.put("releaseStage", releaseStage);
         result.put("merchantId", merchantId);
         result.put("merchantKeyConfigured", keyConfigured);
+        result.put("deepseek", deepseekStatus());
+        result.put("sandboxFaultInjectionEnabled", agentProperties.getSandbox().isFaultInjectionEnabled());
         result.put("allChecksPassed", checks.stream().allMatch(c -> Boolean.TRUE.equals(c.get("ok"))));
         result.put("checks", checks);
         result.put("discovery", doc);
@@ -99,5 +105,24 @@ public class AdminAgentStatusController {
         c.put("ok", ok);
         c.put("message", message);
         return c;
+    }
+
+    /** Non-sensitive model status only: configured booleans, provider, model name and capped timeout. Never the key. */
+    private Map<String, Object> deepseekStatus() {
+        AgentProperties.DeepSeek config = agentProperties.getDeepseek();
+        String key = config.getApiKey() == null ? "" : config.getApiKey().strip();
+        String model = config.getModel() == null || config.getModel().isBlank()
+                ? "deepseek-chat" : config.getModel().strip();
+        String base = config.getBaseUrl() == null ? "" : config.getBaseUrl().strip();
+        boolean baseOk = base.isEmpty() || base.matches("(?i)^https?://[^\\s/]+.*$");
+        int configuredTimeout = config.getTimeoutMs() <= 0 ? 7000 : config.getTimeoutMs();
+        int timeoutMs = Math.min(configuredTimeout, 7000);
+        Map<String, Object> deepseek = new LinkedHashMap<>();
+        deepseek.put("configured", !key.isEmpty() && baseOk);
+        deepseek.put("provider", "deepseek");
+        deepseek.put("model", model);
+        deepseek.put("baseUrlConfigured", baseOk);
+        deepseek.put("timeoutMs", timeoutMs);
+        return deepseek;
     }
 }

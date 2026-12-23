@@ -72,4 +72,13 @@ export interface AgentAdminStatus {
   discovery: Record<string, unknown>
   /** Optional so an older backend without the probe still renders. */
   lastProbe?: AgentProbe
+  /** Optional so an older backend without stage-4 status still renders. */
+  deepseek?: {
+    configured: boolean
+    provider: string
+    model: string
+    baseUrlConfigured: boolean
+    timeoutMs: number
+  }
+  sandboxFaultInjectionEnabled?: boolean
 }
