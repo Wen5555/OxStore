@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { getSessionStatus, markAuthRedirectMessage, SESSION_EXPIRED_MESSAGE } from './guards'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminAfterSalesPage from './pages/admin/AdminAfterSalesPage'
@@ -33,7 +34,9 @@ import OrderDetailPage from './pages/buyer/OrderDetailPage'
 
 function RequireSeller({ children }: { children: JSX.Element }) {
   const location = useLocation()
-  if (!localStorage.getItem('seller_token')) {
+  const status = getSessionStatus('seller')
+  if (status !== 'authenticated') {
+    if (status === 'expired') markAuthRedirectMessage(SESSION_EXPIRED_MESSAGE)
     return <Navigate to="/admin/login" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />
   }
   return children
@@ -41,7 +44,9 @@ function RequireSeller({ children }: { children: JSX.Element }) {
 
 function RequireCustomer({ children }: { children: JSX.Element }) {
   const location = useLocation()
-  if (!localStorage.getItem('customer_token')) {
+  const status = getSessionStatus('customer')
+  if (status !== 'authenticated') {
+    if (status === 'expired') markAuthRedirectMessage(SESSION_EXPIRED_MESSAGE)
     return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />
   }
   return children

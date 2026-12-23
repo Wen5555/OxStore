@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Alert, Button, Card, Descriptions, Empty, Input, Modal, Pagination, Space, Spin, Table, Tag, Typography, message } from 'antd'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/request'
+import { ORDER_ACCESS_DENIED_MESSAGE, isOrderAccessDenied } from '../../guards'
 import { cancelMyOrder, getMyOrder, getMyOrders } from '../../api/orders'
 import { confirmMyOrderReceipt, getMyAfterSale, getMyLogistics } from '../../api/challengeC'
 import type { Order } from '../../types/challengeB'
@@ -60,6 +61,7 @@ export default function BuyerHistoryPage() {
     try {
       setDetail(await getMyOrder(orderId))
     } catch (error) {
+      if (isOrderAccessDenied(error)) message.error(ORDER_ACCESS_DENIED_MESSAGE)
       console.error('获取订单详情失败:', error)
     } finally {
       setDetailLoading(false)

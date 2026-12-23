@@ -1,6 +1,7 @@
 import { BellOutlined, HeartOutlined, HistoryOutlined, HomeOutlined, IdcardOutlined, LogoutOutlined, ShoppingCartOutlined, ShoppingOutlined, UnorderedListOutlined, UserOutlined } from '@ant-design/icons'
 import { Button, Card, Descriptions, Space, Tag, Typography } from 'antd'
 import { useNavigate } from 'react-router-dom'
+import { clearSession } from '../../guards'
 
 export default function BuyerAccountPage() {
   const navigate = useNavigate()
@@ -8,9 +9,7 @@ export default function BuyerAccountPage() {
   const customerId = localStorage.getItem('customer_user_id')
 
   const logout = () => {
-    localStorage.removeItem('customer_token')
-    localStorage.removeItem('customer_username')
-    localStorage.removeItem('customer_user_id')
+    clearSession('customer')
     navigate('/', { replace: true })
   }
 
