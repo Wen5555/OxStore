@@ -74,7 +74,7 @@ npx playwright test --config=playwright.agent-033.config.ts --reporter=line
 | 范围 | 命令 | 结果 |
 | --- | --- | --- |
 | 全量 Mock 套件（旧挑战 C 支付/物流/售后、挑战 B 库存、买卖家流程、拍卖 p-a15/p-a16、Agent 页面、AG-034 隐私用例、AG-035 失败态用例） | `cd frontend; npx playwright test --reporter=line` | **102 passed**（其中 `agent-api-contract` 一次因加载态文案并发命中出现 strict mode 抖动，单独重跑通过，属既有用例） |
-| 真实挑战 C 全栈用例 | `OXSTORE_C_FULLSTACK=1` + `playwright.challenge-c-fullstack.config.ts`（指向 8081） | **未通过**：用例在注册页等 `getByRole('button', { name: '注册' })`，而按钮可访问名是「注 册」（antd 两字自动加空格），属用例选择器既有问题，与本次改动无关；该用例需隔离全栈环境，建议由用例主责修正后在 R2 复跑 |
+| 真实挑战 C 全栈用例 | `OXSTORE_C_FULLSTACK=1` + `playwright.challenge-c-fullstack.config.ts`（指向 8081） | **仍未在本轮跑完**：首次尝试卡在 `getByRole('button', { name: '注册' })`，实际可访问名是「注 册」（antd 双字按钮自动插空格），属既有用例选择器问题。已在同分支修正该文件所有双字按钮选择器（登录/注册/下单/详情/关闭 → 正则），改动后该用例需按隔离 Docker + JAR + 8080 的整栈脚本复跑，建议由 R2/环境主责复跑 |
 
 > 说明：Mock 套件运行时会重写 `docs/test/evidence/r2-personalized/**` 截图，跑完已执行 `git restore docs/test/evidence/r2-personalized`，不混入本次证据。
 

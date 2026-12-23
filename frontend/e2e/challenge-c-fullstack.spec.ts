@@ -48,7 +48,7 @@ async function signIn(page: Page, username: string) {
   await page.goto('/login')
   await page.getByLabel('用户名').fill(username)
   await page.getByLabel('密码').fill(buyerPassword)
-  await page.getByRole('button', { name: '登录' }).click()
+  await page.getByRole('button', { name: /登\s*录/ }).click()
   await expect(page.getByRole('button', { name: /我的账户/ })).toBeVisible()
 }
 
@@ -96,7 +96,7 @@ test('真实全栈：地址、下单支付、履约物流、收货与售后', as
     await page.getByLabel('用户名').fill(username)
     await page.getByLabel('密码').fill(buyerPassword)
     await page.getByLabel('手机号').fill('13800000000')
-    await page.getByRole('button', { name: '注册' }).click()
+    await page.getByRole('button', { name: /注\s*册/ }).click()
     await expect(page).toHaveURL(/\/login$/)
     await signIn(page, username)
 
@@ -104,7 +104,7 @@ test('真实全栈：地址、下单支付、履约物流、收货与售后', as
     await page.getByRole('button', { name: '加入购物车' }).click()
     await page.goto('/me/cart')
     await page.getByLabel(`选择${productName}`).check()
-    await page.getByRole('button', { name: '下单' }).click()
+  await page.getByRole('button', { name: /下\s*单/ }).click()
     await expect(page).toHaveURL(/\/me\/addresses$/)
     await expect(page.getByText('请选择收货地址', { exact: true })).toBeVisible()
     await saveShot(page, 'c045', 'fixed-empty-address-prompt')
@@ -120,7 +120,7 @@ test('真实全栈：地址、下单支付、履约物流、收货与售后', as
 
     await page.goto('/me/cart')
     await page.getByLabel(`选择${productName}`).check()
-    await page.getByRole('button', { name: '下单' }).click()
+  await page.getByRole('button', { name: /下\s*单/ }).click()
     const checkoutDialog = page.getByRole('dialog', { name: '确认下单' })
     await expect(checkoutDialog.getByText('C045开发自测')).toBeVisible()
     await checkoutDialog.getByRole('button', { name: '确认下单' }).click()
@@ -169,7 +169,7 @@ test('真实全栈：地址、下单支付、履约物流、收货与售后', as
     const detailDialog = page.getByRole('dialog', { name: '订单详情' })
     await expect(detailDialog.getByText(`C045${suffix}`, { exact: true })).toBeVisible()
     await saveShot(page, 'c045', 'real-order-logistics')
-    await detailDialog.getByRole('button', { name: '关闭' }).click()
+    await detailDialog.getByRole('button', { name: /关\s*闭/ }).click()
 
     await orderRow.getByRole('button', { name: '确认收货' }).click()
     const receiptDialog = page.getByRole('dialog', { name: '确认收货' })
@@ -177,7 +177,7 @@ test('真实全栈：地址、下单支付、履约物流、收货与售后', as
     await expect(page.getByRole('row').filter({ hasText: productName }).getByText('已完成')).toBeVisible()
 
     const completedOrderRow = page.getByRole('row').filter({ hasText: productName })
-    await completedOrderRow.getByRole('button', { name: '详情' }).click()
+    await completedOrderRow.getByRole('button', { name: /详\s*情/ }).click()
     const completedDetail = page.getByRole('dialog', { name: '订单详情' })
     await completedDetail.getByRole('button', { name: '申请售后' }).click()
     const afterSaleDialog = page.getByRole('dialog', { name: new RegExp(`申请售后：${productName}`) })
@@ -203,7 +203,7 @@ test('真实全栈：地址、下单支付、履约物流、收货与售后', as
     expect(resultBody.data.result).toBe('EXCHANGE')
 
     await page.reload()
-    await page.getByRole('row').filter({ hasText: productName }).getByRole('button', { name: '详情' }).click()
+    await page.getByRole('row').filter({ hasText: productName }).getByRole('button', { name: /详\s*情/ }).click()
     const finalDetail = page.getByRole('dialog', { name: '订单详情' })
     await finalDetail.getByRole('button', { name: '查看申请' }).click()
     const afterSaleDetail = page.getByRole('dialog', { name: '售后申请详情' })
