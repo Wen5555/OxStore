@@ -1,0 +1,302 @@
+[
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/products/agent-feed?page=1&size=50",
+    "status": 200,
+    "body": "{\"products\":[{\"id\":\"1\",\"sku\":\"OX-17ED7059BCE5\",\"name\":\"AG033 联调商品 1798000048375\",\"price\":9900,\"stock\":18,\"category\":\"手机数码\",\"description\":\"\",\"images\":[],\"attributes\":{},\"created_at\":\"2026-12-23T04:27:28Z\",\"updated_at\":\"2026-12-23T04:27:34Z\"},{\"id\":\"2\",\"sku\":\"OX-27BA8F638CA3\",\"name\":\"AG033 联调商品 1798000072839\",\"price\":9900,\"stock\":20,\"category\":\"手机数码\",\"description\":\"\",\"images\":[],\"attributes\":{},\"created_at\":\"2026-12-23T04:27:52Z\",\"updated_at\":\"2026-12-23T04:27:52Z\"}],\"total\":2,\"page\":1,\"size\":50}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/products/agent-feed?page=1&size=50",
+    "status": 200,
+    "body": "{\"products\":[{\"id\":\"1\",\"sku\":\"OX-17ED7059BCE5\",\"name\":\"AG033 联调商品 1798000048375\",\"price\":9900,\"stock\":18,\"category\":\"手机数码\",\"description\":\"\",\"images\":[],\"attributes\":{},\"created_at\":\"2026-12-23T04:27:28Z\",\"updated_at\":\"2026-12-23T04:27:34Z\"},{\"id\":\"2\",\"sku\":\"OX-27BA8F638CA3\",\"name\":\"AG033 联调商品 1798000072839\",\"price\":9900,\"stock\":20,\"category\":\"手机数码\",\"description\":\"\",\"images\":[],\"attributes\":{},\"created_at\":\"2026-12-23T04:27:52Z\",\"updated_at\":\"2026-12-23T04:27:52Z\"}],\"total\":2,\"page\":1,\"size\":50}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/cart-previews/cart_fc77322f9dff4d918cf17e3dd9b6692e",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"line_items\":[{\"id\":\"li_0\",\"item\":{\"id\":\"2\",\"name\":\"AG033 联调商品 1798000072839\",\"unit_amount\":9900},\"quantity\":2,\"totals\":[{\"type\":\"subtotal\",\"amount\":19800}]}],\"expires_at\":\"2026-12-24T04:27:53Z\",\"id\":\"cart_fc77322f9dff4d918cf17e3dd9b6692e\",\"currency\":\"CNY\",\"totals\":[{\"type\":\"subtotal\",\"amount\":19800},{\"type\":\"total\",\"amount\":19800}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/cart-previews/cart_fc77322f9dff4d918cf17e3dd9b6692e",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"line_items\":[{\"id\":\"li_0\",\"item\":{\"id\":\"2\",\"name\":\"AG033 联调商品 1798000072839\",\"unit_amount\":9900},\"quantity\":2,\"totals\":[{\"type\":\"subtotal\",\"amount\":19800}]}],\"expires_at\":\"2026-12-24T04:27:53Z\",\"id\":\"cart_fc77322f9dff4d918cf17e3dd9b6692e\",\"currency\":\"CNY\",\"totals\":[{\"type\":\"subtotal\",\"amount\":19800},{\"type\":\"total\",\"amount\":19800}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/checkout-previews/cs_3d47191058a64850bf035d0e46f70e7a",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"line_items\":[{\"unit_price\":9900,\"line_total\":19800,\"id\":\"2\",\"name\":\"AG033 联调商品 1798000072839\",\"quantity\":2}],\"id\":\"cs_3d47191058a64850bf035d0e46f70e7a\",\"status\":\"in_progress\",\"currency\":\"CNY\",\"totals\":[{\"label\":\"subtotal\",\"amount\":19800}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/checkout-previews/cs_3d47191058a64850bf035d0e46f70e7a",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"line_items\":[{\"unit_price\":9900,\"line_total\":19800,\"id\":\"2\",\"name\":\"AG033 联调商品 1798000072839\",\"quantity\":2}],\"id\":\"cs_3d47191058a64850bf035d0e46f70e7a\",\"status\":\"in_progress\",\"currency\":\"CNY\",\"totals\":[{\"label\":\"subtotal\",\"amount\":19800}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/checkout-previews/cs_3d47191058a64850bf035d0e46f70e7a",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"line_items\":[{\"unit_price\":9900,\"line_total\":19800,\"id\":\"2\",\"name\":\"AG033 联调商品 1798000072839\",\"quantity\":2}],\"id\":\"cs_3d47191058a64850bf035d0e46f70e7a\",\"status\":\"completed\",\"currency\":\"CNY\",\"totals\":[{\"label\":\"subtotal\",\"amount\":19800}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/checkout-previews/cs_3d47191058a64850bf035d0e46f70e7a",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"line_items\":[{\"unit_price\":9900,\"line_total\":19800,\"id\":\"2\",\"name\":\"AG033 联调商品 1798000072839\",\"quantity\":2}],\"id\":\"cs_3d47191058a64850bf035d0e46f70e7a\",\"status\":\"completed\",\"currency\":\"CNY\",\"totals\":[{\"label\":\"subtotal\",\"amount\":19800}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 304
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/auth/phone/code",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"验证码已发送\",\"data\":null}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/auth/phone/login",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"token\":\"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZzAzM19idXllcl9hIiwicm9sZSI6IkNVU1RPTUVSIiwidXNlcklkIjoxLCJwaG9uZVZlcmlmaWVkIjp0cnVlLCJpYXQiOjE3OTgwMDAwNzcsImV4cCI6MTc5ODAwNzI3N30.gVNXa-7Rlukwl6cYspRMj7anTgjyCmnfyRjknhgWBMwdIHX3dYsnA2wiyVws2Zz6KYAv_FiNi_ZH6Uy0Oet5BQ\",\"userId\":1,\"role\":\"CUSTOMER\",\"username\":\"ag033_buyer_a\"}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/me/orders/2",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"orderId\":\"2\",\"orderNo\":\"7dff48a6-288c-4a76-9b08-b701481a779e\",\"customerId\":\"1\",\"status\":\"PENDING_PAYMENT\",\"items\":[{\"orderItemId\":\"2\",\"productId\":\"2\",\"productName\":\"AG033 联调商品 1798000072839\",\"unitPrice\":\"99.00\",\"quantity\":\"2\",\"lineAmount\":\"198.00\",\"afterSaleId\":null}],\"totalAmount\":\"198.00\",\"createdAt\":\"2026-12-23T12:27:55.714295\",\"cancelledBy\":null,\"cancelledAt\":null,\"cancelReason\":null,\"allowedActions\":[\"PAY\",\"CANCEL\"],\"contractVersion\":\"A\",\"deliveryAddress\":{\"recipient\":\"张三\",\"phone\":\"13900000001\",\"region\":null,\"detail\":\"浙江省杭州市学正街 18 号\"},\"paidAt\":null,\"payment\":{\"status\":\"UNPAID\",\"method\":null,\"paidAt\":null,\"activeAttempt\":null},\"refunds\":[],\"hasAfterSale\":false,\"logistics\":null}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/me/orders/2",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"orderId\":\"2\",\"orderNo\":\"7dff48a6-288c-4a76-9b08-b701481a779e\",\"customerId\":\"1\",\"status\":\"PENDING_PAYMENT\",\"items\":[{\"orderItemId\":\"2\",\"productId\":\"2\",\"productName\":\"AG033 联调商品 1798000072839\",\"unitPrice\":\"99.00\",\"quantity\":\"2\",\"lineAmount\":\"198.00\",\"afterSaleId\":null}],\"totalAmount\":\"198.00\",\"createdAt\":\"2026-12-23T12:27:55.714295\",\"cancelledBy\":null,\"cancelledAt\":null,\"cancelReason\":null,\"allowedActions\":[\"PAY\",\"CANCEL\"],\"contractVersion\":\"A\",\"deliveryAddress\":{\"recipient\":\"张三\",\"phone\":\"13900000001\",\"region\":null,\"detail\":\"浙江省杭州市学正街 18 号\"},\"paidAt\":null,\"payment\":{\"status\":\"UNPAID\",\"method\":null,\"paidAt\":null,\"activeAttempt\":null},\"refunds\":[],\"hasAfterSale\":false,\"logistics\":null}}"
+  }
+]

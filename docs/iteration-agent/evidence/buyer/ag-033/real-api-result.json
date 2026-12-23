@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-12-23T04:27:58.892Z",
+  "uiBase": "http://127.0.0.1:4174",
+  "backend": "http://127.0.0.1:8081",
+  "product": {
+    "id": "2",
+    "name": "AG033 联调商品 1798000072839",
+    "price": 99
+  },
+  "stock": {
+    "before": "20",
+    "after": "18"
+  },
+  "cart": {
+    "id": "cart_fc77322f9dff4d918cf17e3dd9b6692e",
+    "continue_url": "http://127.0.0.1:4174/cart/cart_fc77322f9dff4d918cf17e3dd9b6692e",
+    "buyer_phone_redacted": "138****0001"
+  },
+  "checkoutSession": {
+    "id": "cs_3d47191058a64850bf035d0e46f70e7a",
+    "status": "in_progress",
+    "links": [
+      {
+        "rel": "self",
+        "href": "http://127.0.0.1:4174/checkout_sessions/cs_3d47191058a64850bf035d0e46f70e7a"
+      },
+      {
+        "rel": "complete",
+        "href": "http://127.0.0.1:4174/checkout_sessions/cs_3d47191058a64850bf035d0e46f70e7a/complete"
+      },
+      {
+        "rel": "continue",
+        "href": "http://127.0.0.1:4174/agent/checkout/cs_3d47191058a64850bf035d0e46f70e7a"
+      }
+    ]
+  },
+  "order": {
+    "id": "2",
+    "orderNo": "7dff48a6-288c-4a76-9b08-b701481a779e",
+    "checkout_session_id": "cs_3d47191058a64850bf035d0e46f70e7a",
+    "permalink_url": "http://127.0.0.1:4174/orders/2"
+  },
+  "checks": {
+    "continueUrlMatchesPlatformBase": true,
+    "createSessionDoesNotTouchStock": true,
+    "completeDeductsStockBy": 2,
+    "permalinkRequiresLogin": true,
+    "ownerPhoneLoginLandsOnOrder": true,
+    "ownerSeesOwnPhoneAndAddress": true
+  }
+}
