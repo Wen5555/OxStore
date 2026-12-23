@@ -40,7 +40,7 @@ docker exec oxstore-backend-1 curl -s -o /dev/null -m 10 -w '%{http_code}\n' htt
 ## 4. 需要知道的
 
 - **样例政策与在售商品对不上**：知识库里是课程样例政策，提到保温杯、陶瓷马克杯、刻字钢笔，公网商城没有这些商品。问到材质时会照样例回答，卖家应在“知识库”页改成实际商品的说法。
-- **已知问题**：`0.1.0-agent-stage4.0` 里，“能退吗”“不想要了”这类口语问法检索不到售后政策，回答“资料未提供”。代码已在 `develop` 修复，尚未部署。
+- `0.1.0-agent-stage4.0` 里，“能退吗”“不想要了”这类口语问法检索不到售后政策；已由 `0.1.0-agent-stage4.1` 修复（第 6 节）。
 - 抽查在公网留下约 30 条对话审计记录（`session_id` 为 `deploy-check`、`deploy-real-check`）。
 - **内存**：换版后整机可用约 280 MB。
 
@@ -55,3 +55,18 @@ docker exec oxstore-backend-1 curl -s -o /dev/null -m 10 -w '%{http_code}\n' htt
 还原主机转发设置：用 `/opt/oxstore/backup/sysctl.conf.before-ipforward-20261224-012201` 覆盖 `/etc/sysctl.conf`，再执行 `sysctl -w net.ipv4.ip_forward=0`（之后模型调用会失败）。
 
 备份在服务器 `/opt/oxstore/backup/`：`shop-before-stage4-20261224-005751.sql`、`env-before-stage4-20261224-005751`、`compose.yml.before-stage4-20261224-005751`。
+
+## 6. 修复版 0.1.0-agent-stage4.1（同日）
+
+| 项 | 内容 |
+| --- | --- |
+| 内容 | 售后政策检索补口语问法（[PR #107](https://github.com/Wen5555/OxStore/pull/107)），代码与 `develop` `b3bbf79` 一致 |
+| 做法 | 后端镜像在 stage4.0 上叠一层新 jar（本地按 `backend/Dockerfile` 构建后取出，服务器上校验 SHA-256）；前端镜像不变，只加标签 |
+| 停机 | 后端约 1 分钟 |
+| 验证 | 阶段 4 公网探测全部通过；“这款买了不满意能退吗”“收到以后不想要了，可以退掉吗”按售后政策回答，无降级；后端 0 条 ERROR |
+
+回到 stage4.0（阶段开关不动）：
+
+```bash
+/opt/oxstore/incoming/OxStore-0.1.0-agent-stage4.1/srv-patch.sh rollback
+```
