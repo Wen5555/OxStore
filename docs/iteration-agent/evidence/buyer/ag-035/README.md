@@ -37,6 +37,9 @@
 | 旧挑战 C 真实全栈回归 | `OXSTORE_C_FULLSTACK=1` + `playwright.challenge-c-fullstack.config.ts`（本地后端加 `--payment.require-https=false`） | 1 passed (23.7s) |
 | AG-035 失败态证据 | `cd frontend; npx playwright test e2e/agent-035-evidence.spec.ts --reporter=line` | 5 passed |
 
+取证脚本默认写到不入库的 `frontend/test-results/ag-035/`；要更新本目录截图，先设置
+`$env:AG035_EVIDENCE_DIR = '../docs/iteration-agent/evidence/buyer/ag-035'` 再运行。
+
 ## 4. Mock 与真实分开
 
 | 类型 | 位置 | 说明 |

@@ -292,7 +292,7 @@
   {
     "url": "http://127.0.0.1:4174/api/auth/phone/login",
     "status": 200,
-    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"token\":\"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZzAzM19idXllcl9hIiwicm9sZSI6IkNVU1RPTUVSIiwicGhvbmVWZXJpZmllZCI6dHJ1ZSwidXNlcklkIjoxLCJpYXQiOjE3OTgwMDI0MTUsImV4cCI6MTc5ODAwOTYxNX0.9HVBNqg1jADQVPERYkF7W0BV-O7LMrOfrQ4mQa3nQe1xbZ_7lSyW8j2xxK6iizT6FP7xztert0UEa_DOLuXfbQ\",\"userId\":1,\"role\":\"CUSTOMER\",\"username\":\"ag033_buyer_a\"}}"
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"token\":\"<redacted-jwt>\",\"userId\":1,\"role\":\"CUSTOMER\",\"username\":\"ag033_buyer_a\"}}"
   },
   {
     "url": "http://127.0.0.1:4174/api/me/orders/4",

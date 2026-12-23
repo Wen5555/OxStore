@@ -55,7 +55,7 @@
   {
     "url": "http://127.0.0.1:4174/api/auth/phone/login",
     "status": 200,
-    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"token\":\"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZzAzM19idXllcl9iIiwicm9sZSI6IkNVU1RPTUVSIiwicGhvbmVWZXJpZmllZCI6dHJ1ZSwidXNlcklkIjoyLCJpYXQiOjE3OTgwMDI0MTcsImV4cCI6MTc5ODAwOTYxN30.pjte8Kd3kUBt--b_yORNK2T-EukXI5Z9bJaNOM2i2mTI6RGDHEyXyKzwv2N7x80cawcNwUsyinG3-n58NJv_qg\",\"userId\":2,\"role\":\"CUSTOMER\",\"username\":\"ag033_buyer_b\"}}"
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"token\":\"<redacted-jwt>\",\"userId\":2,\"role\":\"CUSTOMER\",\"username\":\"ag033_buyer_b\"}}"
   },
   {
     "url": "http://127.0.0.1:4174/api/products?page=1&size=10",

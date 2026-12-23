@@ -165,7 +165,8 @@ function recordNetwork(page: Page) {
     if (!url.includes('/api/')) return
     const record: { url: string; status: number; body?: string } = { url, status: response.status() }
     if ((response.headers()['content-type'] || '').includes('json')) {
-      record.body = await response.text().catch(() => '')
+      // 证据会入库：登录响应里的令牌不落盘
+      record.body = (await response.text().catch(() => '')).replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<redacted-jwt>')
     }
     records.push(record)
   })
