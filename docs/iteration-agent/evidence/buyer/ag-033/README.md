@@ -102,6 +102,6 @@ npx playwright test --config=playwright.agent-033.config.ts --reporter=line
 
 ## 5. 已知缺口 / 待复核
 
-- 真实拍卖全栈（`auction-r2-fullstack.spec.ts`）需脚本预置种子与独立环境，本轮以 Mock 套件覆盖拍卖页面与路由，建议由 R2/环境主责复跑。
+- 真实拍卖全栈（`auction-r2-fullstack.spec.ts`）需脚本预置种子与独立环境，属验收矩阵 `REG-A-01`（负责人 R2）与 `AG-058`（测试/公共，R2，复核 R5），不在 AG-033（R3）范围；AG-033 要求的「拍卖页面和路由无回归」已由 Mock 套件（`auction-r2-p-a15.spec.ts`、`auction-r2-p-a16.spec.ts` 等）覆盖并通过。
 - `agent-api-contract.spec.ts` 存在既有偶发抖动（加载态文案同时命中 `getByText('Agent 商品 Feed')`），不影响本次结论。
 - 复核人 R1 / R4 复核本目录证据与 `frontend/e2e/agent-033-real-api.spec.ts`、`agent-033-token-expiry.spec.ts`。
