@@ -1,34 +1,47 @@
 {
-  "executed_at_cst": "2026-12-23 20:07:25 CST (UTC+8)",
-  "requested_screenshot_paths": [
-    "/home/ubuntu/.cursor/projects/workspace/assets/aab27957-da4e-47a2-83cb-a6b7e927d744.jpg",
-    "/home/workdir/attachments/image.jpg"
+  "executed_at_cst": "2026-12-23 20:11:14 CST (UTC+8)",
+  "screenshot_verified": true,
+  "screenshot_paths": [
+    "/cursor/stores/bc-214c7f33-3811-4d54-8390-dc60fec7e51f/uploads/e02-platform-stage3-connect.jpg",
+    "/cursor/stores/bc-214c7f33-3811-4d54-8390-dc60fec7e51f/media/stage3-acceptance/12-platform-stage3-connect.jpg",
+    "docs/iteration-agent/evidence/stage3-gate/screenshots/12-platform-stage3-connect.jpg"
   ],
-  "screenshot_files_found": false,
-  "independent_public_checks": {
-    "checkout_preview": {
-      "path": "/api/checkout-previews/cs_4756bc3139a84d29b60edb60e52463d8",
-      "status": 200,
-      "session_id": "cs_4756bc3139a84d29b60edb60e52463d8",
-      "session_status": "canceled",
-      "product_id": "1",
-      "product_name": "轻薄笔记本电脑 14 英寸",
-      "unit_price_cents": 429900,
-      "quantity": 1
+  "visual_checks": {
+    "group": "group-11",
+    "shop_name": "小组11-OxStore",
+    "feed_url": "https://oxstore.orionwen.cn/api/agent/feed",
+    "feed_pass": true,
+    "feed_first_product": {
+      "id": "1",
+      "price_cents": 429900,
+      "has_image": true
     },
-    "cart_preview": {
-      "path": "/api/cart-previews/cart_96d66780582f4f5eb0adb80795a09f0b",
-      "status": 404,
-      "code": "CART_NOT_FOUND",
-      "note": "canceled or missing carts return 404; this does not independently prove the platform cart create succeeded"
-    },
-    "browser_preview": {
-      "url": "https://oxstore.orionwen.cn/agent/checkout/cs_4756bc3139a84d29b60edb60e52463d8",
-      "canceled": true,
-      "no_order": true,
-      "product_visible": true
-    }
+    "cart_url": "https://oxstore.orionwen.cn/carts",
+    "cart_pass": true,
+    "cart_id": "cart_96d66780582f4f5eb0adb80795a09f0b",
+    "checkout_url": "https://oxstore.orionwen.cn/checkout_sessions",
+    "checkout_pass": true,
+    "checkout_session_id": "cs_4756bc3139a84d29b60edb60e52463d8",
+    "auth_401": true,
+    "submit_updated": true,
+    "api_key_masked": true,
+    "api_key_readable": false,
+    "merchant_agent_blank": true,
+    "capability_tags_blank": true
+  },
+  "public_corroboration": {
+    "checkout_preview_http": 200,
+    "checkout_preview_status": "canceled",
+    "checkout_preview_order_generated": false,
+    "cart_preview_http": 404,
+    "cart_preview_code": "CART_NOT_FOUND"
   },
   "g3_decision": "BLOCKED",
-  "block_reason": "platform registration screenshot files were not present on this worker, so R2 could not visually verify feed/carts/checkout/401/submit text or confirm the API key is masked"
+  "unique_gap": "public complete and pending-order generation were not executed by R2",
+  "rule_basis": [
+    "AG-062 exit condition 2 requires course platform full demo through complete and a pending order",
+    "V30 requires a real order plus Web regression separate from test connection",
+    "runbook stage 3 public check requires checkout to permalink to OTP login to payment to address",
+    "G3-status condition 2 requires the platform chain through order generation"
+  ]
 }

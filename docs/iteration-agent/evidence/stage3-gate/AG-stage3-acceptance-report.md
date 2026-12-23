@@ -2,7 +2,8 @@
 
 > **本地 develop 验收结论：AG-050 / AG-053 / AG-054 / AG-055 均为 `PASS`。**
 > **公网复测：`check_agent_public.py --expect-stage 3` 为 `19/19 PASS`，公网实际阶段为 `3`；结算创建/查询/更新/取消写链路通过，测试会话已取消，库存未变。**
-> **G3 / AG-062 收口结论：仍为 `BLOCKED`，不得记为通过。** 用户已告知平台阶段 3 登记完成，但本机找不到所给截图文件，R2 无法目视核验截图内容，也无法确认密钥已遮挡。公网旁证显示会话 `cs_4756bc3139a84d29b60edb60e52463d8` 存在且已取消、未生成订单。公网 `complete` 仍未由 R2 执行。
+> **平台截图：R2 已目视核验。feed / carts / checkout / 鉴权均通过，页面写着「接入已更新！你的商城信息已刷新。」，API Key 已遮挡。**
+> **G3 / AG-062 收口结论：仍为 `BLOCKED`。唯一缺口是公网 `complete` 未由 R2 执行，公网也未生成待支付订单。** AG-062 退出条件 2、V30「另做真实下单与 Web 回归」、runbook 阶段 3 公网核对，以及配置经理记录里「平台能走完查商品→加购→结算→生成订单」，都要求把完整链路做到生成订单。本地 AG-054 / AG-055 已覆盖 complete 与 Web 回归；课程收口仍强制公网完整链路，因此本地通过不能代替公网 `complete`。
 
 ---
 
@@ -10,7 +11,7 @@
 
 | 项目 | 实测记录 |
 | --- | --- |
-| 测试时间（用户时区） | 本地验收 `2026-12-23 18:36 ～ 19:05 CST (UTC+8)`；公网带密钥复测 `2026-12-23 19:17 ～ 19:21 CST (UTC+8)`；平台收口核验 `2026-12-23 20:05 ～ 20:08 CST (UTC+8)` |
+| 测试时间（用户时区） | 本地验收 `2026-12-23 18:36 ～ 19:05 CST (UTC+8)`；公网带密钥复测 `2026-12-23 19:17 ～ 19:21 CST (UTC+8)`；平台截图目视核验 `2026-12-23 20:08 ～ 20:11 CST (UTC+8)` |
 | 独立测试负责人（R2） | `YanPeng240607 <3389976329@qq.com>` |
 | 作业分支 | `agent/stage3-acceptance`（从 `upstream/develop` 拉出；只推 fork，不开 PR） |
 | 被测 `upstream/develop` | `98efb8e1f6783975db963f08cb1762522d7a1b26`（Merge PR #101，V15 已合入） |
@@ -116,15 +117,29 @@ python3 scripts/check_agent_public.py --base-url https://oxstore.orionwen.cn --e
 
 证据：[`json/public-stage3-write-path.json`](./json/public-stage3-write-path.json)、[`json/public-stage3-preview-live.json`](./json/public-stage3-preview-live.json)、[`json/public-stage3-browser.json`](./json/public-stage3-browser.json)
 
-### 3.6 平台登记收口核验 — **截图未能入库**
+### 3.6 平台登记收口核验 — **截图 PASS**
 
-用户告知课程平台阶段 3 登记已完成，并给出截图路径。R2 在本机核验时：
+R2 已打开项目库两份同内容截图并目视核验：
 
-- `/home/ubuntu/.cursor/projects/workspace/assets/aab27957-da4e-47a2-83cb-a6b7e927d744.jpg`：**文件不存在**
-- `/home/workdir/attachments/image.jpg`：**文件不存在**
-- 项目库 `uploads/` 仍只有阶段 1 / 阶段 2 平台截图，没有阶段 3 截图
+- `/cursor/stores/bc-214c7f33-3811-4d54-8390-dc60fec7e51f/uploads/e02-platform-stage3-connect.jpg`
+- `/cursor/stores/bc-214c7f33-3811-4d54-8390-dc60fec7e51f/media/stage3-acceptance/12-platform-stage3-connect.jpg`
 
-因此 **不能** 把转述的截图文字当作 R2 已目视核验，也 **不能** 确认截图中的 API Key 已遮挡。平台登记原图未写入证据目录。
+两份文件字节一致（392593 字节，SHA-256 `e3c6b25f0f1fdba31885472b73b51cd2eafa268208128dc725d2967ec0b74796`）。脱敏原图已入库：[`screenshots/12-platform-stage3-connect.jpg`](./screenshots/12-platform-stage3-connect.jpg)。
+
+目视结果：
+
+| 检查 | 结果 |
+| --- | --- |
+| 小组编号 / 商城名称 | `group-11` / `小组11-OxStore` |
+| 商品 feed | **PASS**。`https://oxstore.orionwen.cn/api/agent/feed` 通，首个商品 `id=1`，`price=429900` 分，含图片 |
+| 购物车 carts | **PASS**。`https://oxstore.orionwen.cn/carts` 通，创建购物车 `cart_96d66780582f4f5eb0adb80795a09f0b`，含 1 项商品 |
+| 结算 checkout | **PASS**。`https://oxstore.orionwen.cn/checkout_sessions` 通，创建结算会话 `cs_4756bc3139a84d29b60edb60e52463d8`，含 1 项商品 |
+| 鉴权 | **PASS**。不带 key 的请求被拒，返回 `HTTP 401` |
+| 提交接入 | 页面写着 **「接入已更新！你的商城信息已刷新。」** |
+| 商家智能体地址 / 能力标签 | 留空，符合阶段 3 |
+| API Key | 输入框被涂抹遮挡，看不到可读字符。JPEG 字节扫描未发现 64 位十六进制密钥 |
+
+按 V30，平台「测试连接」只验证可达性和响应格式，不建真实订单、不扣库存。截图里的结算会话属于测试连接产物，不能代替完整下单演示。
 
 独立公网旁证（无需商户密钥）：
 
@@ -132,9 +147,9 @@ python3 scripts/check_agent_public.py --base-url https://oxstore.orionwen.cn --e
 | --- | --- |
 | `GET /api/checkout-previews/cs_4756bc3139a84d29b60edb60e52463d8` | 200。商品 `id=1`「轻薄笔记本电脑 14 英寸」，单价 429900 分，数量 1，合计 429900 分。当前状态 `canceled` |
 | 真浏览器打开 `/agent/checkout/cs_4756bc3139a84d29b60edb60e52463d8` | 显示已取消，并提示「该结算会话已取消，未生成订单。」见 [`screenshots/11-public-platform-session-preview.png`](./screenshots/11-public-platform-session-preview.png) |
-| `GET /api/cart-previews/cart_96d66780582f4f5eb0adb80795a09f0b` | 404 `CART_NOT_FOUND`。已取消购物车也会 404，**不能**单凭这一条证明平台建车成功 |
+| `GET /api/cart-previews/cart_96d66780582f4f5eb0adb80795a09f0b` | 404 `CART_NOT_FOUND`。已取消购物车也会 404。平台截图已单独证明建车成功 |
 
-旁证能说明公网确实出现过该结算会话，且当前未生成订单。它 **不能** 代替平台登记截图本身。
+旁证与截图一致：平台测试连接创建过该结算会话，当前已取消，未生成订单。
 
 证据：[`json/platform-stage3-closeout-probe.json`](./json/platform-stage3-closeout-probe.json)
 
@@ -142,12 +157,21 @@ python3 scripts/check_agent_public.py --base-url https://oxstore.orionwen.cn --e
 
 | 门禁条件 | 本轮结果 |
 | --- | --- |
-| 本地阶段 3 完整链路（结算 → complete → 待支付订单 → Web 登录/支付/补址） | 本地已跑通 |
-| 公网 `AGENT_RELEASE_STAGE=3` 且发现文档开放 `checkout_sessions` | **已独立确认**。带密钥发现文档开放 `checkout_sessions`，`merchant_agent` 为空 |
+| 公网 `AGENT_RELEASE_STAGE=3`，发现文档开放 `checkout_sessions`，并与平台登记表、Nginx 路由一致 | **PASS**。带密钥发现文档开放 `checkout_sessions`，`merchant_agent` 为空；平台登记地址与公网一致 |
+| 课程公共平台完整演示：查商品 → 加购 → 创建/更新结算 → 采集手机号与地址 → `complete` → 生成待支付订单 | **未完成**。平台测试连接只创建并随后取消了结算会话，未生成订单。R2 公网写链路做到创建/查询/更新/取消，**未执行公网 `complete`** |
+| 本地 10 线程幂等、缺货回滚、手机号归属、Web 登录、permalink 支付、缺址拒发与补址、24h 超时、挑战 C | 本地 AG-050 / AG-054 / AG-055 已跑通 |
 | `check_agent_public.py --expect-stage 3` | **19/19 PASS**，退出码 0 |
-| 公网带密钥结算写链路 | **创建/查询/更新/取消已跑通并清理**；公网 `complete` 生成订单未由 R2 执行 |
-| 课程平台登记 / 测试连接 / 提交接入截图 | **未能核验**。所给路径在本机不存在，截图未入库 |
-| 因此 G3 | **仍不得记为通过** |
+| 课程平台登记 / 测试连接 / 提交接入截图 | **PASS**。feed / carts / checkout / 鉴权通过，接入已更新，API Key 已遮挡 |
+| 因此 G3 | **BLOCKED**。唯一缺口是公网 `complete` 及由此生成的待支付订单 |
+
+课程收口把公网完整下单写成强制项：
+
+1. `execution/AG062.md` 退出条件 2 要求课程公共平台完整演示走到 `complete` 并生成待支付订单。
+2. SRS V30 规定测试连接不建真实订单、不扣库存，并要求另做真实下单与 Web 回归。
+3. `runbook.md` 阶段 3 公网核对要求用测试手机号走结算 → `permalink_url` → 验证码登录 → 支付 → 补址。
+4. 配置经理记录 `G3-status-and-stage4-unlock.md` 写明平台须走完查商品 → 加购 → 结算 → 生成订单。
+
+本地 AG-054 / AG-055 已经覆盖 complete、待支付订单、Web 登录、支付和补址。这些结果证明候选代码具备完整链路能力。它们发生在隔离测试库上，不能代替公网 `complete`。公网 `complete` 会扣减线上库存并自动建号；R2 无法读取公网短信箱，也就无法登录新账号清理待支付订单。在课程规则要求必须做公网完整下单的前提下，G3 保持阻断。
 
 ---
 
@@ -162,6 +186,5 @@ python3 scripts/check_agent_public.py --base-url https://oxstore.orionwen.cn --e
 
 ## 五、未完成项
 
-1. 把课程平台阶段 3 登记截图重新放到本机可读路径后，由 R2 目视核验：feed / carts / checkout 通过、无密钥 401、接入已更新，且 API Key 不可见。核验通过后再脱敏入库。
-2. 若后续能安全清理公网待支付订单（例如提供可回收的测试买家登录方式），再补做公网 `complete` → permalink → 验证码登录 → 支付 → 补址。本地 AG-054 / AG-055 已覆盖 complete 与 Web 回归；公网 complete 仍未由 R2 实测。
-3. 以上闭环前，**G3 / AG-062 保持未通过**。
+1. **唯一缺口：公网 `complete` 未执行。** 需要在公网对结算会话执行 `complete`，生成待支付订单，再用可回收的测试买家完成 `permalink_url` → 验证码登录 → 支付 → 补址，并清理本次测试订单与库存。本地 AG-054 / AG-055 已覆盖同一条链路，但不能代替公网实测。
+2. 平台截图核验、公网阶段 3、探测 19/19、可清理写链路、本地 AG-050 / AG-053 / AG-054 / AG-055 均已通过。上述唯一缺口关闭前，**G3 / AG-062 保持未通过**。
