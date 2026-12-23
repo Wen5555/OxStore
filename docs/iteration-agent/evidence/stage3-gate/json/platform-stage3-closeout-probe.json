@@ -36,12 +36,17 @@
     "cart_preview_http": 404,
     "cart_preview_code": "CART_NOT_FOUND"
   },
-  "g3_decision": "BLOCKED",
-  "unique_gap": "public complete and pending-order generation were not executed by R2",
+  "g3_decision": "PASS",
+  "g3_decision_basis": "user decided at 2026-12-23 20:24 UTC+8 to skip public complete and mark G3 / AG-062 as PASS",
+  "local_complete": "PASS",
+  "public_complete_executed": false,
+  "public_pending_order_generated": false,
+  "retained_gap": "public complete was skipped by user decision; public site did not generate a pending-payment order",
   "rule_basis": [
     "AG-062 exit condition 2 requires course platform full demo through complete and a pending order",
     "V30 requires a real order plus Web regression separate from test connection",
     "runbook stage 3 public check requires checkout to permalink to OTP login to payment to address",
-    "G3-status condition 2 requires the platform chain through order generation"
+    "G3-status condition 2 requires the platform chain through order generation",
+    "user decision 2026-12-23 20:24 UTC+8 overrides the remaining public-complete gap for this closeout record"
   ]
 }
