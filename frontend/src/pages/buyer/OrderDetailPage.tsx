@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Card, Descriptions, Form, Input, Modal, Space, Spin, Table, Tag, Typography, message } from 'antd'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/request'
+import { ORDER_ACCESS_DENIED_MESSAGE, orderDetailErrorMessage } from '../../guards'
 import { cancelMyOrder, getMyOrder, supplyMyAgentOrderAddress } from '../../api/orders'
 import { confirmMyOrderReceipt, getMyAfterSale, getMyLogistics } from '../../api/challengeC'
 import type { AfterSale, ChallengeCOrder, ChallengeCOrderItem, Logistics } from '../../types/challengeC'
@@ -40,7 +41,7 @@ export default function OrderDetailPage() {
   const load = useCallback(async () => {
     if (!orderId) {
       setOrder(undefined)
-      setLoadError('订单不存在或无权查看')
+      setLoadError(ORDER_ACCESS_DENIED_MESSAGE)
       setLoading(false)
       return
     }
@@ -49,12 +50,9 @@ export default function OrderDetailPage() {
     try {
       setOrder(await getMyOrder(orderId))
     } catch (error) {
+      // 不是本人或订单不存在时不能保留任何上一份订单快照（手机号、收货地址）。
       setOrder(undefined)
-      if (error instanceof ApiError && (error.code === 40302 || error.code === 40405)) {
-        setLoadError('订单不存在或无权查看')
-      } else {
-        setLoadError('订单加载失败，请稍后重试。')
-      }
+      setLoadError(orderDetailErrorMessage(error))
       console.error('获取订单详情失败:', error)
     } finally {
       setLoading(false)
@@ -196,7 +194,7 @@ export default function OrderDetailPage() {
             type="error"
             showIcon
             message={loadError}
-            action={loadError === '订单不存在或无权查看'
+            action={loadError === ORDER_ACCESS_DENIED_MESSAGE
               ? undefined
               : <Button onClick={() => setRetryCount((count) => count + 1)}>重试</Button>}
           />

@@ -3,6 +3,7 @@ import { Card, Pagination, Space, Tag, Typography } from 'antd'
 import { Link } from 'react-router-dom'
 import type { AgentFeedProduct, AgentFeedResponse } from '../../types/agent'
 import { AgentEmpty, AgentError, AgentLoading, useRetryWhenOnline } from '../../components/agent/AgentPageState'
+import { pickHttpsImage } from '../../guards'
 
 const DEFAULT_PAGE_SIZE = 50
 const CUSTOMIZATION_HINT = '需回 Web 端下单'
@@ -99,7 +100,7 @@ export default function AgentFeedPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 16 }}>
               {result.products.map((product) => {
                 const customization = isCustomizationProduct(product)
-                const image = product.images.find((url) => /^https:\/\//.test(url)) || product.images[0]
+                const image = pickHttpsImage(product.images)
                 return (
                   <Card
                     key={product.id}

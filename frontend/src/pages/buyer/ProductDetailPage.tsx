@@ -7,6 +7,7 @@ import { getAuctionSnapshot, placeBid } from '../../api/auction'
 import type { AuctionSnapshot } from '../../types/auction'
 import type { Product } from '../../types/product'
 import { useAuctionEvents } from '../../hooks/useAuctionEvents'
+import { getSessionStatus, normalizeMediaUrl } from '../../guards'
 
 function hasReadableContent(html: string) {
   const element = document.createElement('div')
@@ -28,7 +29,7 @@ export default function ProductDetailPage() {
   const [favorited, setFavorited] = useState(false)
   const [favoriteLoading, setFavoriteLoading] = useState(false)
   const [cartLoading, setCartLoading] = useState(false)
-  const loggedIn = Boolean(localStorage.getItem('customer_token'))
+  const loggedIn = getSessionStatus('customer') === 'authenticated'
   useAuctionEvents(product?.sellingMode === 'AUCTION' ? product.id : undefined, (event) => {
     if ('productName' in event) setAuction(event)
     else if ('bidSeq' in event) setAuction((current) => {
@@ -183,8 +184,14 @@ export default function ProductDetailPage() {
   if (loading) return <div style={{ padding: 64, textAlign: 'center' }}><Spin size="large" /></div>
   if (unavailable || !product || (product.status === 'OFFLINE' && product.sellingMode !== 'AUCTION')) return <main style={{ maxWidth: 900, margin: '40px auto', padding: 24 }}><Card><Empty description="商品当前不可查看"><Link to="/">返回商品列表</Link></Empty></Card></main>
 
-  const images = [...(product.images ?? [])].sort((a, b) => a.position - b.position).map((image) => image.url)
-  if (images.length === 0 && product.mainImageUrl) images.push(product.mainImageUrl)
+  const images = [...(product.images ?? [])]
+    .sort((a, b) => a.position - b.position)
+    .map((image) => normalizeMediaUrl(image.url))
+    .filter((url): url is string => Boolean(url))
+  if (images.length === 0 && product.mainImageUrl) {
+    const mainImage = normalizeMediaUrl(product.mainImageUrl)
+    if (mainImage) images.push(mainImage)
+  }
   if (images.length === 0) images.push('/placeholder-product.svg')
   const description = product.descriptionHtml ?? ''
 

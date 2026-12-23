@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosRequestConfig } from 'axios'
 import { message } from 'antd'
+import { clearSession, loginPathFor, markAuthRedirectMessage, readSessionToken } from '../guards'
 import type { CartItemError } from '../types/challengeB'
 import type { ApiResponse } from '../types/common'
 
@@ -102,14 +103,14 @@ function currentPath() {
 }
 
 function redirectToLogin(isSellerRequest: boolean, text: string) {
-  const loginPath = isSellerRequest ? '/admin/login' : '/login'
+  const loginPath = loginPathFor(isSellerRequest ? 'seller' : 'customer')
   if (window.location.pathname === loginPath) {
     message.error(text)
     return
   }
 
   const returnTo = currentPath()
-  sessionStorage.setItem('auth_redirect_message', text)
+  markAuthRedirectMessage(text)
   window.location.assign(`${loginPath}?returnTo=${encodeURIComponent(returnTo)}`)
 }
 
@@ -124,7 +125,7 @@ function createApiError(
 ) {
   const itemErrors = getCartItemErrors(data)
   const isSellerRequest = sellerRequestOverride ?? (url?.startsWith('/admin/') ?? false)
-  const hasToken = Boolean(localStorage.getItem(isSellerRequest ? 'seller_token' : 'customer_token'))
+  const hasToken = Boolean(readSessionToken(isSellerRequest ? 'seller' : 'customer'))
   const fallbackMessage = status === 401
     ? isSellerRequest ? '请先登录后台' : hasToken ? '请重新登录' : '请先登录'
     : '网络错误'
@@ -137,7 +138,7 @@ function createApiError(
     const isAuthRequest = url?.endsWith('/auth/login') || url?.endsWith('/auth/register')
       || url?.endsWith('/auth/phone/login')
     if (!isAuthRequest) {
-      localStorage.removeItem(isSellerRequest ? 'seller_token' : 'customer_token')
+      clearSession(isSellerRequest ? 'seller' : 'customer')
       redirectToLogin(isSellerRequest, text)
     } else {
       message.error(text)
@@ -161,7 +162,7 @@ const fileInstance = axios.create({
 
 instance.interceptors.request.use((config) => {
   const isSellerRequest = config.url?.startsWith('/admin/') ?? false
-  const token = localStorage.getItem(isSellerRequest ? 'seller_token' : 'customer_token')
+  const token = readSessionToken(isSellerRequest ? 'seller' : 'customer')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -170,7 +171,7 @@ instance.interceptors.request.use((config) => {
 
 fileInstance.interceptors.request.use((config) => {
   const isSellerRequest = config.sellerRequest ?? (config.url?.startsWith('/admin/') ?? false)
-  const token = localStorage.getItem(isSellerRequest ? 'seller_token' : 'customer_token')
+  const token = readSessionToken(isSellerRequest ? 'seller' : 'customer')
   if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`
   return config
 })
