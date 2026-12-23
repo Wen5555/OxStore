@@ -6,7 +6,8 @@ import { defineConfig, devices } from '@playwright/test'
  */
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /agent-033-real-api\.spec\.ts/,
+  testMatch: /agent-033-(real-api|token-expiry)\.spec\.ts/,
+  timeout: 180_000,
   fullyParallel: false,
   workers: 1,
   outputDir: 'test-results/agent-033',

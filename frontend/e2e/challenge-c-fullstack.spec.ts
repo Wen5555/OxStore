@@ -125,7 +125,7 @@ test('真实全栈：地址、下单支付、履约物流、收货与售后', as
     await expect(checkoutDialog.getByText('C045开发自测')).toBeVisible()
     await checkoutDialog.getByRole('button', { name: '确认下单' }).click()
     const orderDialog = page.getByRole('dialog', { name: '下单成功' })
-    await expect(orderDialog.getByText('下单成功')).toBeVisible()
+    await expect(orderDialog.getByText('下单成功').first()).toBeVisible()
     await orderDialog.getByRole('link', { name: '去支付' }).click()
     await expect(page.getByRole('heading', { name: '线上支付' })).toBeVisible()
     await page.getByRole('button', { name: '发起支付' }).click()
@@ -181,11 +181,12 @@ test('真实全栈：地址、下单支付、履约物流、收货与售后', as
     const completedDetail = page.getByRole('dialog', { name: '订单详情' })
     await completedDetail.getByRole('button', { name: '申请售后' }).click()
     const afterSaleDialog = page.getByRole('dialog', { name: new RegExp(`申请售后：${productName}`) })
-    await afterSaleDialog.locator('input').nth(1).fill('1')
-    await afterSaleDialog.locator('input').nth(2).fill(afterSaleTitle)
+    await afterSaleDialog.getByLabel('售后数量').fill('1')
+    await afterSaleDialog.getByLabel('标题（必填）').fill(afterSaleTitle)
     await afterSaleDialog.locator('textarea').fill('真实服务端链路自测')
     await afterSaleDialog.getByRole('button', { name: '提交申请' }).click()
-    await expect(page.getByText('售后申请已提交')).toBeVisible()
+    // 提交成功后弹窗关闭（成功灰条文案由后端 message 决定，这里只断言弹窗收起，随后用卖家接口核对申请已落库）
+    await expect(afterSaleDialog).toBeHidden()
 
     const afterSalesResponse = await api.get('/api/admin/after-sales?page=1&size=10', {
       headers: adminHeaders,

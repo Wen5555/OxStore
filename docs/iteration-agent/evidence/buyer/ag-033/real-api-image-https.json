@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-12-23T05:07:05.943Z",
+  "productId": "5",
+  "productName": "AG033 图片商品 1798002424931",
+  "feedImageUrl": "http://127.0.0.1:4174/api/images/4c6951b9-a3c9-41ae-a91f-23261ce9be42.png",
+  "renderedImageSrc": "https://127.0.0.1:4174/api/images/4c6951b9-a3c9-41ae-a91f-23261ce9be42.png",
+  "note": "本地 PLATFORM_BASE_URL 为 http://127.0.0.1:4174，前端按 AG-034 要求升级为 https；本地无 TLS 证书，截图里该图可能裂图（生产 https 域名正常）。"
+}

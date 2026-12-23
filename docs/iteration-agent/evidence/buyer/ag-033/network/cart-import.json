@@ -1,0 +1,138 @@
+[
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/auth/login",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"token\":\"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZzAzM19idXllcl9hIiwicm9sZSI6IkNVU1RPTUVSIiwidXNlcklkIjoxLCJpYXQiOjE3OTgwMDI0MjAsImV4cCI6MTc5ODAwOTYyMH0.ZR1Jcc6pylDjEr2EvUxWD1tXGlISbnhzvrXHwcwt9skrcUD3Jj6PfeLVJizkZR5elfnSA46x5dY4eFwhtVoDSg\",\"userId\":1,\"role\":\"CUSTOMER\",\"username\":\"ag033_buyer_a\"}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/products?page=1&size=10",
+    "status": 200,
+    "body": ""
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/categories/tree",
+    "status": 200,
+    "body": ""
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/orders.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/cart-previews/cart_2d7ef228b3894996b6424a3e08e40f34",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"line_items\":[{\"id\":\"li_0\",\"item\":{\"id\":\"4\",\"name\":\"AG033 联调商品 1798002344907\",\"unit_amount\":9900},\"quantity\":1,\"totals\":[{\"type\":\"subtotal\",\"amount\":9900}]}],\"expires_at\":\"2026-12-24T05:06:59Z\",\"id\":\"cart_2d7ef228b3894996b6424a3e08e40f34\",\"currency\":\"CNY\",\"totals\":[{\"type\":\"subtotal\",\"amount\":9900},{\"type\":\"total\",\"amount\":9900}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/cart-previews/cart_2d7ef228b3894996b6424a3e08e40f34",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"line_items\":[{\"id\":\"li_0\",\"item\":{\"id\":\"4\",\"name\":\"AG033 联调商品 1798002344907\",\"unit_amount\":9900},\"quantity\":1,\"totals\":[{\"type\":\"subtotal\",\"amount\":9900}]}],\"expires_at\":\"2026-12-24T05:06:59Z\",\"id\":\"cart_2d7ef228b3894996b6424a3e08e40f34\",\"currency\":\"CNY\",\"totals\":[{\"type\":\"subtotal\",\"amount\":9900},{\"type\":\"total\",\"amount\":9900}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/cart-previews/cart_2d7ef228b3894996b6424a3e08e40f34/import",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"已导入 Web 购物车\",\"data\":{\"items\":[{\"cartItemId\":\"1\",\"productId\":\"3\",\"productName\":\"AG033 联调商品 1798002294459\",\"unitPrice\":\"99.00\",\"mainImageUrl\":null,\"quantity\":\"1\",\"stock\":\"18\",\"online\":true,\"invalidLabel\":null,\"defaultCheckoutSelected\":true,\"canCheckoutSelect\":true,\"canFavoriteSelect\":true,\"updatedAt\":\"2026-12-23T13:05:05.245369\"},{\"cartItemId\":\"2\",\"productId\":\"4\",\"productName\":\"AG033 联调商品 1798002344907\",\"unitPrice\":\"99.00\",\"mainImageUrl\":null,\"quantity\":\"1\",\"stock\":\"18\",\"online\":true,\"invalidLabel\":null,\"defaultCheckoutSelected\":true,\"canCheckoutSelect\":true,\"canFavoriteSelect\":true,\"updatedAt\":\"2026-12-23T13:07:00.908176\"}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/me/cart",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"items\":[{\"cartItemId\":\"1\",\"productId\":\"3\",\"productName\":\"AG033 联调商品 1798002294459\",\"unitPrice\":\"99.00\",\"mainImageUrl\":null,\"quantity\":\"1\",\"stock\":\"18\",\"online\":true,\"invalidLabel\":null,\"defaultCheckoutSelected\":true,\"canCheckoutSelect\":true,\"canFavoriteSelect\":true,\"updatedAt\":\"2026-12-23T13:05:05.245369\"},{\"cartItemId\":\"2\",\"productId\":\"4\",\"productName\":\"AG033 联调商品 1798002344907\",\"unitPrice\":\"99.00\",\"mainImageUrl\":null,\"quantity\":\"1\",\"stock\":\"18\",\"online\":true,\"invalidLabel\":null,\"defaultCheckoutSelected\":true,\"canCheckoutSelect\":true,\"canFavoriteSelect\":true,\"updatedAt\":\"2026-12-23T13:07:00.908176\"}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:4174/api/me/cart",
+    "status": 200,
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"items\":[{\"cartItemId\":\"1\",\"productId\":\"3\",\"productName\":\"AG033 联调商品 1798002294459\",\"unitPrice\":\"99.00\",\"mainImageUrl\":null,\"quantity\":\"1\",\"stock\":\"18\",\"online\":true,\"invalidLabel\":null,\"defaultCheckoutSelected\":true,\"canCheckoutSelect\":true,\"canFavoriteSelect\":true,\"updatedAt\":\"2026-12-23T13:05:05.245369\"},{\"cartItemId\":\"2\",\"productId\":\"4\",\"productName\":\"AG033 联调商品 1798002344907\",\"unitPrice\":\"99.00\",\"mainImageUrl\":null,\"quantity\":\"1\",\"stock\":\"18\",\"online\":true,\"invalidLabel\":null,\"defaultCheckoutSelected\":true,\"canCheckoutSelect\":true,\"canFavoriteSelect\":true,\"updatedAt\":\"2026-12-23T13:07:00.908176\"}]}}"
+  }
+]

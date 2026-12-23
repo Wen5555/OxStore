@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-12-23T05:08:49.500Z",
+  "backend": "http://127.0.0.1:8080",
+  "jwtExpiredAt": "2026-12-23T05:08:46.000Z",
+  "ttlMsAtLogin": 2612,
+  "orderPath": "/orders/4",
+  "result": {
+    "redirectedToLogin": true,
+    "tokenCleared": true,
+    "messageShown": true
+  }
+}

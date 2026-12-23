@@ -1,6 +1,6 @@
 [
   {
-    "url": "http://127.0.0.1:4174/src/api/admin.ts",
+    "url": "http://127.0.0.1:4174/src/api/auction.ts",
     "status": 200
   },
   {
@@ -12,7 +12,7 @@
     "status": 200
   },
   {
-    "url": "http://127.0.0.1:4174/src/api/auction.ts",
+    "url": "http://127.0.0.1:4174/src/api/intent.ts",
     "status": 200
   },
   {
@@ -20,15 +20,11 @@
     "status": 200
   },
   {
-    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
-    "status": 200
-  },
-  {
     "url": "http://127.0.0.1:4174/src/api/orders.ts",
     "status": 200
   },
   {
-    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "url": "http://127.0.0.1:4174/src/api/otp.ts",
     "status": 200
   },
   {
@@ -36,11 +32,15 @@
     "status": 200
   },
   {
-    "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
     "status": 200
   },
   {
-    "url": "http://127.0.0.1:4174/src/api/otp.ts",
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
     "status": 200
   },
   {
@@ -55,12 +55,7 @@
   {
     "url": "http://127.0.0.1:4174/api/auth/phone/login",
     "status": 200,
-    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"token\":\"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZzAzM19idXllcl9iIiwicm9sZSI6IkNVU1RPTUVSIiwidXNlcklkIjoyLCJwaG9uZVZlcmlmaWVkIjp0cnVlLCJpYXQiOjE3OTgwMDAwODAsImV4cCI6MTc5ODAwNzI4MH0._Q-UxuiAaulfPVi8AkDGQBKt4tmrJW7UREPAxLAU77K8RqnXFksvC3mTToVG_BJaOUvqkGPbmOjWQHqHJHw0HQ\",\"userId\":2,\"role\":\"CUSTOMER\",\"username\":\"ag033_buyer_b\"}}"
-  },
-  {
-    "url": "http://127.0.0.1:4174/api/categories/tree",
-    "status": 200,
-    "body": ""
+    "body": "{\"code\":0,\"message\":\"ok\",\"data\":{\"token\":\"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZzAzM19idXllcl9iIiwicm9sZSI6IkNVU1RPTUVSIiwicGhvbmVWZXJpZmllZCI6dHJ1ZSwidXNlcklkIjoyLCJpYXQiOjE3OTgwMDI0MTcsImV4cCI6MTc5ODAwOTYxN30.pjte8Kd3kUBt--b_yORNK2T-EukXI5Z9bJaNOM2i2mTI6RGDHEyXyKzwv2N7x80cawcNwUsyinG3-n58NJv_qg\",\"userId\":2,\"role\":\"CUSTOMER\",\"username\":\"ag033_buyer_b\"}}"
   },
   {
     "url": "http://127.0.0.1:4174/api/products?page=1&size=10",
@@ -68,35 +63,7 @@
     "body": ""
   },
   {
-    "url": "http://127.0.0.1:4174/src/api/admin.ts",
-    "status": 200
-  },
-  {
-    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
-    "status": 200
-  },
-  {
-    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
-    "status": 200
-  },
-  {
     "url": "http://127.0.0.1:4174/src/api/auction.ts",
-    "status": 200
-  },
-  {
-    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
-    "status": 200
-  },
-  {
-    "url": "http://127.0.0.1:4174/src/api/auth.ts",
-    "status": 200
-  },
-  {
-    "url": "http://127.0.0.1:4174/src/api/request.ts",
-    "status": 200
-  },
-  {
-    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
     "status": 200
   },
   {
@@ -104,7 +71,19 @@
     "status": 200
   },
   {
+    "url": "http://127.0.0.1:4174/src/api/auth.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/challengeC.ts",
+    "status": 200
+  },
+  {
     "url": "http://127.0.0.1:4174/src/api/intent.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/admin.ts",
     "status": 200
   },
   {
@@ -112,16 +91,32 @@
     "status": 200
   },
   {
+    "url": "http://127.0.0.1:4174/src/api/challengeB.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/agentCart.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/catalog.ts",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:4174/src/api/request.ts",
+    "status": 200
+  },
+  {
     "url": "http://127.0.0.1:4174/src/api/checkoutPreview.ts",
     "status": 200
   },
   {
-    "url": "http://127.0.0.1:4174/api/me/orders/2",
+    "url": "http://127.0.0.1:4174/api/me/orders/4",
     "status": 403,
     "body": "{\"code\":40302,\"message\":\"无权操作该订单\",\"data\":null}"
   },
   {
-    "url": "http://127.0.0.1:4174/api/me/orders/2",
+    "url": "http://127.0.0.1:4174/api/me/orders/4",
     "status": 403,
     "body": "{\"code\":40302,\"message\":\"无权操作该订单\",\"data\":null}"
   }

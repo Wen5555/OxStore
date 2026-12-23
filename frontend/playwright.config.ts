@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: /auction-r2-fullstack|challenge-c-fullstack|agent-033-real-api/,
+  testIgnore: /auction-r2-fullstack|challenge-c-fullstack|agent-033-/,
   fullyParallel: true,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {

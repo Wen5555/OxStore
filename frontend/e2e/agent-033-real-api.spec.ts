@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
  */
 
 const UI_BASE = (process.env.OXSTORE_FULLSTACK_BASE_URL || 'http://127.0.0.1:4174').replace(/\/$/, '')
-const BACKEND = (process.env.OXSTORE_BACKEND_URL || 'http://127.0.0.1:8081').replace(/\/$/, '')
+const BACKEND = (process.env.OXSTORE_BACKEND_URL || 'http://127.0.0.1:8080').replace(/\/$/, '')
 const MERCHANT_KEY = process.env.AGENT_MERCHANT_API_KEY || ''
 const ADMIN_INITIAL_PASSWORD = process.env.ADMIN_INITIAL_PASSWORD || ''
 const SMS_OUTBOX_DIR = process.env.SMS_OUTBOX_DIR || ''
@@ -59,6 +59,12 @@ interface CreatedProduct {
   stock: number
 }
 
+// 1x1 PNG，用于真实上传后验证 Feed 图片地址
+const PNG_1X1 = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+  'base64',
+)
+
 const acpHeaders = () => ({
   Authorization: `Bearer ${MERCHANT_KEY}`,
   'API-Version': '2026-11-19',
@@ -99,8 +105,28 @@ async function createFixedPriceProduct(request: APIRequestContext, sellerToken: 
   return ((await response.json()) as ApiBody).data as CreatedProduct
 }
 
-async function ensureBuyer(request: APIRequestContext, username: string, phone: string) {
-  const response = await request.post(`${BACKEND}/api/auth/register`, {
+async function createProductWithImage(request: APIRequestContext, sellerToken: string): Promise<CreatedProduct> {
+  const treeResponse = await request.get(`${BACKEND}/api/categories/tree`)
+  const tree = (await treeResponse.json()) as ApiBody
+  const category2Id = (tree.data as { children?: { id: number }[] }[])[0]?.children?.[0]?.id
+  expect(category2Id, '需要至少一个二级类目').toBeTruthy()
+
+  const response = await request.post(`${BACKEND}/api/admin/products`, {
+    headers: { Authorization: `Bearer ${sellerToken}` },
+    multipart: {
+      name: `AG033 图片商品 ${Date.now()}`,
+      price: '19.90',
+      stock: '5',
+      category2Id: String(category2Id),
+      description: 'AG-033 真实图片地址用例',
+      images: { name: 'ag033.png', mimeType: 'image/png', buffer: PNG_1X1 },
+    },
+  })
+  expect(response.ok(), await errorText('发布图片商品失败', response)).toBeTruthy()
+  return ((await response.json()) as ApiBody).data as CreatedProduct
+}
+
+async function ensureBuyer(request: APIRequestContext, username: string, phone: string) {  const response = await request.post(`${BACKEND}/api/auth/register`, {
     data: { username, password: BUYER_PASSWORD, phone },
   })
   // 409 表示测试账号已存在，可直接复用
@@ -148,8 +174,20 @@ function recordNetwork(page: Page) {
 
 async function loginByPhone(page: Page, phone: string) {
   await page.getByRole('tabpanel').getByRole('textbox', { name: /手机号/ }).fill(phone)
-  await page.getByRole('button', { name: '发送验证码' }).click()
-  await expect(page.locator('.ant-message-notice').filter({ hasText: '验证码已发送' })).toBeVisible()
+  const sentToast = page.locator('.ant-message-notice').filter({ hasText: '验证码已发送' })
+  const sendButton = page.getByRole('button', { name: '发送验证码' })
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await sendButton.click({ timeout: 10_000 }).catch(() => undefined)
+    const outcome = await Promise.race([
+      sentToast.waitFor({ state: 'visible', timeout: 5000 }).then(() => 'sent').catch(() => 'timeout'),
+      page.locator('.ant-message-notice').filter({ hasText: '60' }).waitFor({ state: 'visible', timeout: 5000 })
+        .then(() => 'cooldown').catch(() => 'timeout'),
+    ])
+    if (outcome === 'sent') break
+    // 验证码 60 秒重发限制（42901）：等冷却结束再发
+    await page.waitForTimeout(61_000)
+  }
+  await expect(sentToast).toBeVisible()
   await page.getByPlaceholder('6 位验证码').fill(await waitForSmsCode(phone))
   await page.getByRole('button', { name: '登录并继续' }).click()
   const skipPassword = page.getByRole('button', { name: '暂不设置' })
@@ -161,7 +199,15 @@ async function loginByPhone(page: Page, phone: string) {
   }
 }
 
-let sharedOrder: { id: string; permalink_url: string; orderNo: string; cartId: string; sessionId: string; productName: string } | undefined
+let sharedOrder: {
+  id: string
+  permalink_url: string
+  orderNo: string
+  cartId: string
+  sessionId: string
+  productId: string
+  productName: string
+} | undefined
 
 test('真实后端全链路：Feed → Cart → Checkout → 订单 → 本人手机号登录查看', async ({ page, request }) => {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true })
@@ -250,6 +296,7 @@ test('真实后端全链路：Feed → Cart → Checkout → 订单 → 本人�
     orderNo: order.id,
     cartId: cart.id,
     sessionId: session.id,
+    productId: String(product.productId),
     productName: product.name,
   }
 
@@ -291,4 +338,90 @@ test('非本人用手机号登录后打开 permalink，不泄露订单与收货�
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, '06-order-detail-not-owner.png'), fullPage: true })
 
   writeEvidence('network/not-owner-order.json', network)
+})
+
+test('PB-AG06 真实导入：登录买家在 /cart/:id 点导入，写入本人 Web 购物车', async ({ page, request }) => {
+  test.skip(!sharedOrder, '依赖全链路用例先创建数据')
+  const network = recordNetwork(page)
+
+  const cartResponse = await request.post(`${BACKEND}/carts`, {
+    headers: acpHeaders(),
+    data: { line_items: [{ id: sharedOrder!.productId, quantity: 1 }], buyer: { phone: BUYER_A_PHONE } },
+  })
+  expect(cartResponse.status(), await errorText('创建购物车失败', cartResponse)).toBe(201)
+  const cart = (await cartResponse.json()) as AcpCart
+
+  // 买家 A 在用例准备时用用户名密码注册过，这里走真实账号登录（避免与上一条用例的 60 秒验证码重发限制冲突）
+  await page.goto('/login')
+  await page.getByLabel('用户名').fill('ag033_buyer_a')
+  await page.getByLabel('密码').fill(BUYER_PASSWORD)
+  await page.getByRole('button', { name: /登\s*录/ }).click()
+  await expect(page).toHaveURL(`${UI_BASE}/`)
+
+  await page.goto(`/cart/${cart.id}`)
+  await expect(page.getByText(sharedOrder!.productName)).toBeVisible()
+  await page.getByRole('button', { name: '导入到我的 Web 购物车' }).click()
+
+  await expect(page).toHaveURL(/\/me\/cart$/)
+  await expect(page.getByText(sharedOrder!.productName)).toBeVisible()
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, '07-cart-import-success.png'), fullPage: true })
+
+  const importCalls = network.filter((entry) => entry.url.includes(`/api/cart-previews/${cart.id}/import`))
+  expect(importCalls.length).toBeGreaterThan(0)
+  expect(importCalls[0].status).toBe(200)
+  expect(importCalls[0].body || '').toContain('"code":0')
+  writeEvidence('network/cart-import.json', network)
+})
+
+test('PB-AG06 真实未登录：点“登录并导入”只跳登录页，不自动导入', async ({ page }) => {
+  test.skip(!sharedOrder, '依赖全链路用例先创建数据')
+
+  await page.goto(`/cart/${sharedOrder!.cartId}`)
+  await expect(page.getByText(sharedOrder!.productName)).toBeVisible()
+  await page.getByRole('button', { name: '登录并导入' }).click()
+
+  expect(page.url()).toContain(`/login?returnTo=${encodeURIComponent(`/cart/${sharedOrder!.cartId}?import=1`)}`)
+  await expect(page.getByText('顾客登录')).toBeVisible()
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, '08-cart-import-requires-login.png'), fullPage: true })
+})
+
+test('真实后端返回令牌失效（40101）时清理令牌并回登录页', async ({ page }) => {
+  test.skip(!sharedOrder, '依赖全链路用例先创建订单')
+  const network = recordNetwork(page)
+
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('customer_token', 'stale-token'))
+  await page.goto(sharedOrder!.permalink_url)
+
+  await expect(page).toHaveURL(new RegExp(`/login\\?returnTo=%2Forders%2F${sharedOrder!.id}$`))
+  await expect(page.getByText('请重新登录')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('customer_token'))).toBeNull()
+  expect(network.some((entry) => entry.url.includes('/api/me/orders/') && entry.status === 401)).toBeTruthy()
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, '09-token-invalid-redirect-login.png'), fullPage: true })
+  writeEvidence('network/token-invalid-40101.json', network)
+})
+
+test('真实 Feed 的 HTTP 图片在买家页面被升级为 HTTPS', async ({ page, request }) => {
+  const sellerToken = await loginSeller(request)
+  const product = await createProductWithImage(request, sellerToken)
+
+  const feedResponse = await request.get(`${BACKEND}/api/products/agent-feed?page=1&size=50`)
+  const feed = (await feedResponse.json()) as { products: { id: string; images: string[] }[] }
+  const entry = feed.products.find((item) => String(item.id) === String(product.productId))
+  expect(entry, '新图片商品应出现在真实 Feed').toBeTruthy()
+  expect(entry!.images[0]).toMatch(/^http:\/\/127\.0\.0\.1:4174\/api\/images\//)
+
+  await page.goto('/agent')
+  const image = page.locator(`img[alt="${product.name}"]`)
+  await expect(image).toHaveAttribute('src', /^https:\/\//)
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, '10-feed-https-image.png'), fullPage: true })
+
+  writeEvidence('real-api-image-https.json', {
+    checkedAt: new Date().toISOString(),
+    productId: String(product.productId),
+    productName: product.name,
+    feedImageUrl: entry!.images[0],
+    renderedImageSrc: await image.getAttribute('src'),
+    note: '本地 PLATFORM_BASE_URL 为 http://127.0.0.1:4174，前端按 AG-034 要求升级为 https；本地无 TLS 证书，截图里该图可能裂图（生产 https 域名正常）。',
+  })
 })
