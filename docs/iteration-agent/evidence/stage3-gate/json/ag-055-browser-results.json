@@ -1,0 +1,107 @@
+{
+  "task": "AG-055-browser",
+  "order_id": "56",
+  "permalink_path": "/orders/56",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "case_id": "BROWSER-PERMALINK-ANON",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:5173/login",
+        "hasLogin": true
+      }
+    },
+    {
+      "case_id": "BROWSER-LOGIN-PHONE-TAB",
+      "passed": true,
+      "detail": {
+        "hasPhoneTab": true
+      }
+    },
+    {
+      "case_id": "BROWSER-OWNER-PERMALINK",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:5173/orders/56",
+        "hasMissingAddress": true
+      }
+    },
+    {
+      "case_id": "BROWSER-SUPPLY-ADDRESS",
+      "passed": true,
+      "detail": {
+        "supplied": true
+      }
+    },
+    {
+      "case_id": "BROWSER-OTHER-DENIED",
+      "passed": true,
+      "detail": {
+        "denied": true
+      }
+    },
+    {
+      "case_id": "BROWSER-PASSWORD-LOGIN",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:5173/"
+      }
+    }
+  ],
+  "network": [
+    {
+      "url": "/orders/56",
+      "status": 200
+    },
+    {
+      "url": "/orders/56",
+      "status": 200
+    },
+    {
+      "url": "/api/auth/phone/code",
+      "status": 200
+    },
+    {
+      "url": "/api/auth/phone/login",
+      "status": 200
+    },
+    {
+      "url": "/api/me/orders/56",
+      "status": 200
+    },
+    {
+      "url": "/api/me/orders/56",
+      "status": 200
+    },
+    {
+      "url": "/api/me/orders/56/delivery-address",
+      "status": 200
+    },
+    {
+      "url": "/orders/56",
+      "status": 200
+    },
+    {
+      "url": "/api/me/orders/56",
+      "status": 403
+    },
+    {
+      "url": "/api/me/orders/56",
+      "status": 403
+    }
+  ],
+  "screenshots": [
+    "01-permalink-anonymous-login.png",
+    "02-login-phone-tab.png",
+    "03-owner-order-missing-address.png",
+    "03b-phone-login-still-on-login.png",
+    "04-owner-order-address-supplied.png",
+    "04a-address-modal.png",
+    "05-other-buyer-order-denied.png",
+    "06-password-login-home.png",
+    "debug-login.png"
+  ]
+}

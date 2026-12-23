@@ -1,0 +1,101 @@
+# 阶段 3 独立验收报告（AG-050 / AG-053 / AG-054 / AG-055 / AG-062）
+
+> **本地 develop 验收结论：AG-050 / AG-053 / AG-054 / AG-055 均为 `PASS`。**
+> **G3 / AG-062 收口结论：`BLOCKED`，不得记为通过。** 本轮没有公网商户密钥，R2 未能独立复跑带密钥发现文档与公网结算写链路；用户也未提供课程平台登记截图。
+
+---
+
+## 一、测试基线与环境
+
+| 项目 | 实测记录 |
+| --- | --- |
+| 测试时间（用户时区） | `2026-12-23 18:36 ～ 19:05 CST (UTC+8)` |
+| 独立测试负责人（R2） | `YanPeng240607 <3389976329@qq.com>` |
+| 作业分支 | `agent/stage3-acceptance`（从 `upstream/develop` 拉出；只推 fork，不开 PR） |
+| 被测 `upstream/develop` | `98efb8e1f6783975db963f08cb1762522d7a1b26`（Merge PR #101，V15 已合入） |
+| `upstream/main` | `39c2b21308d62ae2d893bcc027ae3b19bf6d9137`（阶段 3 代码尚未合入 main） |
+| fork `origin/develop` | `204a8031884c52f3b7386ea880e376d761c0ff72`（落后于 upstream） |
+| 组仓 Open PR（只读核对） | [#80](https://github.com/Wen5555/OxStore/pull/80)、[#102](https://github.com/Wen5555/OxStore/pull/102)。#102 为阶段 3 部署记录，**未合入 develop**，且自称 G3 仍未通过 |
+| 本地零 Mock 栈 | MySQL `8.0.46` 独立库 `oxstore_ag048_stage3`（`schema.sql`，39 表 / 33 触发器，排序规则 `utf8mb4_0900_ai_ci`）+ `shop-0.1.0.jar`（`127.0.0.1:8080`，`AGENT_RELEASE_STAGE=3`）+ Vite `127.0.0.1:5173` + 真实 Chrome |
+| 商户密钥 | 仅本地隔离测试库使用随机测试密钥。**未写入本报告、证据 JSON 或截图。** 本轮用户未提供公网密钥，因此未做任何公网写操作 |
+
+开工时（约 18:36）公网前端包仍是阶段 2 特征。收口复测时（19:00）公网登录页已出现「手机号登录 / 发送验证码」，前端包变为 `index-8rz1gDIE.js`。无密钥仍不能读取发现文档，故 **公网发布阶段本轮记为未独立确认**。
+
+---
+
+## 二、自动化基线
+
+| 检查项 | 结果 |
+| --- | --- |
+| `backend ./mvnw -B -ntp clean verify` | **335/335 PASS** |
+| 前端 `npm run build` 与 `npx tsc --noEmit` | **PASS** |
+| AG-048 `self_review.py` | **PASS_STATIC_REVIEW**（43 AC / 82 用例） |
+| `scripts/test_check_agent_public.py` | **8/8 PASS** |
+| `prepare_fixtures.py` / `verify_api_db.py` | `ready=true` / `ok=true` |
+| 阶段 3 Docker 部署演练 | **未重跑**（本机无 Docker） |
+
+测试库第一次按默认库排序规则 `utf8mb4_unicode_ci` 建库时，支付回放触发器出现 `Illegal mix of collations`，模拟支付返回 500。按 MySQL 8 表默认排序规则重建为 `utf8mb4_0900_ai_ci` 后，支付恢复。这是本轮测试库准备问题，**不记为产品缺陷**。重建后 AG-050～055 全部重跑。
+
+---
+
+## 三、分项结论
+
+### 3.1 AG-050 幂等重放、同键异体、10 线程并发和一单一会话 — **PASS（12/12）**
+
+本地 `AGENT_RELEASE_STAGE=3` 发现文档含 `checkout_sessions`，`merchant_agent` 为空。同键重放返回原 201 且 `Idempotent-Replayed: true`；规范 JSON 重放命中；同键异体 `400 INVALID_PARAMS`；失败请求不落回执。10 线程同键创建只落 1 个会话。10 线程同键 `complete` 全部 200、只生成 1 单、库存 10→8。10 线程异键 `complete` 为 1×200 + 9×409 `ORDER_ALREADY_EXISTS`。已完成会话再次下单仍 409。进行中回执 `expires_at` 为空且删除被触发器拒绝；终态后回执保留到 `completed_at + 24h`。
+
+证据：[`json/ag-050-api-db-results.json`](./json/ag-050-api-db-results.json)
+
+### 3.2 AG-053 Checkout Session 权威价格、更新、终态和完整响应 — **PASS（7/7）**
+
+创建/更新/GET 使用商品当前价；完整响应合计 8490 分且库存不变。公开预览字段白名单且 `Cache-Control: no-store`。非法行项目 400；不存在会话 404 `SESSION_NOT_FOUND`；已取消/已完成会话再更新 405，`param=status`。
+
+证据：[`json/ag-053-api-db-results.json`](./json/ag-053-api-db-results.json)
+
+### 3.3 AG-054 手机号归属、原子 complete、缺货重试、超时和挑战 C 七态 — **PASS（23/23）**
+
+- 已注册号复用原 `customer_id`；未注册号自动建号且密码只存 bcrypt 哈希；会话手机号可在 complete 省略时复用；两处都无手机号返 400 `$.buyer.phone`。
+- 收件电话不改变归属；用户名冲突返 409 `$.buyer.phone`，不建单、不改库存。
+- 省略地址仍可下单；无效地址 400。第二行缺货整单回滚，改量后重试成功；改价后 complete 409，要求更新会话。
+- 取消进行中会话 200，同键重放 200；终态再取消 405 `SESSION_NOT_CANCELABLE`。
+- SEQ-AG05 三轮反向锁序均为 1×200 + 1×409，无 500。SEQ-AG06 本轮取消先成。SEQ-AG04 两会话并发 complete 与 Web 首次验证码登录只建 1 个账号，两单归属同一 `customer_id`。
+- 24h 超时按 C-046 用 **INSERT 旧 `created_at`**（禁止 UPDATE）。超时后订单 `CANCELLED` / `SYSTEM`，`P-LOW-2` 回补到 2 并恢复 `ONLINE`，会话保持 `COMPLETED`。SEQ-AG08：支付先成则跨过 24h 仍为 `PAID` 且库存保持 0；超时先成则取消并回补，随后支付 409「订单已取消」；边界并发本轮支付先成，会话不回退。
+- Agent 订单走通挑战 C 七态 `PENDING_PAYMENT → PAID → CONFIRMED → PREPARED → SHIPPED → COMPLETED`，并成功提交按商品行售后。
+
+证据：[`json/ag-054-api-db-results.json`](./json/ag-054-api-db-results.json)
+
+### 3.4 AG-055 Web 手机号验证码、permalink 权限、补址发货和支付回归 — **PASS（API 15/15，浏览器 6/6）**
+
+错误/过期/复用验证码均 401，不建号，OTP 表无明文。`13804809001` 验证码登录复用自动建号账号并能看到订单；`13804809002` 首次验证码登录自动建号；用户名密码登录仍可用。匿名访问订单 API 401「请先登录」；他人 403「无权操作该订单」；本人 200。待支付可补址。缺址备货单发货 409 `ADDRESS_REQUIRED` 且无运单；本人补址后发货成功；发货后禁止再补址；他人补址 403。SEQ-AG07 无撕裂状态。四种线上支付均可到 `PAID`，重复支付 409「订单已支付，请勿重复支付」。已支付取消生成 1 条退款。物流查询返回运单号。
+
+真实 Chrome：未登录打开 `permalink_url` 跳到登录页且默认手机号登录；机主验证码登录后看到缺址订单并完成补址；他人账号只看到「订单不存在或无权查看」；密码登录进入商品列表。
+
+证据：[`json/ag-055-api-db-results.json`](./json/ag-055-api-db-results.json)、[`json/ag-055-browser-results.json`](./json/ag-055-browser-results.json)、[`screenshots/`](./screenshots/)
+
+### 3.5 AG-062 / G3 收口 — **BLOCKED**
+
+| 门禁条件 | 本轮结果 |
+| --- | --- |
+| 本地阶段 3 完整链路（结算 → complete → 待支付订单 → Web 登录/支付/补址） | 本地已跑通 |
+| 公网 `AGENT_RELEASE_STAGE=3` 且发现文档开放 `checkout_sessions` | **未独立确认**。无密钥时 `/.well-known/acp.json` 与 `/checkout_sessions` 均为 401 JSON |
+| `check_agent_public.py --expect-stage 3` | **未执行**（无公网商户密钥） |
+| 公网带密钥结算写链路 | **未执行**（无公网商户密钥，禁止编造密钥） |
+| 课程平台登记 / 测试连接 / 提交接入截图 | **未提供**，不假装已登记成功 |
+| 因此 G3 | **不得记为通过** |
+
+无密钥只读观察见 [`json/public-readonly-probe.json`](./json/public-readonly-probe.json)。公网登录页截图：[`screenshots/07-public-login-phone-tab.png`](./screenshots/07-public-login-phone-tab.png)。
+
+---
+
+## 四、缺陷
+
+本轮本地验收 **0 Blocker / 0 Critical / 0 Major / 0 新开 DEF**。未隐瞒失败：第一次测试库排序规则不一致导致支付 500，已通过重建测试库排除，不记产品缺陷。
+
+---
+
+## 五、未完成项
+
+1. 提供公网商户密钥后，由 R2 独立复跑 `check_agent_public.py --expect-stage 3`。
+2. 在公网实际跑通阶段 3 结算写链路（创建/更新/complete、permalink、验证码登录、支付、补址）。
+3. 用户提供课程平台阶段 3 登记与接入截图后，再核验平台侧。
+4. 以上闭环前，**G3 / AG-062 保持未通过**。

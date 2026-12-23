@@ -1,0 +1,30 @@
+{
+  "probed_at_utc": "2026-12-23T11:00:41Z",
+  "probed_at_cst": "2026-12-23 19:00:41 CST (UTC+8)",
+  "base_url": "https://oxstore.orionwen.cn",
+  "merchant_key_provided_this_round": false,
+  "check_agent_public_expect_stage": "NOT_RUN_NO_PUBLIC_KEY",
+  "unauthenticated": {
+    "acp_json": {"status": 401, "code": "UNAUTHORIZED", "message": "商户认证失败"},
+    "checkout_sessions_get": {"status": 401, "code": "UNAUTHORIZED"},
+    "checkout_sessions_post": {"status": 401},
+    "carts_get": {"status": 401, "code": "UNAUTHORIZED"},
+    "feed_get": {"status": 401, "code": "UNAUTHORIZED"},
+    "phone_code_post_first": {"status": 200},
+    "phone_code_post_retry": {"status": 429}
+  },
+  "frontend": {
+    "bundle": "/assets/index-8rz1gDIE.js",
+    "has_cart_previews": true,
+    "has_phone_code": true,
+    "has_otp_copy": true,
+    "has_supply_address_copy": true,
+    "login_page_has_phone_tab": true
+  },
+  "independent_stage_conclusion": "UNCONFIRMED_WITHOUT_KEY",
+  "notes": [
+    "无密钥不能读取发现文档，因此不能独立确认 AGENT_RELEASE_STAGE 是否为 3。",
+    "公网登录页与前端包已出现阶段 3 手机号验证码和补址文案，说明阶段 3 Web 资源可能已发布。",
+    "未合入 develop 的 PR #102 自称已部署阶段 3 并通过带密钥探测，本轮 R2 未用该记录代替独立带密钥复测。"
+  ]
+}
