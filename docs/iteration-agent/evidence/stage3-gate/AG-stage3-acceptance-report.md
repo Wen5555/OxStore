@@ -1,7 +1,8 @@
 # 阶段 3 独立验收报告（AG-050 / AG-053 / AG-054 / AG-055 / AG-062）
 
 > **本地 develop 验收结论：AG-050 / AG-053 / AG-054 / AG-055 均为 `PASS`。**
-> **G3 / AG-062 收口结论：`BLOCKED`，不得记为通过。** 本轮没有公网商户密钥，R2 未能独立复跑带密钥发现文档与公网结算写链路；用户也未提供课程平台登记截图。
+> **公网复测：`check_agent_public.py --expect-stage 3` 为 `19/19 PASS`，公网实际阶段为 `3`；结算创建/查询/更新/取消写链路通过，测试会话已取消，库存未变。**
+> **G3 / AG-062 收口结论：仍为 `BLOCKED`，不得记为通过。** 课程平台登记截图尚未提供，不能假装已登记成功。公网 `complete` 生成待支付订单本轮未执行，避免在无法读取公网验证码的情况下留下无法取消的线上订单和扣减库存。
 
 ---
 
@@ -9,7 +10,7 @@
 
 | 项目 | 实测记录 |
 | --- | --- |
-| 测试时间（用户时区） | `2026-12-23 18:36 ～ 19:05 CST (UTC+8)` |
+| 测试时间（用户时区） | 本地验收 `2026-12-23 18:36 ～ 19:05 CST (UTC+8)`；公网带密钥复测 `2026-12-23 19:17 ～ 19:21 CST (UTC+8)` |
 | 独立测试负责人（R2） | `YanPeng240607 <3389976329@qq.com>` |
 | 作业分支 | `agent/stage3-acceptance`（从 `upstream/develop` 拉出；只推 fork，不开 PR） |
 | 被测 `upstream/develop` | `98efb8e1f6783975db963f08cb1762522d7a1b26`（Merge PR #101，V15 已合入） |
@@ -17,9 +18,7 @@
 | fork `origin/develop` | `204a8031884c52f3b7386ea880e376d761c0ff72`（落后于 upstream） |
 | 组仓 Open PR（只读核对） | [#80](https://github.com/Wen5555/OxStore/pull/80)、[#102](https://github.com/Wen5555/OxStore/pull/102)。#102 为阶段 3 部署记录，**未合入 develop**，且自称 G3 仍未通过 |
 | 本地零 Mock 栈 | MySQL `8.0.46` 独立库 `oxstore_ag048_stage3`（`schema.sql`，39 表 / 33 触发器，排序规则 `utf8mb4_0900_ai_ci`）+ `shop-0.1.0.jar`（`127.0.0.1:8080`，`AGENT_RELEASE_STAGE=3`）+ Vite `127.0.0.1:5173` + 真实 Chrome |
-| 商户密钥 | 仅本地隔离测试库使用随机测试密钥。**未写入本报告、证据 JSON 或截图。** 本轮用户未提供公网密钥，因此未做任何公网写操作 |
-
-开工时（约 18:36）公网前端包仍是阶段 2 特征。收口复测时（19:00）公网登录页已出现「手机号登录 / 发送验证码」，前端包变为 `index-8rz1gDIE.js`。无密钥仍不能读取发现文档，故 **公网发布阶段本轮记为未独立确认**。
+| 商户密钥 | 本地隔离测试库使用随机测试密钥。公网复测 **已使用用户提供的密钥**，仅作为一次性环境变量。**未写入本报告、证据 JSON、日志、截图或提交说明。** |
 
 ---
 
@@ -72,30 +71,75 @@
 
 证据：[`json/ag-055-api-db-results.json`](./json/ag-055-api-db-results.json)、[`json/ag-055-browser-results.json`](./json/ag-055-browser-results.json)、[`screenshots/`](./screenshots/)
 
-### 3.5 AG-062 / G3 收口 — **BLOCKED**
+### 3.5 公网带密钥复测 — **探测 PASS，写链路 PASS（可清理路径）**
+
+已使用用户提供的密钥，作为一次性环境变量执行：
+
+```text
+python3 scripts/check_agent_public.py --base-url https://oxstore.orionwen.cn --expect-stage 3
+```
+
+| 项 | 结果 |
+| --- | --- |
+| 退出码 | `0` |
+| 通过项 | **19/19 PASS** |
+| 公网实际阶段 | **`AGENT_RELEASE_STAGE=3`** |
+| 发现文档 | `product_feed`、`carts`、`checkout_sessions` 已开放；`merchant_agent` 为空 |
+| 协议 | `acp`，支持 `2026-11-19` |
+| Feed | 带密钥 200，`total=13`；首图 HTTPS 且匿名可读 |
+
+探测原文：[`logs/public-stage3-probe.txt`](./logs/public-stage3-probe.txt)
+
+公网结算写链路（商品 `#13 手账本套装`，单价 3500 分，库存 90）：
+
+| 检查 | 结果 |
+| --- | --- |
+| 无密钥 `POST /checkout_sessions` | 401 `UNAUTHORIZED` |
+| 创建会话 | 201 `in_progress`，合计 3500 分 |
+| 同键重放 | 201 且 `Idempotent-Replayed: true`，同一会话 ID |
+| GET 会话 | 200，与创建结果一致 |
+| 公开预览 `GET /api/checkout-previews/{id}` | 200，`data` 仅含 `id/status/currency/line_items/totals`，`Cache-Control: no-store`，无买家手机号 |
+| 更新会话 | 200，仍为 `in_progress` |
+| 不存在会话 | 404 `SESSION_NOT_FOUND` |
+| 取消会话 | 200 `canceled`；再次取消 405 `SESSION_NOT_CANCELABLE` |
+| 库存 | 创建/更新/取消前后均为 `90`，未扣减、未预占 |
+| 真浏览器 | 进行中结算页、取消后「未生成订单」、登录页手机号验证码页签均可见 |
+
+第一次预览断言失败，是因为脚本按 ACP 裸对象读取，而公开预览实际返回 Web 包装 `{code,data,message}`。复测读取 `data` 后通过。这是验收脚本问题，**不记产品缺陷**。
+
+本轮创建的两个公网会话均已取消：
+
+- `cs_b0a4a9c4e6b14651b9b335af0595d465`
+- `cs_16f360e148b94ba0b7ff9a1b3b6f7516`
+
+公网 `complete` **未执行**。完成结算会扣减线上库存并自动建号；R2 无法读取公网短信箱中的验证码，也就无法登录新账号取消待支付订单。按「测完尽量取消或清理本次测试会话」和「不要改线上无关数据」，本轮只做到可完整清理的创建/查询/更新/取消。
+
+证据：[`json/public-stage3-write-path.json`](./json/public-stage3-write-path.json)、[`json/public-stage3-preview-live.json`](./json/public-stage3-preview-live.json)、[`json/public-stage3-browser.json`](./json/public-stage3-browser.json)
+
+### 3.6 AG-062 / G3 收口 — **BLOCKED**
 
 | 门禁条件 | 本轮结果 |
 | --- | --- |
 | 本地阶段 3 完整链路（结算 → complete → 待支付订单 → Web 登录/支付/补址） | 本地已跑通 |
-| 公网 `AGENT_RELEASE_STAGE=3` 且发现文档开放 `checkout_sessions` | **未独立确认**。无密钥时 `/.well-known/acp.json` 与 `/checkout_sessions` 均为 401 JSON |
-| `check_agent_public.py --expect-stage 3` | **未执行**（无公网商户密钥） |
-| 公网带密钥结算写链路 | **未执行**（无公网商户密钥，禁止编造密钥） |
+| 公网 `AGENT_RELEASE_STAGE=3` 且发现文档开放 `checkout_sessions` | **已独立确认**。带密钥发现文档开放 `checkout_sessions`，`merchant_agent` 为空 |
+| `check_agent_public.py --expect-stage 3` | **19/19 PASS**，退出码 0 |
+| 公网带密钥结算写链路 | **创建/查询/更新/取消已跑通并清理**；公网 `complete` 生成订单未执行 |
 | 课程平台登记 / 测试连接 / 提交接入截图 | **未提供**，不假装已登记成功 |
-| 因此 G3 | **不得记为通过** |
-
-无密钥只读观察见 [`json/public-readonly-probe.json`](./json/public-readonly-probe.json)。公网登录页截图：[`screenshots/07-public-login-phone-tab.png`](./screenshots/07-public-login-phone-tab.png)。
+| 因此 G3 | **仍不得记为通过** |
 
 ---
 
 ## 四、缺陷
 
-本轮本地验收 **0 Blocker / 0 Critical / 0 Major / 0 新开 DEF**。未隐瞒失败：第一次测试库排序规则不一致导致支付 500，已通过重建测试库排除，不记产品缺陷。
+本轮本地验收与公网复测 **0 Blocker / 0 Critical / 0 Major / 0 新开 DEF**。未隐瞒失败：
+
+1. 第一次测试库排序规则不一致导致支付 500，已通过重建测试库排除，不记产品缺陷。
+2. 公网预览第一次断言失败，是验收脚本未解开 `{code,data,message}` 包装；复测通过，不记产品缺陷。
 
 ---
 
 ## 五、未完成项
 
-1. 提供公网商户密钥后，由 R2 独立复跑 `check_agent_public.py --expect-stage 3`。
-2. 在公网实际跑通阶段 3 结算写链路（创建/更新/complete、permalink、验证码登录、支付、补址）。
-3. 用户提供课程平台阶段 3 登记与接入截图后，再核验平台侧。
-4. 以上闭环前，**G3 / AG-062 保持未通过**。
+1. 用户提供课程平台阶段 3 登记与接入截图后，再核验平台侧。
+2. 若后续能安全清理公网待支付订单（例如提供可回收的测试买家登录方式），再补做公网 `complete` → permalink → 验证码登录 → 支付 → 补址。
+3. 以上闭环前，**G3 / AG-062 保持未通过**。

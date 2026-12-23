@@ -1,0 +1,32 @@
+{
+  "executed_at_cst": "2026-12-23 19:20 CST (UTC+8)",
+  "results": [
+    {
+      "id": "PUB-S3-BROWSER-INPROGRESS",
+      "passed": true,
+      "detail": {
+        "url": "https://oxstore.orionwen.cn/agent/checkout/cs_16f360e148b94ba0b7ff9a1b3b6f7516",
+        "status_label": "进行中",
+        "product": "手账本套装",
+        "total": "¥35.00"
+      }
+    },
+    {
+      "id": "PUB-S3-BROWSER-CANCELED",
+      "passed": true,
+      "detail": {
+        "status_label": "已取消",
+        "message": "该结算会话已取消，未生成订单。"
+      }
+    },
+    {
+      "id": "PUB-S3-BROWSER-LOGIN",
+      "passed": true,
+      "detail": {
+        "phone_tab": true,
+        "send_code_button": true,
+        "note": "默认账号登录页签不含验证码文案；点开手机号登录后可见发送验证码"
+      }
+    }
+  ]
+}
