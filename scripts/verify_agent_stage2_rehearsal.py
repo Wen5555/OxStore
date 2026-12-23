@@ -108,8 +108,8 @@ def rehearse(args, work: Path):
     before = d.counts()
     d.compose("stop", "backend")
     code, data, err = d.migrate()
-    check("2.1 migrate_agent.py applies V13 and V14, backup restorable, equals a fresh install",
-          code == 0 and data.get("applied") == ["V13", "V14"] and data.get("restore_check", {}).get("digests_equal") is True
+    check("2.1 migrate_agent.py applies V13 to V15, backup restorable, equals a fresh install",
+          code == 0 and data.get("applied") == ["V13", "V14", "V15"] and data.get("restore_check", {}).get("digests_equal") is True
           and data.get("schema_equals_fresh_install") is True, err or data.get("error") or data)
     check("2.2 no business row changed", d.counts() == before, d.counts())
 
@@ -157,10 +157,10 @@ def rehearse(args, work: Path):
     check("3.9 seller status page: stage 2, checks pass, gateway self-check succeeds inside the container",
           admin.get("releaseStage") == 2 and admin.get("lastProbe", {}).get("success") is True, admin.get("lastProbe"))
 
-    print("== 4. rollback to the stage 1 images (database stays at V14)")
+    print("== 4. rollback to the stage 1 images (database stays at V15)")
     d.switch(args.old_version, 1)
     failed, _ = d.probe(1)
-    check("4.1 the old stage 1 images run on the V14 database and pass the stage 1 probe", not failed, failed)
+    check("4.1 the old stage 1 images run on the V15 database and pass the stage 1 probe", not failed, failed)
     status, product = d.upload_product(d.login("/api/admin/auth/login", "admin", d.secrets["ADMIN_INITIAL_PASSWORD"]), category, lib.png())
     check("4.2 the old images can still write (a product is published)", status in (200, 201), status)
 

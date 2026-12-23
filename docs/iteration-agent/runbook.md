@@ -1,6 +1,6 @@
 # Agent+ 运维手册：数据库升级、公网探测、回滚（AG-019 / AG-020）
 
-> 范围：把已在线的挑战 C 数据库升到 Agent+ 结构（V10 商品目录、V11 幂等回执与结算会话、V12 Agent 订单契约 A、V13 ACP 购物车、V14 手机号归属与验证码），
+> 范围：把已在线的挑战 C 数据库升到 Agent+ 结构（V10 商品目录、V11 幂等回执与结算会话、V12 Agent 订单契约 A、V13 ACP 购物车、V14 手机号归属与验证码、V15 政策知识库与对话审计），
 > 以及升级后的公网核对。不含密钥、口令。阶段 2 的购物车表（V13）在阶段 1 门禁通过前不要升到线上：阶段 1 升级用 `--through V12`。
 
 ## 1. 升级工具
@@ -8,18 +8,18 @@
 `scripts/migrate_agent.py`：按“先备份再改”升级 **一个明确指定的** Docker MySQL 库。
 
 ```bash
-python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名> --backup-dir <备份目录> [--through V12|V13|V14] [--check-only]
+python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名> --backup-dir <备份目录> [--through V12|V13|V14|V15] [--check-only]
 ```
 
-`--through V12` 在 V12 停下（阶段 1 的线上升级用它，购物车表不会被创建）；默认升到最新（V14，详见 [migrations.md](migrations.md)；新后端依赖它）。库已经高于 `--through` 时会拒绝，
-工具不降级。库所处阶段：`challenge_c`（待升级）、`agent_partial`（被打断的一次升级，重跑即可）、`agent_v12`（V10～V12 完整）、`agent_cart`（V13 也完整）、`agent_phone`（V14 也完整）。
+`--through V12` 在 V12 停下（阶段 1 的线上升级用它，购物车表不会被创建）；默认升到最新（V15，详见 [migrations.md](migrations.md)；新后端依赖 V14，阶段 4 功能依赖 V15）。库已经高于 `--through` 时会拒绝，
+工具不降级。库所处阶段：`challenge_c`（待升级）、`agent_partial`（被打断的一次升级，重跑即可）、`agent_v12`（V10～V12 完整）、`agent_cart`（V13 也完整）、`agent_phone`（V14 也完整）、`agent_knowledge`（V15 也完整）。
 
 做的事（第 4 步之前不改任何数据）：
 
 1. 识别库的阶段；比挑战 C 更旧的库拒绝并提示先跑 `migrate_challenge_c.py`；不认识的结构拒绝。
 2. 对“必须保留的数据”按**升级前已有的列**取每表行数和 SHA-256。
 3. 写非空备份，并把备份恢复进临时库、核对摘要一致后删除临时库。
-4. 依次执行 V10 → V11 → V12 → V13 → V14，到 `--through` 为止（均可重复执行；DDL 会隐式提交，失败不会自动回滚，按提示恢复备份）。
+4. 依次执行 V10 → V11 → V12 → V13 → V14 → V15，到 `--through` 为止（均可重复执行；DDL 会隐式提交，失败不会自动回滚，按提示恢复备份）。
 5. 核对：旧数据逐字节不变；各合同版本订单数、各状态订单数不变；每个商品都有唯一 SKU/SPU；Agent 表为空；
    **升级后的结构（列、索引、CHECK、外键、触发器）与用 `schema.sql` 新建的库完全一致**（只在升到最新版本时比较，
    因为 `schema.sql` 描述的是最新结构；停在 V12 时报告 `schema_equals_fresh_install: null`）。
@@ -87,11 +87,11 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
 
 前提：G1 正式关闭且 AG-052 通过，部署另行授权（见 `evidence/stage1-gate/G1-unlock-decision.md` 第 1 条）。步骤、回退方法和本地演练结果（19/19）见 [evidence/stage2-rehearsal/README.md](evidence/stage2-rehearsal/README.md)。过期购物车不需要定时清理任务。
 
-## 阶段 3 部署（V13 → V14，AGENT_RELEASE_STAGE=3）
+## 阶段 3 部署（V13 → V15，AGENT_RELEASE_STAGE=3）
 
 尚未执行，部署需另行授权。步骤同第 2 节，差别只有以下几项：
 
-1. **必须先升库**：新后端依赖 V14。停后端后执行 `migrate_agent.py`（默认升到 V14，不加 `--through`），正式库之前先在副本上演练；
+1. **必须先升库**：新后端依赖 V14。停后端后执行 `migrate_agent.py`（默认升到最新 V15，不加 `--through`；V15 只新增两张空表），正式库之前先在副本上演练；
    V14 会生成手机号冲突清单，有冲突的号码先人工核对（见 [migrations.md](migrations.md)）。
 2. `.env`：`OXSTORE_VERSION` 换新版本号，`AGENT_RELEASE_STAGE=3`。
 3. 是否开手机号验证码登录由 `SMS_OUTBOX_DIR` 决定。留空则关闭（`permalink_url` 打开后只能用用户名密码登录，
@@ -99,7 +99,7 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
    取码：`docker compose exec backend cat /tmp/sms-outbox/<手机号>.txt`。能进服务器的人可以登录任意手机号账号。
 4. 公网核对：`check_agent_public.py --base-url https://<域名> --expect-stage 3`，再用测试手机号走一遍
    结算 → `permalink_url` → 验证码登录 → 支付 → 补址。
-5. 回滚：`OXSTORE_VERSION` 改回阶段 2、`AGENT_RELEASE_STAGE=2` 后 `up -d` 即可，演练中旧镜像在 V14 库上正常读写，不必恢复数据库。
+5. 回滚：`OXSTORE_VERSION` 改回阶段 2、`AGENT_RELEASE_STAGE=2` 后 `up -d` 即可，旧镜像在升级后的库上正常读写（12-23 的演练是 V14；V15 只新增表，部署前重跑演练确认），不必恢复数据库。
    回退期间注册的账号没有 `phone_normalized`，再次升级前重跑一次 V14 补齐（见 [migrations.md](migrations.md)）。
 
 以上步骤已在本地用 Docker 镜像演练：[evidence/stage3-rehearsal](evidence/stage3-rehearsal/README.md)。
