@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
-import { Alert, Button, Card, Empty, Pagination, Space, Spin, Tag, Typography } from 'antd'
+import { useCallback, useEffect, useState } from 'react'
+import { Card, Pagination, Space, Tag, Typography } from 'antd'
 import { Link } from 'react-router-dom'
 import type { AgentFeedProduct, AgentFeedResponse } from '../../types/agent'
+import { AgentEmpty, AgentError, AgentLoading, useRetryWhenOnline } from '../../components/agent/AgentPageState'
 
 const DEFAULT_PAGE_SIZE = 50
 const CUSTOMIZATION_HINT = '需回 Web 端下单'
+const NETWORK_ERROR = '网络异常，未能读取商品 Feed，请检查网络连接。'
 
 /**
  * Public, read-only preview of the Agent Feed. It has the same body as the keyed `/api/agent/feed`, but needs no
@@ -13,9 +15,14 @@ const CUSTOMIZATION_HINT = '需回 Web 端下单'
 const FEED_PREVIEW_PATH = '/api/products/agent-feed'
 
 async function loadFeedPreview(page: number, size: number): Promise<AgentFeedResponse<AgentFeedProduct>> {
-  const response = await fetch(`${FEED_PREVIEW_PATH}?page=${page}&size=${size}`, {
-    headers: { Accept: 'application/json' },
-  })
+  let response: Response
+  try {
+    response = await fetch(`${FEED_PREVIEW_PATH}?page=${page}&size=${size}`, {
+      headers: { Accept: 'application/json' },
+    })
+  } catch {
+    throw new Error(NETWORK_ERROR)
+  }
   const raw = await response.text()
   if (!response.ok) {
     let reason = `HTTP ${response.status}`
@@ -51,6 +58,8 @@ export default function AgentFeedPage() {
   const [result, setResult] = useState<AgentFeedResponse<AgentFeedProduct>>()
   const [error, setError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
+  const retry = useCallback(() => setRetryCount((count) => count + 1), [])
+  useRetryWhenOnline(Boolean(error), retry)
 
   useEffect(() => {
     let active = true
@@ -69,29 +78,24 @@ export default function AgentFeedPage() {
   }, [page, retryCount])
 
   return (
-    <main style={{ maxWidth: 1200, margin: '0 auto', padding: 24 }}>
+    <main className="agent-page" aria-labelledby="agent-feed-title">
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <header>
-          <Typography.Title level={2} style={{ marginBottom: 4 }}>Agent 商品 Feed</Typography.Title>
+          <Typography.Title id="agent-feed-title" level={2} style={{ marginBottom: 4 }}>Agent 商品 Feed</Typography.Title>
           <Typography.Text type="secondary">平台同步商品，默认每页 50 项。</Typography.Text>
         </header>
 
-        {error && (
-          <Alert
-            type="error"
-            showIcon
-            message="商品 Feed 加载失败"
-            description={error}
-            action={<Button onClick={() => setRetryCount((count) => count + 1)}>重试</Button>}
-          />
-        )}
-
         {loading ? (
-          <div style={{ padding: 64, textAlign: 'center' }}><Spin size="large" /></div>
-        ) : !error && (!result || result.products.length === 0) ? (
-          <Card><Empty description="当前页暂无在售商品" /></Card>
-        ) : !error && result ? (
+          <AgentLoading label="正在加载 Agent 商品 Feed" />
+        ) : error ? (
+          <AgentError title="商品 Feed 加载失败" description={error} onRetry={retry} />
+        ) : !result || result.products.length === 0 ? (
+          <Card><AgentEmpty description="当前页暂无在售商品" /></Card>
+        ) : (
           <>
+            <Typography.Text className="agent-visually-hidden" role="status">
+              第 {result.page || page} 页，共 {result.total} 件在售商品
+            </Typography.Text>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 16 }}>
               {result.products.map((product) => {
                 const customization = isCustomizationProduct(product)
@@ -144,6 +148,7 @@ export default function AgentFeedPage() {
               })}
             </div>
             <Pagination
+              aria-label="商品 Feed 分页"
               current={result.page || page}
               pageSize={result.size || DEFAULT_PAGE_SIZE}
               total={result.total}
@@ -151,7 +156,7 @@ export default function AgentFeedPage() {
               onChange={(nextPage) => setPage(nextPage)}
             />
           </>
-        ) : null}
+        )}
       </Space>
     </main>
   )

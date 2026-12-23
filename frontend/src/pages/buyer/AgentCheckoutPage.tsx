@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Card, Descriptions, Empty, Input, Space, Spin, Table, Tag, Typography } from 'antd'
+import { Alert, Button, Card, Descriptions, Input, Space, Table, Tag, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getCheckoutPreview, type CheckoutPreview, type CheckoutPreviewLine } from '../../api/checkoutPreview'
 import { ApiError } from '../../api/request'
+import { AgentEmpty, AgentError, AgentLoading, useRetryWhenOnline } from '../../components/agent/AgentPageState'
 
 const POLL_MS = 5000
 
@@ -25,6 +26,8 @@ export default function AgentCheckoutPage() {
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [lookupId, setLookupId] = useState(sessionId ?? '')
+  const retry = useCallback(() => setAttempt((count) => count + 1), [])
+  useRetryWhenOnline(Boolean(error), retry)
 
   useEffect(() => {
     setLookupId(sessionId ?? '')
@@ -79,10 +82,10 @@ export default function AgentCheckoutPage() {
   const total = session?.totals.find((item) => item.label === 'subtotal')
 
   return (
-    <main style={{ maxWidth: 1000, margin: '0 auto', padding: 24 }}>
+    <main className="agent-page" style={{ maxWidth: 1000 }} aria-labelledby="agent-checkout-title">
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <header>
-          <Typography.Title level={2} style={{ marginBottom: 4 }}>Agent 结算会话</Typography.Title>
+          <Typography.Title id="agent-checkout-title" level={2} style={{ marginBottom: 4 }}>Agent 结算会话</Typography.Title>
           <Typography.Text type="secondary">这里只能查看。修改、下单和取消请回到为你代购的智能体完成。</Typography.Text>
         </header>
 
@@ -101,32 +104,25 @@ export default function AgentCheckoutPage() {
         </Card>
 
         {error && (
-          <Alert
-            type="error"
-            showIcon
-            role="alert"
-            message="结算会话读取失败"
-            description={error}
-            action={<Button onClick={() => setAttempt((count) => count + 1)}>重试</Button>}
-          />
+          <AgentError title="结算会话读取失败" description={error} onRetry={retry} />
         )}
 
         {!sessionId ? (
-          <Card><Empty description="请从智能体给出的链接进入，或输入会话 ID" /></Card>
+          <Card><AgentEmpty description="请从智能体给出的链接进入，或输入会话 ID" /></Card>
         ) : loading && !session ? (
-          <div style={{ padding: 48, textAlign: 'center' }} role="status" aria-label="正在读取结算会话">
-            <Spin size="large" />
-          </div>
+          <AgentLoading label="正在读取结算会话" />
         ) : session ? (
           <Card
             title="结算明细"
-            extra={<Button onClick={() => setAttempt((count) => count + 1)}>刷新</Button>}
+            extra={<Button onClick={retry}>刷新</Button>}
           >
             <Space direction="vertical" size="middle" style={{ width: '100%' }}>
               <Descriptions column={1} size="small">
                 <Descriptions.Item label="会话 ID">{session.id}</Descriptions.Item>
                 <Descriptions.Item label="状态">
-                  <Tag color={statusText[session.status].color}>{statusText[session.status].label}</Tag>
+                  <span role="status" aria-live="polite">
+                    <Tag color={statusText[session.status].color}>{statusText[session.status].label}</Tag>
+                  </span>
                 </Descriptions.Item>
                 <Descriptions.Item label="币种">{session.currency}</Descriptions.Item>
               </Descriptions>
@@ -151,6 +147,9 @@ export default function AgentCheckoutPage() {
                   description={(
                     <Space direction="vertical">
                       <Typography.Text>请用下单时的手机号登录，查看订单、支付或补充收货地址。</Typography.Text>
+                      <Typography.Text type="secondary">
+                        同一会话重复完成只会返回同一张订单，不会重复下单。
+                      </Typography.Text>
                       <Link to="/me/order-history">查看我的订单</Link>
                     </Space>
                   )}

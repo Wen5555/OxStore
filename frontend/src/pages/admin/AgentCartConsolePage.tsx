@@ -86,7 +86,9 @@ export default function AgentCartConsolePage() {
   const [canceled, setCanceled] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [status, setStatus] = useState('')
   const restored = useRef(false)
+  const inFlight = useRef(false)
 
   const show = useCallback((next: SellerAgentCart, isCanceled = false) => {
     setCart(next)
@@ -96,15 +98,24 @@ export default function AgentCartConsolePage() {
     setParams({ cart: next.id }, { replace: true })
   }, [setParams])
 
-  /** A refused request leaves what is on screen untouched; only the message changes. */
+  /**
+   * A refused request leaves what is on screen untouched; only the message changes.
+   * A second click while a request is still in flight is ignored so the same cart is never created twice.
+   */
   const run = useCallback(async (action: () => Promise<void>) => {
+    if (inFlight.current) return
+    inFlight.current = true
     setBusy(true)
     setError('')
     try {
       await action()
+      setStatus('请求已完成')
     } catch (caught: unknown) {
-      setError(caught instanceof Error ? caught.message : '请求没有完成')
+      const text = caught instanceof Error ? caught.message : '请求没有完成'
+      setError(/网络错误|network/i.test(text) ? '网络异常，请检查网络连接后重试；当前展示保持不变。' : text)
+      setStatus('请求未完成，原有购物车展示保持不变')
     } finally {
+      inFlight.current = false
       setBusy(false)
     }
   }, [])
@@ -141,22 +152,27 @@ export default function AgentCartConsolePage() {
   ]
 
   return (
-    <main style={{ maxWidth: 1000, margin: '0 auto', padding: 24 }}>
+    <main className="agent-page" style={{ maxWidth: 1000 }} aria-labelledby="agent-cart-console-title" aria-busy={busy}>
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <header>
-          <Typography.Title level={2} style={{ marginBottom: 4 }}>Agent 购物车</Typography.Title>
+          <Typography.Title id="agent-cart-console-title" level={2} style={{ marginBottom: 4 }}>Agent 购物车</Typography.Title>
           <Typography.Text type="secondary">
             以卖家身份演示平台购物车：实时估价，不扣库存、不建订单。商户密钥只保存在服务器上。
           </Typography.Text>
         </header>
 
-        {error && <Alert type="error" showIcon message={error} />}
+        <Typography.Text className="agent-visually-hidden" role="status" aria-live="polite">
+          {busy ? '正在提交请求' : status}
+        </Typography.Text>
+
+        {error && <Alert type="error" showIcon role="alert" message="请求没有完成" description={error} />}
 
         <Card title="新建购物车">
           <Space direction="vertical" style={{ width: '100%' }}>
             <LineEditor name="新建" lines={newLines} products={products} disabled={busy} onChange={setNewLines} />
             <Button
               type="primary"
+              loading={busy}
               disabled={busy || newLines.length === 0 || !isCartDraft(newLines)}
               onClick={() => run(async () => {
                 show(await createSellerAgentCart(newLines))
@@ -165,6 +181,9 @@ export default function AgentCartConsolePage() {
             >
               创建购物车
             </Button>
+            <Typography.Text type="secondary" className="agent-hint">
+              提交中重复点击会被忽略，不会重复创建购物车。
+            </Typography.Text>
           </Space>
         </Card>
 

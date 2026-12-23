@@ -67,3 +67,33 @@ test('买家 Feed 页展示后端错误并可重试', async ({ page }) => {
   await page.getByRole('button', { name: /重\s*试/ }).click()
   await expect(page.getByText('当前页暂无在售商品')).toBeVisible()
 })
+
+test('买家 Feed 页网络异常时给出网络状态，网络恢复后自动重试', async ({ page }) => {
+  let healthy = false
+  await page.route('**/api/products/agent-feed*', async (route: Route) => {
+    if (!healthy) {
+      await route.abort('failed')
+      return
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: feed(products) })
+  })
+
+  await page.goto('/agent')
+  await expect(page.getByRole('alert').filter({ hasText: '网络异常，未能读取商品 Feed，请检查网络连接。' })).toBeVisible()
+
+  healthy = true
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(page.getByText('红色手机')).toBeVisible()
+})
+
+test('买家 Feed 页可用键盘聚焦详情入口并回车跳转', async ({ page }) => {
+  await page.route('**/api/products/agent-feed*', (route: Route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: feed(products) }))
+
+  await page.goto('/agent')
+  const detail = page.getByRole('link', { name: '查看商品详情' }).first()
+  await detail.focus()
+  await expect(detail).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.waitForURL('**/products/7')
+})

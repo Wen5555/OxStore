@@ -1,0 +1,12 @@
+{
+  "pageErrors": [],
+  "consoleErrors": [
+    "http://127.0.0.1:4173/agent/checkout/cs_demo :: Failed to load resource: net::ERR_FAILED",
+    "http://127.0.0.1:4173/agent/checkout/cs_demo :: Failed to load resource: net::ERR_FAILED"
+  ],
+  "expectedResourceErrors": [
+    "http://127.0.0.1:4173/agent/checkout/cs_demo :: Failed to load resource: net::ERR_FAILED",
+    "http://127.0.0.1:4173/agent/checkout/cs_demo :: Failed to load resource: net::ERR_FAILED"
+  ],
+  "unexpectedErrors": []
+}
