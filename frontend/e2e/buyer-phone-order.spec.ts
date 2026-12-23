@@ -149,6 +149,121 @@ test('Agent 缺址订单页可补充地址，提交后刷新订单并隐藏补�
   await expect(page.getByText('学正街 18 号').first()).toBeVisible()
   await expect(page.getByRole('button', { name: '补充收货地址' })).toHaveCount(0)
   expect(savedAddress).toEqual({ recipient: '张三', phone: '13800000000', detail: '学正街 18 号' })
+
+  // 刷新后仍从服务端快照恢复补址结果，不重复展示补址入口
+  await page.reload()
+  await expect(page.getByText('学正街 18 号').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: '补充收货地址' })).toHaveCount(0)
+})
+
+test('补址被服务端拒绝时展示服务端原因并刷新订单快照', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  let refused = false
+  let orderLoads = 0
+  await page.route('**/api/me/orders/123/delivery-address', (route) => {
+    refused = true
+    return route.fulfill({
+      status: 409,
+      contentType: 'application/json',
+      body: JSON.stringify({ code: 40901, message: '订单已发货、完成或取消，不能再补充收货地址', data: null }),
+    })
+  })
+  await page.route('**/api/me/orders/123', (route) => {
+    orderLoads += 1
+    return route.fulfill(apiResponse(refused
+      ? agentOrder({ status: 'SHIPPED', allowedActions: ['VIEW_LOGISTICS'], deliveryAddress: null })
+      : agentOrder()))
+  })
+
+  await page.goto('/orders/123')
+  await expect(page.getByRole('button', { name: '补充收货地址' })).toBeVisible()
+  await page.getByRole('button', { name: '补充收货地址' }).click()
+  await page.getByLabel('收货人').fill('张三')
+  await page.getByLabel('收货电话').fill('13800000000')
+  await page.getByLabel('详细地址').fill('学正街 18 号')
+  await page.getByRole('button', { name: /保\s?存/ }).click()
+
+  await expect(page.getByRole('alert').filter({ hasText: '订单已发货、完成或取消，不能再补充收货地址' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '补充收货地址' })).toHaveCount(0)
+  expect(orderLoads).toBeGreaterThanOrEqual(2)
+})
+
+test('已发货与已取消的 Agent 订单都不再显示补址入口', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  await page.route('**/api/me/orders/123', (route) => route.fulfill(apiResponse(agentOrder({
+    status: 'SHIPPED',
+    allowedActions: ['VIEW_LOGISTICS'],
+    deliveryAddress: { recipient: '张三', phone: '13800000000', region: '', detail: '学正街 18 号' },
+  }))))
+  await page.goto('/orders/123')
+  await expect(page.getByText('待补充收货地址')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '补充收货地址' })).toHaveCount(0)
+
+  await page.unroute('**/api/me/orders/123')
+  await page.route('**/api/me/orders/123', (route) => route.fulfill(apiResponse(agentOrder({
+    status: 'CANCELLED',
+    allowedActions: [],
+    cancelledBy: 'CUSTOMER',
+    cancelledAt: '2026-12-23T11:00:00',
+    cancelReason: '不想要了',
+  }))))
+  await page.goto('/orders/123')
+  await expect(page.getByText('不想要了')).toBeVisible()
+  await expect(page.getByRole('button', { name: '补充收货地址' })).toHaveCount(0)
+})
+
+test('已发货 Agent 订单的物流与按明细售后仍走挑战 C 原入口', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  const writes: { method: string; url: string; key?: string }[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url()).pathname
+    if (url.startsWith('/api/me/') && request.method() !== 'GET') {
+      writes.push({ method: request.method(), url, key: request.headers()['idempotency-key'] })
+    }
+  })
+  await page.route('**/api/me/orders/123', (route) => route.fulfill(apiResponse(agentOrder({
+    status: 'SHIPPED',
+    allowedActions: ['VIEW_LOGISTICS', 'CONFIRM_RECEIPT', 'APPLY_AFTER_SALE'],
+    deliveryAddress: { recipient: '张三', phone: '13800000000', region: '', detail: '学正街 18 号' },
+    payment: { status: 'PAID', method: 'ALIPAY', paidAt: '2026-12-23T10:05:00', activeAttempt: null },
+  }))))
+  await page.route('**/api/me/orders/123/logistics', (route) => route.fulfill(apiResponse({
+    carrierCode: 'SF', carrierName: '顺丰速运', trackingNo: 'SF20261223',
+    status: 'IN_TRANSIT', statusTime: '2026-12-23T12:00:00', exceptionMessage: null,
+  })))
+  await page.route('**/api/me/orders/123/items/9001/after-sales', (route) => route.fulfill(apiResponse({
+    afterSaleId: 'as_1', orderId: '123', orderNo: 'AG-123', orderItemId: '9001', productId: '42',
+    productName: 'Agent 测试商品', customerId: '17', customerName: '张三', quantity: '1',
+    title: '商品破损', description: null, images: [], status: 'PENDING',
+    submittedAt: '2026-12-23T13:00:00', result: null, processedAt: null, refund: null,
+  }, '售后申请已提交')))
+
+  await page.goto('/orders/123')
+  await expect(page.getByRole('button', { name: '补充收货地址' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: '查看物流' }).click()
+  await expect(page.getByText('SF20261223')).toBeVisible()
+
+  await page.getByRole('button', { name: '申请售后' }).click()
+  await page.getByLabel('售后数量').fill('1')
+  await page.getByLabel('标题（必填）').fill('商品破损')
+  await page.getByRole('button', { name: '提交申请' }).click()
+  await expect.poll(() => writes.some((entry) => entry.method === 'POST'
+    && entry.url === '/api/me/orders/123/items/9001/after-sales'
+    && Boolean(entry.key))).toBe(true)
+})
+
+test('待支付 Agent 订单的去支付入口跳到挑战 C 支付页', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'customer-token'))
+  await page.route('**/api/me/orders/123', (route) => route.fulfill(apiResponse(agentOrder())))
+  await page.route('**/api/me/orders/123/payment', (route) => route.fulfill(apiResponse({
+    status: 'UNPAID', method: null, paidAt: null, activeAttempt: null,
+  })))
+
+  await page.goto('/orders/123')
+  await page.getByRole('button', { name: '去支付' }).click()
+  await page.waitForURL('**/me/orders/123/pay')
+  await expect(page.getByRole('heading', { name: '线上支付' })).toBeVisible()
 })
 
 test('非本人打开订单链接只显示无权查看，不展示订单内容', async ({ page }) => {
