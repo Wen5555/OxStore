@@ -86,6 +86,10 @@ class AdminAgentStatusIntegrationTest {
         assertEquals(1, data.path("releaseStage").asInt());
         assertEquals("status-merchant", data.path("merchantId").asText());
         assertTrue(data.path("merchantKeyConfigured").asBoolean());
+        assertFalse(data.path("deepseek").path("configured").asBoolean());
+        assertEquals("deepseek", data.path("deepseek").path("provider").asText());
+        assertEquals("deepseek-chat", data.path("deepseek").path("model").asText());
+        assertFalse(data.path("sandboxFaultInjectionEnabled").asBoolean());
         assertTrue(data.path("allChecksPassed").asBoolean(), raw);
         assertEquals(3, data.path("checks").size());
         // MockMvc has no listening port, so the loopback self-check cannot succeed here (the real-port test covers it),

@@ -124,7 +124,9 @@ Agent+ 的对外协议入口都在同一个公网 HTTPS 域名下，由前端容
 | `AGENT_MERCHANT_API_KEY` | 商户密钥，在课程平台 `merchant.html` 登记同一个值。**留空 = 所有 Agent 接口一律 401**。`init-env` 会随机生成 |
 | `AGENT_MERCHANT_ID` | 公开的商户标识（默认 `acp-platform`），幂等回执存的是它而不是密钥；不得等于密钥 |
 | `AGENT_RELEASE_STAGE` | 已开放到第几阶段（1～4）。未通过门禁的阶段，发现文档里对应地址留空 |
-| `DEEPSEEK_BASE_URL` / `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` | 阶段 4 才使用，当前只透传不读取 |
+| `DEEPSEEK_BASE_URL` / `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` | 阶段 4 商家智能体真实模型调用；密钥只放 `.env`/部署环境，不入库、不打印；`base URL` 留空时使用 `https://api.deepseek.com` |
+| `DEEPSEEK_TIMEOUT_MS` | 模型调用硬超时，默认 `7000`；客户端会把大于 `7000` 的值截断到 7000 ms |
+| `AGENT_SANDBOX_FAULT_INJECTION` | 沙箱故障注入开关，默认 `false`；仅测试/演练环境设为 `true`，生产保持 `false`。Compose 已透传该变量，设置后需重启后端容器 |
 
 后端启动时会在日志里写一行 Agent 配置摘要：是否配置了密钥（不打印密钥）、阶段、`PLATFORM_BASE_URL`，若地址为空、不是 https 或带结尾斜杠会给出 WARN。
 

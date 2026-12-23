@@ -35,10 +35,13 @@ services:
       AGENT_MERCHANT_API_KEY: ${AGENT_MERCHANT_API_KEY:-}
       AGENT_MERCHANT_ID: ${AGENT_MERCHANT_ID:-acp-platform}
       AGENT_RELEASE_STAGE: ${AGENT_RELEASE_STAGE:-1}
-      # 阶段 4 商家智能体用；当前版本只透传，不读取。密钥只放环境变量。
+      # 阶段 4 商家智能体用；密钥只放环境变量，绝不写入镜像或仓库。
       DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      DEEPSEEK_TIMEOUT_MS: ${DEEPSEEK_TIMEOUT_MS:-7000}
+      # 仅测试环境设为 true；生产保持 false。必须经 Compose 透传才能到达后端容器。
+      AGENT_SANDBOX_FAULT_INJECTION: ${AGENT_SANDBOX_FAULT_INJECTION:-false}
       # C-039 挑战 C 运行参数。当前只有课程“模拟”支付/物流，不连接任何真实资金或物流通道。
       # require-https=true 时支付写入口只接受 HTTPS 入口（见 compose.https.yml）；仅本机开发可显式改 false。
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-simulated}

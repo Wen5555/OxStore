@@ -34,6 +34,8 @@ import java.util.Collections;
 import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -54,6 +56,9 @@ import java.util.concurrent.atomic.AtomicReference;
 @Component
 public class AgentIdempotencyFilter extends OncePerRequestFilter {
     private static final int MAX_PATH = 255;
+    /** Chat writes no business data and waits seconds for a model, so it must not run inside the receipt transaction. */
+    private static final String CHAT_PATH = "/api/agent/chat";
+    private final ConcurrentHashMap<String, CompletableFuture<Void>> chatsInFlight = new ConcurrentHashMap<>();
 
     private final IdempotencyRecordRepository records;
     private final TransactionTemplate transaction;
@@ -93,6 +98,11 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
         Scope scope = new Scope((String) request.getAttribute(AgentProtocol.MERCHANT_ATTRIBUTE),
                 request.getMethod().toUpperCase(), path, (String) request.getAttribute(AgentProtocol.IDEMPOTENCY_KEY_ATTRIBUTE),
                 digest(requestBody));
+        if (CHAT_PATH.equals(path)) {
+            runChat(scope, request, response, chain);
+            response.copyBodyToResponse();
+            return;
+        }
         try {
             if (runInTransaction(scope, request, response, chain)) {
                 // Refused after running. A request with the same key may have committed while this one waited.
@@ -104,6 +114,37 @@ public class AgentIdempotencyFilter extends OncePerRequestFilter {
             if (!answerFromCommittedReceipt(scope, response)) throw race;
         }
         response.copyBodyToResponse();
+    }
+
+    /**
+     * Chat: no surrounding transaction, so a slow model never holds a database connection (the tools and the audit row
+     * use their own short transactions). Requests with the same key wait for the first one in this instance and then
+     * replay its receipt, so the model is called once. Only the receipt itself is written here, after a 2xx answer.
+     */
+    private void runChat(Scope scope, HttpServletRequest request, ContentCachingResponseWrapper response,
+                         FilterChain chain) throws ServletException, IOException {
+        String flight = scope.merchant() + "\n" + scope.key();
+        CompletableFuture<Void> mine = new CompletableFuture<>();
+        for (CompletableFuture<Void> other; (other = chatsInFlight.putIfAbsent(flight, mine)) != null; ) {
+            other.join();
+        }
+        try {
+            if (answerFromCommittedReceipt(scope, response)) return;
+            chain.doFilter(request, response);
+            int code = response.getStatus();
+            if (code < 200 || code >= 300) return;
+            String body = new String(response.getContentAsByteArray(), StandardCharsets.UTF_8);
+            try {
+                transaction.executeWithoutResult(status -> records.saveAndFlush(IdempotencyRecord.store(
+                        scope.merchant(), scope.method(), scope.path(), scope.key(), scope.digest(), code, body, null)));
+            } catch (DataIntegrityViolationException race) {
+                // Another instance stored this key first: its answer is the one every retry must see.
+                if (!answerFromCommittedReceipt(scope, response)) throw race;
+            }
+        } finally {
+            chatsInFlight.remove(flight, mine);
+            mine.complete(null);
+        }
     }
 
     /** Replaces the response with the answer a stored receipt gives, if there is one; leaves it alone otherwise. */
