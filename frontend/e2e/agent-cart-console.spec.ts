@@ -79,6 +79,39 @@ test('服务端拒绝时保留原来的展示并说明原因', async ({ page }) 
   await expect(page.getByText('合计：¥1.00 CNY')).toBeVisible()
 })
 
+test('提交中重复点击只发出一次请求，不会出现重复购物车', async ({ page }) => {
+  const { seen, state } = await fakeProxy(page)
+  let posts = 0
+  await page.route('**/api/admin/agent/carts**', async (route: Route) => {
+    if (route.request().method() === 'POST') posts += 1
+    state.lines = [{ id: '7', quantity: '1' }]
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    await route.fallback()
+  })
+
+  await page.goto('/admin/agent-cart')
+  await page.getByRole('combobox', { name: '新建商品ID 1' }).fill('7')
+  await page.getByRole('button', { name: '创建购物车' }).dblclick()
+  await expect(page.getByText('合计：¥1.00 CNY')).toBeVisible()
+  expect(posts).toBe(1)
+  expect(seen.filter((r) => r.method === 'POST' && r.path === '/api/admin/agent/carts')).toHaveLength(1)
+})
+
+test('网络异常时保留原有购物车展示并说明原因', async ({ page }) => {
+  const { state } = await fakeProxy(page)
+  await page.goto('/admin/agent-cart')
+  await page.getByRole('combobox', { name: '新建商品ID 1' }).fill('7')
+  await page.getByRole('button', { name: '创建购物车' }).click()
+  await expect(page.getByText('合计：¥1.00 CNY')).toBeVisible()
+
+  state.fail = true
+  await page.route('**/api/admin/agent/carts**', (route: Route) => route.abort('failed'))
+  await page.getByLabel('修改数量 1').fill('9')
+  await page.getByRole('button', { name: '保存修改' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: '网络异常，请检查网络连接后重试；当前展示保持不变。' })).toBeVisible()
+  await expect(page.getByText('合计：¥1.00 CNY')).toBeVisible()
+})
+
 test('数量不是正整数或商品重复时不能提交', async ({ page }) => {
   await fakeProxy(page)
   await page.goto('/admin/agent-cart')

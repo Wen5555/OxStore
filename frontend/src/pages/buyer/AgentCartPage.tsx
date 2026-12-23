@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { Alert, Button, Card, Empty, message, Space, Spin, Table, Typography } from 'antd'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Alert, Button, Card, message, Space, Table, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { createIdempotencyKey, importAgentCart } from '../../api/challengeB'
+import { AgentEmpty, AgentError, AgentLoading, useRetryWhenOnline } from '../../components/agent/AgentPageState'
 
 // Set only when the buyer clicks the button on this page while signed out. A link carrying ?import=1 sent by someone
 // else must not put anything into a signed-in buyer's cart without a click.
@@ -82,11 +83,18 @@ function formatExpiry(value?: string) {
   return Number.isNaN(date.getTime()) ? '时间格式无效' : date.toLocaleString('zh-CN')
 }
 
+const NETWORK_ERROR = '网络异常，未能读取购物车预览，请检查网络连接。'
+
 async function loadCartPreview(cartId: string): Promise<AgentCartPreview> {
-  const response = await fetch(`/api/cart-previews/${encodeURIComponent(cartId)}`, {
-    headers: { Accept: 'application/json' },
-    cache: 'no-store',
-  })
+  let response: Response
+  try {
+    response = await fetch(`/api/cart-previews/${encodeURIComponent(cartId)}`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    })
+  } catch {
+    throw new Error(NETWORK_ERROR)
+  }
   const raw = await response.text()
   let body: unknown
   try {
@@ -126,6 +134,8 @@ export default function AgentCartPage() {
   const [retryCount, setRetryCount] = useState(0)
   const importKey = useRef('')
   const importStarted = useRef(false)
+  const retry = useCallback(() => setRetryCount((count) => count + 1), [])
+  useRetryWhenOnline(Boolean(error), retry)
 
   useEffect(() => {
     let active = true
@@ -148,6 +158,7 @@ export default function AgentCartPage() {
     importStarted.current = true
     setImporting(true)
     setImportError('')
+    // 失败重试沿用同一幂等键：服务端不会把同一次导入重复写入本人 Web 购物车。
     if (!importKey.current) importKey.current = createIdempotencyKey()
 
     try {
@@ -213,36 +224,31 @@ export default function AgentCartPage() {
   ]
 
   const total = cart?.totals.find((amount) => amount.type === 'total')
+  const cartGone = /不存在|已取消|已过期|失效/.test(error)
 
   return (
-    <main style={{ maxWidth: 1000, margin: '0 auto', padding: 24 }}>
+    <main className="agent-page" style={{ maxWidth: 1000 }} aria-labelledby="agent-cart-preview-title">
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <header>
-          <Typography.Title level={2} style={{ marginBottom: 4 }}>Agent 购物车预览</Typography.Title>
+          <Typography.Title id="agent-cart-preview-title" level={2} style={{ marginBottom: 4 }}>Agent 购物车预览</Typography.Title>
           <Typography.Text type="secondary">预览仅只读；登录后可将商品导入自己的 Web 购物车。</Typography.Text>
         </header>
 
-        {error && (
-          <Alert
-            type="error"
-            showIcon
-            message={error.includes('不存在') || error.includes('已取消') || error.includes('已过期')
-              ? '购物车已失效'
-              : '购物车预览加载失败'}
-            description={error}
-            action={<Button onClick={() => setRetryCount((count) => count + 1)}>重试</Button>}
-          />
-        )}
-
         {loading ? (
-          <div style={{ padding: 64, textAlign: 'center' }}><Spin size="large" /></div>
-        ) : !error && cart ? (
+          <AgentLoading label="正在读取购物车预览" />
+        ) : error ? (
+          <AgentError
+            title={cartGone ? '购物车已失效' : '购物车预览加载失败'}
+            description={error}
+            onRetry={retry}
+          />
+        ) : cart ? (
           <>
             <Card title={`购物车 ${cart.id}`}>
               <Space direction="vertical" size="middle" style={{ width: '100%' }}>
                 <Typography.Text>有效期至：{formatExpiry(cart.expires_at)}</Typography.Text>
                 {cart.line_items.length === 0 ? (
-                  <Empty description="购物车中暂无商品" />
+                  <AgentEmpty description="购物车中暂无商品" />
                 ) : (
                   <Table
                     rowKey="id"
@@ -255,7 +261,14 @@ export default function AgentCartPage() {
                 <Typography.Title level={4} style={{ margin: 0, textAlign: 'right' }}>
                   合计：{total ? formatCents(total.amount) : '—'} {cart.currency}
                 </Typography.Title>
-                {importError && <Alert type="error" showIcon message={importError} />}
+                {importError && (
+                  <Alert type="error" showIcon role="alert" message="导入没有完成" description={importError} />
+                )}
+                {importError && (
+                  <Typography.Text type="secondary" className="agent-hint" role="status">
+                    再次导入会沿用同一个幂等键，服务端只接受一次，不会重复加入购物车。
+                  </Typography.Text>
+                )}
                 {cart.line_items.length > 0 && (
                   <Button type="primary" loading={importing} onClick={requestImport}>
                     {localStorage.getItem('customer_token') ? '导入到我的 Web 购物车' : '登录并导入'}

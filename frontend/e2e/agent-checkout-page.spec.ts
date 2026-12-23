@@ -64,3 +64,38 @@ test('读取失败时给出服务端原因，重试后恢复', async ({ page }) 
   await page.getByRole('button', { name: /重\s?试/ }).click()
   await expect(page.getByText('红色手机')).toBeVisible()
 })
+
+test('结算页网络异常时给出网络状态，网络恢复后自动重试', async ({ page }) => {
+  let healthy = false
+  await page.route('**/api/checkout-previews/cs_demo', async (route) => {
+    if (!healthy) {
+      await route.abort('failed')
+      return
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(preview('in_progress')) })
+  })
+
+  await page.goto('/agent/checkout/cs_demo')
+  await expect(page.getByRole('alert').filter({ hasText: '网络异常，未能读取结算会话' })).toBeVisible()
+
+  healthy = true
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(page.getByText('红色手机')).toBeVisible()
+})
+
+test('已下单的会话不把幂等重放显示成重复订单', async ({ page }) => {
+  await serve(page, 'completed')
+  await page.goto('/agent/checkout/cs_demo')
+  await expect(page.getByText('订单已生成')).toHaveCount(1)
+  await expect(page.getByText('同一会话重复完成只会返回同一张订单，不会重复下单。')).toBeVisible()
+  await expect(page.getByRole('link', { name: /订单/ })).toHaveCount(1)
+})
+
+test('输入会话 ID 后可直接按回车查看会话', async ({ page }) => {
+  await serve(page, 'canceled')
+  await page.goto('/agent/checkout')
+  await expect(page.getByText('请从智能体给出的链接进入，或输入会话 ID')).toBeVisible()
+  await page.getByLabel('结算会话 ID').fill('cs_demo')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('该结算会话已取消，未生成订单。')).toBeVisible()
+})

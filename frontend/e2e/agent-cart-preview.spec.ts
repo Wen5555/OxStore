@@ -81,6 +81,57 @@ test('已取消或过期的购物车明确展示失效状态并允许重试', as
   await expect(page.getByText('预览商品')).toBeVisible()
 })
 
+test('购物车预览网络异常时给出网络状态，网络恢复后自动重试', async ({ page }) => {
+  let healthy = false
+  await page.route('**/api/cart-previews/cart_demo', async (route) => {
+    if (!healthy) {
+      await route.abort('failed')
+      return
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'ok', data: preview }) })
+  })
+
+  await page.goto('/cart/cart_demo')
+  await expect(page.getByRole('alert').filter({ hasText: '网络异常，未能读取购物车预览，请检查网络连接。' })).toBeVisible()
+
+  healthy = true
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(page.getByText('预览商品')).toBeVisible()
+})
+
+test('导入失败后展示服务端原因，重试沿用同一幂等键不重复导入', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('customer_token', 'buyer-token'))
+  await page.route('**/api/cart-previews/cart_demo', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'ok', data: preview }) }))
+  const keys: string[] = []
+  let refuse = true
+  await page.route('**/api/cart-previews/cart_demo/import', async (route) => {
+    keys.push(route.request().headers()['idempotency-key'] ?? '')
+    if (refuse) {
+      await route.fulfill({
+        status: 409, contentType: 'application/json',
+        body: JSON.stringify({ code: 40901, message: '购物车当前状态不可导入', data: null }),
+      })
+      return
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: '已导入 Web 购物车', data: { items: [] } }) })
+  })
+  await page.route('**/api/me/cart', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 0, message: 'ok', data: { items: [] } }) }))
+
+  await page.goto('/cart/cart_demo')
+  await page.getByRole('button', { name: '导入到我的 Web 购物车' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: '购物车当前状态不可导入' })).toBeVisible()
+  await expect(page.getByText('再次导入会沿用同一个幂等键，服务端只接受一次，不会重复加入购物车。')).toBeVisible()
+
+  refuse = false
+  await page.getByRole('button', { name: '导入到我的 Web 购物车' }).click()
+  await page.waitForURL('**/me/cart')
+  expect(keys.length).toBe(2)
+  expect(keys[0]).toBeTruthy()
+  expect(keys[1]).toBe(keys[0])
+})
+
 test('登录后只将 ACP Cart 导入当前买家的 Web 购物车', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('customer_token', 'buyer-token'))
   await page.route('**/api/cart-previews/cart_demo', async (route) => {
