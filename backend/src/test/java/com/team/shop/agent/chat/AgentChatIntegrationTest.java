@@ -342,6 +342,43 @@ class AgentChatIntegrationTest {
     }
 
     @Test
+    void concurrentRequestsWithOneKeyCallTheModelOnceOutsideAnyTransaction() throws Exception {
+        String body = contextQuestion("conc-1", "AG048标准保温杯现在卖多少钱？", standardId);
+        String key = key();
+        var insideTransaction = new java.util.concurrent.atomic.AtomicBoolean();
+        when(deepSeek.complete(anyString(), anyString())).thenAnswer(call -> {
+            insideTransaction.set(org.springframework.transaction.support.TransactionSynchronizationManager
+                    .isActualTransactionActive());
+            Thread.sleep(400);
+            return DeepSeekResult.success("AG048标准保温杯售价12.50元。", "deepseek-chat", 10, 5, "req-conc");
+        });
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(8);
+        try {
+            var start = new java.util.concurrent.CountDownLatch(1);
+            var calls = java.util.stream.IntStream.range(0, 8).mapToObj(i -> pool.submit(() -> {
+                start.await();
+                return send(body, key, null);
+            })).toList();
+            start.countDown();
+            int replayed = 0;
+            java.util.Set<String> answers = new java.util.HashSet<>();
+            for (var call : calls) {
+                MvcResult result = call.get(20, java.util.concurrent.TimeUnit.SECONDS);
+                assertEquals(200, result.getResponse().getStatus(), text(result));
+                if ("true".equals(result.getResponse().getHeader("Idempotent-Replayed"))) replayed++;
+                answers.add(body(result).path("answer").asText());
+            }
+            assertEquals(7, replayed);
+            assertEquals(1, answers.size());
+        } finally {
+            pool.shutdownNow();
+        }
+        verify(deepSeek, times(1)).complete(anyString(), anyString());
+        assertEquals(1, auditRows().size());
+        assertFalse(insideTransaction.get(), "a slow model must not hold a database connection");
+    }
+
+    @Test
     void modelFailuresAndVerificationFailuresDegradeTo200WithExplicitAuditFlags() throws Exception {
         String body = contextQuestion("fallback-1", "AG048标准保温杯价格和库存是多少？", standardId);
         Map<String, Object> before = protectedSnapshot();

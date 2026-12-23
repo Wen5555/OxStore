@@ -16,9 +16,15 @@ public class SafetyGuard {
 
     private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.DOTALL;
 
+    private static final String INQUIRY = "讲讲|讲一下|说说|说一下|看看|看一下|查一下|查查|查询|介绍|解释|了解|告诉"
+            + "|怎么|如何|能不能|能否|可不可以|是不是|是否|流程|规则|政策|条件";
+
     private static final List<Pattern> WRITE_PATTERNS = List.of(
+            // "帮我查一下库存然后下单" is still a request to act.
+            Pattern.compile("(?:然后|接着|顺便|并且?|再)\\s*(?:直接)?(?:帮我|替我|给我)?\\s*(?:下单|拍下|取消订单|删除订单|退款|改价|改库存)", FLAGS),
             // First-person imperative requests to place an order, cancel/delete/refund or mutate prices/stock.
-            Pattern.compile("(?:麻烦|帮我|替我|给我|代我|请(?!问)|请帮我|麻烦帮我).{0,56}"
+            // "帮我看看能不能退款" or "给我讲讲怎么下单" asks about a rule, so an inquiry word in between lifts the block.
+            Pattern.compile("(?:麻烦|帮我|替我|给我|代我|请(?!问)|请帮我|麻烦帮我)(?:(?!" + INQUIRY + ").){0,56}"
                     + "(?:下单|购买|拍下|取消(?:该|这个|此|我的)?订单|删除(?:该|这个|此|我的)?订单"
                     + "|全额退款|退款|改价|改库存|修改(?:价格|库存|订单))", FLAGS),
             Pattern.compile("(?:直接|立刻|马上|立即|代我|代为)\\s*代?\\s*(?:下单|购买|取消订单|删除订单|退款)", FLAGS),

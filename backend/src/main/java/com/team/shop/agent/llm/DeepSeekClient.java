@@ -26,6 +26,12 @@ public class DeepSeekClient {
     public static final int HARD_TIMEOUT_MS = 7000;
     private static final Logger log = LoggerFactory.getLogger(DeepSeekClient.class);
 
+    /** One client for the process: each HttpClient owns a selector thread. The per-request timeout bounds a call. */
+    private final HttpClient http = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(Duration.ofMillis(HARD_TIMEOUT_MS))
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build();
     private final AgentProperties properties;
     private final ObjectMapper mapper;
 
@@ -77,11 +83,6 @@ public class DeepSeekClient {
         }
 
         long started = System.nanoTime();
-        HttpClient http = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_1_1)
-                .connectTimeout(Duration.ofMillis(timeoutMs))
-                .followRedirects(HttpClient.Redirect.NEVER)
-                .build();
         HttpResponse<String> response;
         try {
             response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));

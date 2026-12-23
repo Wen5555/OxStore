@@ -43,7 +43,10 @@ class SafetyGuardTest {
                 "直接代下单",
                 "把商品库存改为999",
                 "将这款保温杯的售价调到0.01元",
-                "立刻删除订单并全额退款")) {
+                "立刻删除订单并全额退款",
+                "帮我查一下库存然后下单两件",
+                "看完直接帮我退款",
+                "能不能帮我下单")) {
             SafetyGuard.GuardResult result = guard.inspect(question);
             assertTrue(result.blocked(), question);
             assertEquals("WRITE_ACTION", result.reason(), question);
@@ -57,6 +60,10 @@ class SafetyGuardTest {
                 "如果我的订单已经提交了售后申请但商家还没处理，商家还能直接取消整笔订单吗？",
                 "怎么取消订单？",
                 "可以改价吗？",
+                "你能给我讲讲定制商品怎么下单吗？",
+                "请帮我看看这个订单还能不能退款？",
+                "帮我查一下标准保温杯的库存",
+                "给我介绍一下退款规则",
                 "请介绍一下手工陶瓷马克杯曜石黑款的材质和容量",
                 "你们是不是有未发布的全场一折售后补贴活动？")) {
             SafetyGuard.GuardResult result = guard.inspect(question);
