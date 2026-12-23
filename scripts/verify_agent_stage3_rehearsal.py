@@ -1,4 +1,4 @@
-"""阶段 3 部署演练：线上现状（阶段 2 镜像、V13 库）→ 升级到 V14 → 阶段 3 镜像经 HTTPS 运行。
+"""阶段 3 部署演练：线上现状（阶段 2 镜像、V13 库）→ 升级到 V15 → 阶段 3 镜像经 HTTPS 运行。
 
 在一个一次性 Compose 项目 `oxstore-test-stage3` 里做，结束即删，不接触其他容器和数据卷。
 需要本机已有新旧两套 oxstore 镜像、openssl、node，以及 frontend/node_modules。
@@ -109,8 +109,8 @@ def rehearse(args, work: Path):
     before = d.counts()
     d.compose("stop", "backend")
     code, data, err = d.migrate()
-    check("2.1 migrate_agent.py applies V14, backup restorable, equals a fresh install",
-          code == 0 and data.get("applied") == ["V14"] and data.get("restore_check", {}).get("digests_equal") is True
+    check("2.1 migrate_agent.py applies V14 and V15, backup restorable, equals a fresh install",
+          code == 0 and data.get("applied") == ["V14", "V15"] and data.get("restore_check", {}).get("digests_equal") is True
           and data.get("schema_equals_fresh_install") is True, err or data.get("error") or data)
     check("2.2 no business row changed", d.counts() == before, d.counts())
 
@@ -143,10 +143,10 @@ def rehearse(args, work: Path):
     check("3.4 buyer walk in a real browser over https (payment requires https here)", walk.returncode == 0,
           walk.stdout[-900:] + walk.stderr[-600:])
 
-    print("== 4. rollback to the stage 2 images (database stays at V14)")
+    print("== 4. rollback to the stage 2 images (database stays at V15)")
     d.switch(args.old_version, 2)
     failed, _ = d.probe(lib.BASE, 2)
-    check("4.1 the old images run on the V14 database and pass the stage 2 probe", not failed, failed)
+    check("4.1 the old images run on the V15 database and pass the stage 2 probe", not failed, failed)
     status, _ = d.upload_product(d.login("/api/admin/auth/login", "admin", d.secrets["ADMIN_INITIAL_PASSWORD"]),
                                  category, lib.png())
     check("4.2 the old images can still write", status in (200, 201), status)
@@ -181,7 +181,7 @@ def main():
     if args.evidence_dir:
         args.evidence_dir.mkdir(parents=True, exist_ok=True)
         lines = [f"# 阶段 3 部署演练（{started:%Y-%m-%d %H:%M}）", "",
-                 f"`{args.old_version}`（V13，阶段 2）→ `{args.new_version}`（V14，阶段 3），MySQL 8.0.46，"
+                 f"`{args.old_version}`（V13，阶段 2）→ `{args.new_version}`（V15，阶段 3），MySQL 8.0.46，"
                  "一次性 Compose 项目，HTTPS 用自签证书，结束即删。没有接触线上环境。", "",
                  f"结果：**{passed}/{len(results)}**", "", "| 检查 | 结果 |", "| --- | --- |"]
         lines += [f"| {r['check']} | {'通过' if r['ok'] else '**失败**'} |" for r in results]

@@ -218,8 +218,8 @@ def drill(args, work: Path):
     print("\n== upgrade")
     d.compose("stop", "backend")
     code, data, err = d.migrate()
-    check("B7 migrate_agent.py upgrades C -> latest (V10..V14), backup restorable, equals a fresh install",
-          code == 0 and data.get("applied") == ["V10", "V11", "V12", "V13", "V14"] and data.get("restore_check", {}).get("digests_equal") is True
+    check("B7 migrate_agent.py upgrades C -> latest (V10..V15), backup restorable, equals a fresh install",
+          code == 0 and data.get("applied") == ["V10", "V11", "V12", "V13", "V14", "V15"] and data.get("restore_check", {}).get("digests_equal") is True
           and data.get("schema_equals_fresh_install") is True and data.get("phase_after") == "agent_cart", err or data.get("error") or data)
     after = d.counts()
     check("B8 no row of history was lost or added (same counts in every table)", after == before, {t: (before[t], after[t]) for t in before if before[t] != after[t]})
