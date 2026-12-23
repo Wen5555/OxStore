@@ -1,4 +1,7 @@
 -- MySQL 8.0.16+ / InnoDB / utf8mb4. Application business timestamps use Asia/Shanghai.
+-- The MySQL image's init script reads this file with a latin1 client; without the next line the Chinese
+-- seed data (logistics_carrier names) is stored double-encoded.
+SET NAMES utf8mb4;
 CREATE TABLE seller (
     id BIGINT NOT NULL AUTO_INCREMENT,
     username VARCHAR(50) NOT NULL,

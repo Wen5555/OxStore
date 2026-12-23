@@ -24,6 +24,7 @@ python3 scripts/seed_agent_demo.py --base-url http://127.0.0.1:8080 \
 | `--orders` | 另建缺址、带址两张待支付订单（号码 13800000021 / 22）。需要阶段 3 和环境变量 `AGENT_MERCHANT_API_KEY` |
 | `--overwrite-policies` | 把同名政策改回基线内容；默认保留卖家改过的内容 |
 | `--insecure` | 本地自签证书 |
+| `--policies-only` | 只写政策知识库，不登录后台、不建演示商品和订单；不需要 `OX_ADMIN_PASSWORD`。演示站已有商品、只缺知识库时用（`--base-url` 仍要填，但不会被访问） |
 
 同一个库只用一种 `--profile`，否则两套商品和政策会并存。
 
