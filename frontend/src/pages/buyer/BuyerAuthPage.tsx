@@ -30,7 +30,18 @@ export default function BuyerAuthPage({ registration = false }: { registration?:
   const [passwordForm] = Form.useForm<PasswordValues>()
   const navigate = useNavigate()
   const location = useLocation()
-  const returnTo = getReturnPath(location.state, location.search, '/')
+  const locationState = location.state as { from?: unknown; tab?: unknown } | null
+  const returnTo = getReturnPath(locationState, location.search, '/')
+  // 从本人订单链接跳来（登录后要回 /orders/:id）默认落在手机号登录：下单自动建号的买家不知道密码。
+  // 刚注册完回到登录页时登记的是密码登录，避免默认页签与刚填的信息不一致。
+  const defaultTab: 'password' | 'phone' =
+    returnTo.startsWith('/orders/') && locationState?.tab !== 'password' ? 'phone' : 'password'
+  const [tabOverride, setTabOverride] = useState<'password' | 'phone' | undefined>(undefined)
+  const activeTab = tabOverride ?? defaultTab
+  const [passwordPromptKey, setPasswordPromptKey] = useState('')
+  const returnToState = returnTo === '/' ? undefined : { from: returnTo }
+
+  useEffect(() => { setTabOverride(undefined) }, [location.key])
 
   useEffect(() => {
     const authMessage = consumeAuthRedirectMessage()
@@ -54,7 +65,10 @@ export default function BuyerAuthPage({ registration = false }: { registration?:
           ...(values.location?.trim() ? { location: values.location.trim() } : {}),
         })
         message.success('注册成功，请登录')
-        navigate('/login', { replace: true })
+        navigate('/login', {
+          replace: true,
+          state: returnTo === '/' ? undefined : { from: returnTo, tab: 'password' },
+        })
       } else {
         const result = await login({ username: values.username.trim(), password: values.password })
         localStorage.setItem('customer_token', result.token)
@@ -87,6 +101,11 @@ export default function BuyerAuthPage({ registration = false }: { registration?:
   }
 
   const finishPhoneLogin = () => {
+    // 每个账号只引导一次设置密码（保存或暂不设置都算引导过），之后验证码登录直接回到来源页
+    if (passwordPromptKey) {
+      localStorage.setItem(passwordPromptKey, '1')
+      setPasswordPromptKey('')
+    }
     setPasswordOpen(false)
     phoneForm.resetFields()
     navigate(returnTo, { replace: true })
@@ -100,7 +119,13 @@ export default function BuyerAuthPage({ registration = false }: { registration?:
       localStorage.setItem('customer_username', result.username)
       localStorage.setItem('customer_user_id', String(result.userId))
       message.success('登录成功')
+      const promptKey = `customer_password_prompted:${result.userId}`
+      if (localStorage.getItem(promptKey)) {
+        navigate(returnTo, { replace: true })
+        return
+      }
       // 首次验证码登录后可引导设置或重置密码；也可选择暂不设置直接继续。
+      setPasswordPromptKey(promptKey)
       passwordForm.resetFields()
       setPasswordOpen(true)
     } catch (error) {
@@ -150,6 +175,8 @@ export default function BuyerAuthPage({ registration = false }: { registration?:
           </Form>
         ) : (
           <Tabs
+            activeKey={activeTab}
+            onChange={(key) => setTabOverride(key as 'password' | 'phone')}
             items={[
               {
                 key: 'password',
@@ -191,7 +218,7 @@ export default function BuyerAuthPage({ registration = false }: { registration?:
         )}
         <Space style={{ marginTop: 16 }}>
           <Typography.Text>{registration ? '已有账号？' : '还没有账号？'}</Typography.Text>
-          <Link to={registration ? '/login' : '/register'}>{registration ? '登录' : '注册'}</Link>
+          <Link to={registration ? '/login' : '/register'} state={returnToState}>{registration ? '登录' : '注册'}</Link>
           <Link to="/">返回商品列表</Link>
         </Space>
       </Card>
@@ -215,7 +242,7 @@ export default function BuyerAuthPage({ registration = false }: { registration?:
           <Form.Item
             label="新密码"
             name="newPassword"
-            rules={[{ required: true, message: '请输入新密码' }, { min: 8, message: '密码不少于 8 位' }, { max: 64, message: '密码不能超过 64 位' }]}
+            rules={[{ required: true, message: '请输入新密码' }, { min: 8, message: '密码不少于 8 位' }, { max: 72, message: '密码不能超过 72 位' }]}
           >
             <Input.Password autoComplete="new-password" />
           </Form.Item>

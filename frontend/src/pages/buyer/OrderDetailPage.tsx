@@ -23,6 +23,7 @@ export default function OrderDetailPage() {
   const [loadError, setLoadError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
   const [addressOpen, setAddressOpen] = useState(false)
+  const [addressError, setAddressError] = useState('')
   const [saving, setSaving] = useState(false)
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
@@ -71,6 +72,7 @@ export default function OrderDetailPage() {
     try {
       const values = await form.validateFields()
       setSaving(true)
+      setAddressError('')
       const result = await supplyMyAgentOrderAddress(orderId, {
         recipient: values.recipient.trim(),
         phone: values.phone.trim(),
@@ -83,6 +85,18 @@ export default function OrderDetailPage() {
     } catch (error) {
       if (typeof error === 'object' && error !== null && 'errorFields' in error) return
       console.error('补充收货地址失败:', error)
+      // 服务端原因直接展示，不能吞掉；订单被发货、取消、已有地址或不再属于本人时页面快照已过期，重新拉取。
+      if (error instanceof ApiError) {
+        setAddressError(error.message)
+        const staleSnapshot = error.code === 40901 || error.code === 40302
+          || (error.code !== undefined && error.code >= 40400 && error.code < 40500)
+        if (staleSnapshot) {
+          setAddressOpen(false)
+          await load()
+        }
+      } else {
+        setAddressError('补充收货地址失败，请稍后重试。')
+      }
     } finally {
       setSaving(false)
     }
@@ -242,7 +256,7 @@ export default function OrderDetailPage() {
                     去支付
                   </Button>
                 )}
-                {canSupplyAddress && <Button onClick={() => setAddressOpen(true)}>补充收货地址</Button>}
+                {canSupplyAddress && <Button onClick={() => { setAddressError(''); setAddressOpen(true) }}>补充收货地址</Button>}
                 {order.allowedActions.includes('VIEW_LOGISTICS') && (
                   <Button loading={logisticsLoading} onClick={() => void loadLogistics()}>查看物流</Button>
                 )}
@@ -261,6 +275,17 @@ export default function OrderDetailPage() {
                   showIcon
                   message="发货前必须补齐有效收货地址"
                   description="待支付和已支付订单均可补充；已发货或已取消后不能再补。"
+                />
+              )}
+
+              {addressError && !addressOpen && (
+                <Alert
+                  style={{ marginTop: 16 }}
+                  type="error"
+                  showIcon
+                  role="alert"
+                  message="补充收货地址未完成"
+                  description={addressError}
                 />
               )}
             </Card>
@@ -303,16 +328,26 @@ export default function OrderDetailPage() {
         cancelText="取消"
         destroyOnClose
       >
+        {addressError && (
+          <Alert
+            style={{ marginBottom: 16 }}
+            type="error"
+            showIcon
+            role="alert"
+            message="补充收货地址未完成"
+            description={addressError}
+          />
+        )}
         <Form form={form} layout="vertical">
           <Form.Item name="recipient" label="收货人" rules={[{ required: true, whitespace: true, message: '请输入收货人' }]}>
-            <Input />
+            <Input autoFocus autoComplete="name" />
           </Form.Item>
           <Form.Item name="phone" label="收货电话" rules={[{ required: true, whitespace: true, message: '请输入收货电话' }, { pattern: /^1[3-9]\d{9}$/, message: '请输入有效的 11 位手机号' }]}>
             <Input maxLength={11} autoComplete="tel" />
           </Form.Item>
-          <Form.Item name="region" label="省市区"><Input /></Form.Item>
+          <Form.Item name="region" label="省市区"><Input autoComplete="address-level1" /></Form.Item>
           <Form.Item name="detail" label="详细地址" rules={[{ required: true, whitespace: true, message: '请输入详细地址' }]}>
-            <Input.TextArea rows={3} />
+            <Input.TextArea rows={3} autoComplete="street-address" />
           </Form.Item>
         </Form>
       </Modal>
