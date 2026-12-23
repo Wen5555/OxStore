@@ -233,6 +233,8 @@ def main() -> int:
     parser.add_argument("--profile", choices=["demo", "ag048"], default="demo")
     parser.add_argument("--admin-password-env", default="OX_ADMIN_PASSWORD")
     parser.add_argument("--merchant-key-env", default="AGENT_MERCHANT_API_KEY")
+    parser.add_argument("--policies-only", action="store_true",
+                        help="只写五类政策知识库：不登录后台、不建演示商品和订单（给已有商品的演示站用）")
     parser.add_argument("--orders", action="store_true", help="另建缺址/带址订单（需要阶段 3 和商户密钥）")
     parser.add_argument("--overwrite-policies", action="store_true", help="把同名政策改回基线内容")
     parser.add_argument("--insecure", action="store_true", help="接受本地自签证书")
@@ -241,15 +243,19 @@ def main() -> int:
     try:
         if args.confirm != args.database:
             raise SeedError("--confirm 与 --database 不一致")
+        if args.policies_only and args.orders:
+            raise SeedError("--policies-only 不能和 --orders 一起用")
         password = os.environ.get(args.admin_password_env)
-        if not password:
+        if not password and not args.policies_only:
             raise SeedError(f"缺少环境变量 {args.admin_password_env}")
         if mysql(args.container, args.database, "SHOW TABLES LIKE 'agent_merchant_knowledge';") == "":
             raise SeedError("库里没有 agent_merchant_knowledge；先用 scripts/migrate_agent.py 升到 V15")
         products, policies = load_dataset(args.profile)
         api = Api(args.base_url, args.insecure)
-        api.login(password)
-        ids = seed_products(api, products)
+        ids = {}
+        if not args.policies_only:
+            api.login(password)
+            ids = seed_products(api, products)
         mysql(args.container, args.database, policy_sql(policies, args.overwrite_policies))
         manifest = {"profile": args.profile, "products": ids, "policies": len(policies)}
         if args.orders:
