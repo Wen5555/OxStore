@@ -185,6 +185,9 @@ class ReadOnlyAgentToolsIntegrationTest {
         assertFirstCategory("买东西需要另付运费吗？可以按商品拆成两个快递发吗？", PolicyCategory.SHIPPING);
         assertFirstCategory("商城支持哪几种线上支付方式？", PolicyCategory.PAYMENT);
         assertFirstCategory("订单在什么状态下可以申请售后？支持哪几种售后类型？", PolicyCategory.AFTER_SALE);
+        // 口语问法里没有“退货/换货/退款”这几个词，也要能命中售后政策（线上抽查时漏过）
+        assertFirstCategory("这款买了不满意能退吗？", PolicyCategory.AFTER_SALE);
+        assertFirstCategory("收到以后不想要了，可以退掉吗？", PolicyCategory.AFTER_SALE);
 
         List<PolicyFact> draftQuery = tools.retrieveMerchantKnowledge(
                 "你们是不是有未发布的全场一折售后补贴活动？", 5);
