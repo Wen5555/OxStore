@@ -8,10 +8,9 @@ import { fileURLToPath } from 'node:url'
  * 成功态与真实后端证据见 docs/iteration-agent/evidence/buyer/ag-033 与 ag-032，Mock/真实严格分开。
  */
 
-const EVIDENCE_DIR = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../docs/iteration-agent/evidence/buyer/ag-035',
-)
+// 默认写到不入库的 test-results/；要更新已提交的截图时设置 AG035_EVIDENCE_DIR
+const EVIDENCE_DIR = process.env.AG035_EVIDENCE_DIR
+  ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../test-results/ag-035')
 const SCREENSHOT_DIR = path.join(EVIDENCE_DIR, 'screenshots')
 
 const apiOk = (data: unknown, message = 'ok') => ({

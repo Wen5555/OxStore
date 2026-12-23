@@ -55,7 +55,7 @@ test('Agent API 添加协议请求头并解析标准错误对象', async ({ page
   })
 
   await page.goto('/agent')
-  await expect(page.getByText('Agent 商品 Feed')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Agent 商品 Feed' })).toBeVisible()
   const customizationTag = page.getByText('需回 Web 端下单')
   await expect(customizationTag).toBeVisible()
   await expect(customizationTag).toHaveCSS('white-space', 'normal')

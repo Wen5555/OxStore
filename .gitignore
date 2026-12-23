@@ -18,6 +18,8 @@ frontend/playwright-report/
 frontend/playwright-fullstack-report/
 frontend/test-results-fullstack/
 frontend/test-results-fullstack-unsold/
+frontend/test-results-challenge-c-fullstack/
+frontend/playwright-challenge-c-fullstack-report/
 frontend/playwright-fullstack-unsold-report/
 frontend/playwright/.cache/
 frontend/*.tsbuildinfo
