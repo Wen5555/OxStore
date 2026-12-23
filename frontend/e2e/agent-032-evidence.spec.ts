@@ -4,10 +4,12 @@ import { expect, test, type Page, type Route } from '@playwright/test'
 
 /**
  * AG-032 证据：把页面 DoD 的状态跑出来并留截图，同时记录浏览器控制台和未捕获异常。
- * 输出目录：docs/iteration-agent/evidence/buyer/ag-032/（可用 AG032_EVIDENCE_DIR 覆盖）。
+ * 默认写到不入库的 test-results/；要更新已提交的证据时，显式设置
+ * AG032_EVIDENCE_DIR=../docs/iteration-agent/evidence/buyer/ag-032 再运行。
  */
+// Playwright 每次运行会清空 test-results/，所以放在它旁边的子目录里也不会残留旧结果
 const evidenceRoot = process.env.AG032_EVIDENCE_DIR
-  ?? path.resolve(process.cwd(), '../docs/iteration-agent/evidence/buyer/ag-032')
+  ?? path.resolve(process.cwd(), 'test-results/ag-032')
 const shotsDir = path.join(evidenceRoot, 'screenshots')
 const consoleDir = path.join(evidenceRoot, 'console')
 fs.mkdirSync(shotsDir, { recursive: true })
