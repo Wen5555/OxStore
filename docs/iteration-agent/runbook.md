@@ -89,7 +89,7 @@ python3 scripts/migrate_agent.py --container <mysql容器名> --database <库名
 
 ## 阶段 3 部署（V13 → V15，AGENT_RELEASE_STAGE=3）
 
-尚未执行，部署需另行授权。步骤同第 2 节，差别只有以下几项：
+**已于 2026-12-23 执行**，见[部署记录](evidence/stage3-deploy/README.md)。步骤同第 2 节，差别只有以下几项：
 
 1. **必须先升库**：新后端依赖 V14。停后端后执行 `migrate_agent.py`（默认升到最新 V15，不加 `--through`；V15 只新增两张空表），正式库之前先在副本上演练；
    V14 会生成手机号冲突清单，有冲突的号码先人工核对（见 [migrations.md](migrations.md)）。
