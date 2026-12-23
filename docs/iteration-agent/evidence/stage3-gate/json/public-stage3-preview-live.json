@@ -1,0 +1,26 @@
+{
+  "executed_at_cst": "2026-12-23 19:19:05 CST (UTC+8)",
+  "session_id": "cs_16f360e148b94ba0b7ff9a1b3b6f7516",
+  "create_status": 201,
+  "preview_http": 200,
+  "preview_wrapper_keys": [
+    "code",
+    "data",
+    "message"
+  ],
+  "preview_data_keys": [
+    "currency",
+    "id",
+    "line_items",
+    "status",
+    "totals"
+  ],
+  "preview_status": "in_progress",
+  "cache_control": "no-store",
+  "no_pii": true,
+  "preview_ok": true,
+  "continue_url": "https://oxstore.orionwen.cn/agent/checkout/cs_16f360e148b94ba0b7ff9a1b3b6f7516",
+  "stock_before": "90",
+  "product_id": "13",
+  "product_name": "手账本套装"
+}

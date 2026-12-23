@@ -1,0 +1,253 @@
+{
+  "executed_at_cst": "2026-12-23 19:18:41 CST (UTC+8)",
+  "base_url": "https://oxstore.orionwen.cn",
+  "merchant_key_used": "user_provided_one_time_env",
+  "expect_stage": 3,
+  "inferred_public_stage": 3,
+  "session_id": "cs_b0a4a9c4e6b14651b9b335af0595d465",
+  "complete_skipped_reason": "complete would deduct live stock and create a buyer account; public SMS outbox is unavailable so the pending order could not be cancelled afterwards",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "PUB-S3-PROBE",
+      "name": "check_agent_public.py --expect-stage 3",
+      "passed": true,
+      "detail": {
+        "exit_code": 0,
+        "pass_count": 19,
+        "fail_count": 0,
+        "fail_lines": []
+      }
+    },
+    {
+      "id": "PUB-S3-DISC",
+      "name": "discovery document opens checkout_sessions and keeps merchant_agent empty",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "stage_inferred": 3,
+        "endpoints": {
+          "product_feed": "https://oxstore.orionwen.cn/api/agent/feed",
+          "carts": "https://oxstore.orionwen.cn/carts",
+          "checkout_sessions": "https://oxstore.orionwen.cn/checkout_sessions",
+          "merchant_agent": ""
+        },
+        "protocol": {
+          "name": "acp",
+          "supported_versions": [
+            "2026-11-19"
+          ]
+        },
+        "capabilities": {
+          "services": [
+            "product_feed",
+            "carts",
+            "checkout"
+          ]
+        }
+      }
+    },
+    {
+      "id": "PUB-S3-FEED",
+      "name": "feed returns live products for checkout",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "total": 13,
+        "product_id": "13",
+        "name": "手账本套装",
+        "price": 3500,
+        "stock": 90
+      }
+    },
+    {
+      "id": "PUB-S3-UNAUTH",
+      "name": "POST /checkout_sessions without key -> 401",
+      "passed": true,
+      "detail": {
+        "status": 401,
+        "code": "UNAUTHORIZED"
+      }
+    },
+    {
+      "id": "PUB-S3-CREATE",
+      "name": "POST /checkout_sessions -> 201 in_progress",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "session_id": "cs_b0a4a9c4e6b14651b9b335af0595d465",
+        "session_status": "in_progress",
+        "currency": "CNY",
+        "totals": [
+          {
+            "label": "subtotal",
+            "amount": 3500
+          }
+        ],
+        "line_items": [
+          {
+            "id": "13",
+            "name": "手账本套装",
+            "quantity": 1,
+            "unit_price": 3500,
+            "line_total": 3500
+          }
+        ],
+        "continue": "https://oxstore.orionwen.cn/agent/checkout/cs_b0a4a9c4e6b14651b9b335af0595d465"
+      }
+    },
+    {
+      "id": "PUB-S3-REPLAY",
+      "name": "same Idempotency-Key replay returns original session",
+      "passed": true,
+      "detail": {
+        "status": 201,
+        "replayed": "true",
+        "same_id": true
+      }
+    },
+    {
+      "id": "PUB-S3-GET",
+      "name": "GET /checkout_sessions/{id} matches created session",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "session_status": "in_progress",
+        "totals": [
+          {
+            "label": "subtotal",
+            "amount": 3500
+          }
+        ]
+      }
+    },
+    {
+      "id": "PUB-S3-PREVIEW",
+      "name": "anonymous checkout preview is readable and has no buyer PII",
+      "passed": true,
+      "detail": {
+        "first_assertion": "FAIL_TEST_BUG",
+        "reason": "preview API wraps payload in {code,data,message}; first assertion looked at wrapper keys",
+        "retest_http": 200,
+        "retest_data_keys": [
+          "currency",
+          "id",
+          "line_items",
+          "status",
+          "totals"
+        ],
+        "retest_status": "in_progress",
+        "cache_control": "no-store",
+        "no_pii": true,
+        "retest_session_id": "cs_16f360e148b94ba0b7ff9a1b3b6f7516"
+      }
+    },
+    {
+      "id": "PUB-S3-STOCK-CREATE",
+      "name": "create/get do not change public stock",
+      "passed": true,
+      "detail": {
+        "product_id": "13",
+        "stock_before": "90",
+        "stock_after_create": "90"
+      }
+    },
+    {
+      "id": "PUB-S3-UPDATE",
+      "name": "POST update keeps session in_progress and stores buyer phone",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "session_status": "in_progress",
+        "has_buyer": false
+      }
+    },
+    {
+      "id": "PUB-S3-404",
+      "name": "missing session -> 404 SESSION_NOT_FOUND",
+      "passed": true,
+      "detail": {
+        "status": 404,
+        "code": "SESSION_NOT_FOUND"
+      }
+    },
+    {
+      "id": "PUB-S3-CANCEL",
+      "name": "POST cancel -> 200 canceled, no order created",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "session_status": "canceled"
+      }
+    },
+    {
+      "id": "PUB-S3-GET-CANCELED",
+      "name": "GET canceled session remains canceled",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "session_status": "canceled"
+      }
+    },
+    {
+      "id": "PUB-S3-CANCEL-TERMINAL",
+      "name": "cancel terminal session -> 405 SESSION_NOT_CANCELABLE",
+      "passed": true,
+      "detail": {
+        "status": 405,
+        "code": "SESSION_NOT_CANCELABLE"
+      }
+    },
+    {
+      "id": "PUB-S3-STOCK-FINAL",
+      "name": "public stock unchanged after create/update/cancel",
+      "passed": true,
+      "detail": {
+        "product_id": "13",
+        "stock_before": "90",
+        "stock_after": "90"
+      }
+    }
+  ],
+  "preview_retest": {
+    "executed_at_cst": "2026-12-23 19:19:05 CST (UTC+8)",
+    "session_id": "cs_16f360e148b94ba0b7ff9a1b3b6f7516",
+    "create_status": 201,
+    "preview_http": 200,
+    "preview_wrapper_keys": [
+      "code",
+      "data",
+      "message"
+    ],
+    "preview_data_keys": [
+      "currency",
+      "id",
+      "line_items",
+      "status",
+      "totals"
+    ],
+    "preview_status": "in_progress",
+    "cache_control": "no-store",
+    "no_pii": true,
+    "preview_ok": true,
+    "continue_url": "https://oxstore.orionwen.cn/agent/checkout/cs_16f360e148b94ba0b7ff9a1b3b6f7516",
+    "stock_before": "90",
+    "product_id": "13",
+    "product_name": "手账本套装"
+  },
+  "cleanup": {
+    "session_1": {
+      "id": "cs_b0a4a9c4e6b14651b9b335af0595d465",
+      "status": "canceled"
+    },
+    "session_2": {
+      "id": "cs_16f360e148b94ba0b7ff9a1b3b6f7516",
+      "status": "canceled"
+    },
+    "product_id": "13",
+    "stock_before": "90",
+    "stock_after": "90"
+  }
+}

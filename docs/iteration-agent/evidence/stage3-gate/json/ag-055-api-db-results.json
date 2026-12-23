@@ -1,0 +1,373 @@
+{
+  "task": "AG-055",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC2-NEG-WRONG-CODE",
+      "passed": true,
+      "detail": {
+        "status": 401,
+        "customers": [
+          6,
+          6
+        ],
+        "hash_ok": true,
+        "message": "验证码错误或已过期"
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC2-NEG-EXPIRED",
+      "passed": true,
+      "detail": {
+        "status": 401,
+        "ghost": 0,
+        "message": "验证码错误或已过期"
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC2-NEG-REUSE",
+      "passed": true,
+      "detail": {
+        "status": 401,
+        "message": "验证码错误或已过期"
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC2-POS-REUSE-AUTOCREATE",
+      "passed": true,
+      "detail": {
+        "uid": 3,
+        "exist": {
+          "id": 3
+        },
+        "orders_status": 200,
+        "order_count": 1
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC2-POS-NEW-OTP",
+      "passed": true,
+      "detail": {
+        "before": {
+          "id": 6,
+          "username": "13804809002"
+        },
+        "first_create": false,
+        "account": {
+          "id": 6,
+          "username": "13804809002"
+        },
+        "hash_ok": true
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC2-POS-PASSWORD",
+      "passed": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC2-AUTH-PERMALINK",
+      "passed": true,
+      "detail": {
+        "anon": [
+          401,
+          {
+            "code": 40101,
+            "message": "请先登录",
+            "data": null
+          }
+        ],
+        "other": [
+          403,
+          {
+            "code": 40302,
+            "message": "无权操作该订单",
+            "data": null
+          }
+        ],
+        "owner": 200,
+        "other_pay": [
+          403,
+          {
+            "code": 40302,
+            "message": "无权操作该订单",
+            "data": null
+          }
+        ]
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC3-POS-PENDING-SUPPLY",
+      "passed": true,
+      "detail": {
+        "supply": 200,
+        "order": {
+          "delivery_detail": "待支付路 1 号",
+          "status": "PENDING_PAYMENT"
+        },
+        "body": {
+          "code": 0,
+          "message": "收货地址已提交",
+          "data": {
+            "orderId": "42",
+            "orderNo": "de268237-56c8-4295-bca4-d6353c577e65",
+            "customerId": "1",
+            "status": "PENDING_PAYMENT",
+            "items": [
+              {
+                "orderItemId": "46",
+                "productId": "1",
+                "productName": "AG048-标准保温杯-足库存10",
+                "unitPrice": "12.50",
+                "quantity": "1",
+                "lineAmount": "12.50",
+                "afterSaleId": null
+              }
+            ],
+            "totalAmount": "12.50",
+            "createdAt": "2026-12-23T18:53:12.368785",
+            "cancelledBy": null,
+            "cancelledAt": null,
+            "cancelReason": null,
+            "allowedActions": [
+              "PAY",
+              "CANCEL"
+            ],
+            "contractVersion": "A",
+            "deliveryAddress": {
+              "recipient": "待支付补址",
+              "phone": "13804801001",
+              "region": "上海市",
+              "detail": "待支付路 1 号"
+            },
+            "paidAt": null,
+            "payment": {
+              "status": "UNPAID",
+              "method": null,
+              "paidAt": null,
+              "activeAttempt": null
+            },
+            "refunds": [],
+            "hasAfterSale": false,
+            "logistics": null
+          }
+        }
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC3-NEG-ADDRESS-REQUIRED",
+      "passed": true,
+      "detail": {
+        "pay": 200,
+        "confirm": 200,
+        "prepare": 200,
+        "ship": [
+          409,
+          {
+            "code": 40941,
+            "message": "订单缺少收货地址，请买家补充后再发货",
+            "data": {
+              "reason": "ADDRESS_REQUIRED"
+            }
+          }
+        ],
+        "order": {
+          "status": "PREPARED",
+          "delivery_detail": null
+        },
+        "logistics": 0
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC3-POS-SUPPLY-THEN-SHIP",
+      "passed": true,
+      "detail": {
+        "supply": 200,
+        "other": 403,
+        "ship": 200,
+        "order": {
+          "status": "SHIPPED",
+          "delivery_detail": "补址路 1 号"
+        },
+        "logistics": 1
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC3-NEG-AFTER-SHIP",
+      "passed": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "code": 40901,
+          "message": "收货地址已提交，不可修改",
+          "data": null
+        }
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "SEQ-AG07-ADDRESS-VS-SHIP",
+      "passed": true,
+      "detail": {
+        "supply": 200,
+        "ship": 200,
+        "order": {
+          "status": "SHIPPED",
+          "delivery_detail": "并发路"
+        },
+        "logistics": 1
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC4-PAY-FOUR",
+      "passed": true,
+      "detail": {
+        "methods": [
+          {
+            "method": "BANK_CARD",
+            "pay": 200,
+            "status": "PAID",
+            "dup": [
+              409,
+              "订单已支付，请勿重复支付"
+            ]
+          },
+          {
+            "method": "CREDIT_CARD",
+            "pay": 200,
+            "status": "PAID",
+            "dup": [
+              409,
+              "订单已支付，请勿重复支付"
+            ]
+          },
+          {
+            "method": "ALIPAY",
+            "pay": 200,
+            "status": "PAID",
+            "dup": [
+              409,
+              "订单已支付，请勿重复支付"
+            ]
+          },
+          {
+            "method": "WECHAT",
+            "pay": 200,
+            "status": "PAID",
+            "dup": [
+              409,
+              "订单已支付，请勿重复支付"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC4-CANCEL-REFUND",
+      "passed": true,
+      "detail": {
+        "cancel": 200,
+        "order": {
+          "status": "CANCELLED"
+        },
+        "refunds": {
+          "c": 1
+        },
+        "body": {
+          "code": 0,
+          "message": "ok",
+          "data": {
+            "orderId": "49",
+            "orderNo": "6fb3ac8c-9294-4260-bb41-78c1d1edb425",
+            "customerId": "1",
+            "status": "CANCELLED",
+            "items": [
+              {
+                "orderItemId": "53",
+                "productId": "1",
+                "productName": "AG048-标准保温杯-足库存10",
+                "unitPrice": "12.50",
+                "quantity": "1",
+                "lineAmount": "12.50",
+                "afterSaleId": null
+              }
+            ],
+            "totalAmount": "12.50",
+            "createdAt": "2026-12-23T18:53:12.907801",
+            "cancelledBy": "CUSTOMER",
+            "cancelledAt": "2026-12-23T18:53:12.939841",
+            "cancelReason": "阶段3支付后取消退款回归",
+            "allowedActions": [],
+            "contractVersion": "A",
+            "deliveryAddress": {
+              "recipient": "退款回归",
+              "phone": "13804801001",
+              "region": null,
+              "detail": "退款路"
+            },
+            "paidAt": "2026-12-23T18:53:12.930627",
+            "payment": {
+              "status": "PAID",
+              "method": "ALIPAY",
+              "paidAt": "2026-12-23T18:53:12.930627",
+              "activeAttempt": {
+                "attemptId": "27",
+                "orderId": "49",
+                "method": "ALIPAY",
+                "status": "SUCCEEDED",
+                "createdAt": "2026-12-23T18:53:12.918910",
+                "finishedAt": "2026-12-23T18:53:12.930627"
+              }
+            },
+            "refunds": [
+              {
+                "refundId": "2",
+                "source": "CANCELLATION",
+                "sourceId": "49",
+                "amount": "12.50",
+                "status": "REFUNDED",
+                "refundedAt": "2026-12-23T18:53:12.939841",
+                "description": "原路退回"
+              }
+            ],
+            "hasAfterSale": false,
+            "logistics": null
+          }
+        }
+      }
+    },
+    {
+      "task": "AG-055",
+      "case_id": "PB-AG09-AC4-LOGISTICS",
+      "passed": true,
+      "detail": {
+        "status": 200,
+        "logistics": {
+          "carrierCode": "SF",
+          "carrierName": "顺丰",
+          "trackingNo": "SF7707bd9eacd7",
+          "status": null,
+          "statusTime": null,
+          "exceptionMessage": null
+        }
+      }
+    }
+  ]
+}
