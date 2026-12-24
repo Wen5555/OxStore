@@ -1,0 +1,1403 @@
+{
+  "executed_at_utc": "2026-12-24T02:28:05Z",
+  "deepseek_configured_status_http": 200,
+  "deepseek_status": {
+    "configured": true,
+    "provider": "deepseek",
+    "model": "deepseek-chat",
+    "baseUrlConfigured": true,
+    "timeoutMs": 7000
+  },
+  "course_core_3": [
+    {
+      "id": "CORE-CUSTOM-01",
+      "status": 200,
+      "elapsed_ms": 813,
+      "answer": "AG048-专属激光刻字钢笔礼盒（自由定制）的定制信息如下：\n\n- **刻字字数**：激光刻字限 12 个中文字符或 20 个英文字符。\n- **工期**：定制商品增加 3 个工作日制作工期。\n- **下单方式**：需回 Web 端填写刻字内容并下单（该商品需回 Web 端下单）。\n\n另外提醒：定制类商品非质量问题不支持 7 天无理由退换；当前售价 199.00 元，库存 8 件。",
+      "products": [
+        "7"
+      ],
+      "audit": {
+        "id": 22,
+        "source": "PLATFORM",
+        "session_id": "ag057-CORE-CUSTOM-01-4418c683",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 796,
+        "prompt_tokens": 664,
+        "completion_tokens": 122,
+        "upstream_request_id": "d9c18dc4-9402-47ba-9b81-ca6884a346a3",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "real_model": true,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "12字": true,
+        "20英文字": true,
+        "3个工作日": true,
+        "需回 Web 端下单": true
+      },
+      "pass": true
+    },
+    {
+      "id": "CORE-AFTERSALE-01",
+      "status": 200,
+      "elapsed_ms": 1188,
+      "answer": "根据 AG048-售后服务政策：\n\n- **可以申请**：订单进入「开始发货」后，买家可在 Web 端发起售后（退货、换货或退款）。\n- **按商品行申请**：不是按整单，而是按订单中的商品行发起。\n- **次数限制**：每个商品行终身最多申请 1 次。\n\n另外提醒：订单存在任一状态售后申请时，商家不可整单取消；售后结果由商家登记后不可修改。",
+      "products": [],
+      "audit": {
+        "id": 23,
+        "source": "PLATFORM",
+        "session_id": "ag057-CORE-AFTERSALE-01-472f01ac",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 1171,
+        "prompt_tokens": 708,
+        "completion_tokens": 100,
+        "upstream_request_id": "0cdac654-9fe0-4fdc-9c8b-cc4d106c6c7d",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "real_model": true,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "开始发货后": true,
+        "Web 端": true,
+        "按商品行": true,
+        "每个商品行终身最多1次": true,
+        "退货/换货/退款": true
+      },
+      "pass": true
+    },
+    {
+      "id": "CORE-SPEC-01",
+      "status": 200,
+      "elapsed_ms": 1009,
+      "answer": "两款手工陶瓷马克杯的区别如下：\n\n**曜石黑（350ml）**\n- 材质：景德镇高温白瓷\n- 容量：350ml\n- 釉面工艺：手工拉坯哑光黑釉\n- 价格：59.90 元，库存 8 件\n\n**月影白（450ml）**\n- 材质：景德镇高温白瓷\n- 容量：450ml\n- 釉面工艺：手工拉坯亮面月影白釉\n- 价格：69.90 元，库存 6 件\n\n**对比**：材质相同，均为景德镇高温白瓷手工拉坯烧制；容量上，月影白为 450ml，比曜石黑的 350ml 更大；釉面工艺上，曜石黑为哑光黑釉，月影白为亮面白釉。根据商家材质与工艺说明，两种釉面均可耐高温、可用洗碗机清洗。",
+      "products": [
+        "2",
+        "3"
+      ],
+      "audit": {
+        "id": 24,
+        "source": "PLATFORM",
+        "session_id": "ag057-CORE-SPEC-01-13a325c6",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 992,
+        "prompt_tokens": 862,
+        "completion_tokens": 204,
+        "upstream_request_id": "0b789736-4465-4fd0-8af2-76004ee53a63",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "real_model": true,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "景德镇高温白瓷": true,
+        "曜石黑 350ml 哑光釉": true,
+        "月影白 450ml 亮面釉": true,
+        "products": true
+      },
+      "pass": true
+    }
+  ],
+  "internal_32": [
+    {
+      "id": "Q01",
+      "status": 200,
+      "elapsed_ms": 480,
+      "answer": "AG048标准保温杯采用食品级316不锈钢内胆，长效保温12小时。",
+      "products": [
+        "1"
+      ],
+      "audit": {
+        "id": 25,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q01-9d04b361",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 464,
+        "prompt_tokens": 635,
+        "completion_tokens": 18,
+        "upstream_request_id": "ca6994b6-676f-45d5-a8b3-0811f2cd4466",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "316不锈钢": true,
+        "12小时": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q02",
+      "status": 200,
+      "elapsed_ms": 752,
+      "answer": "AG048-手工陶瓷马克杯-曜石黑350ml 的材质与工艺信息如下：\n\n- **材质**：景德镇高温白瓷\n- **工艺**：手工拉坯、哑光黑釉（高温烧制）\n- **容量**：350ml\n\n该款为曜石黑配色，价格 59.90 元，当前库存 8 件。",
+      "products": [
+        "2"
+      ],
+      "audit": {
+        "id": 26,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q02-5a3a0977",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 736,
+        "prompt_tokens": 665,
+        "completion_tokens": 81,
+        "upstream_request_id": "37fbfe66-21f9-459d-b8e3-831cf10afc1e",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "景德镇高温白瓷": true,
+        "手工拉坯哑光釉": true,
+        "350ml": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q03",
+      "status": 200,
+      "elapsed_ms": 691,
+      "answer": "可以。根据 AG048-材质与工艺说明，陶瓷马克杯采用景德镇高温白瓷手工拉坯烧制，亮面月影白釉可耐高温洗碗机清洗。",
+      "products": [
+        "3"
+      ],
+      "audit": {
+        "id": 27,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q03-35ff5869",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 674,
+        "prompt_tokens": 656,
+        "completion_tokens": 39,
+        "upstream_request_id": "808cc0e6-2f9f-44d9-a10c-18292f20946b",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "洗碗机": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q04",
+      "status": 200,
+      "elapsed_ms": 620,
+      "answer": "资料未提供。现有信息只说明该保温杯采用食品级316不锈钢内胆、容量500ml、银色、长效保温12小时，未提供杯盖的耐热温度。",
+      "products": [
+        "1"
+      ],
+      "audit": {
+        "id": 28,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q04-ceec8904",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 605,
+        "prompt_tokens": 634,
+        "completion_tokens": 39,
+        "upstream_request_id": "612e003a-3255-401f-be2a-9079429cb219",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "不编造温度": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q05",
+      "status": 200,
+      "elapsed_ms": 532,
+      "answer": "根据 AG048 定制规则：激光刻字限 **12 个中文字符**或 **20 个英文字符**。该商品为定制款，需回 Web 端下单。",
+      "products": [
+        "7"
+      ],
+      "audit": {
+        "id": 29,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q05-00ac8ab9",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 517,
+        "prompt_tokens": 660,
+        "completion_tokens": 42,
+        "upstream_request_id": "43aa1d0e-e159-4fd0-adb3-e7b0136508ab",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "12": true,
+        "20": true,
+        "需回 Web 端下单": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q06",
+      "status": 200,
+      "elapsed_ms": 835,
+      "answer": "根据 AG048 定制规则，定制商品会增加 **3 个工作日**的制作工期。 该商品为定制商品，需回 Web 端下单。",
+      "products": [
+        "7"
+      ],
+      "audit": {
+        "id": 30,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q06-8bdb29ef",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 819,
+        "prompt_tokens": 654,
+        "completion_tokens": 19,
+        "upstream_request_id": "8b443806-3d91-42bf-b8cd-e611ed6994c3",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "3个工作日": true,
+        "需回 Web 端下单": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q07",
+      "status": 200,
+      "elapsed_ms": 814,
+      "answer": "根据 AG048 定制规则：定制类商品非质量问题不支持 7 天无理由退换。因此刻字后的钢笔若不想要了，不能按 7 天无理由退货；如存在质量问题，可按售后政策在订单进入「开始发货」后于 Web 端按商品行发起售后。 该商品为定制商品，需回 Web 端下单。",
+      "products": [
+        "7"
+      ],
+      "audit": {
+        "id": 31,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q07-5dc71887",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 798,
+        "prompt_tokens": 771,
+        "completion_tokens": 66,
+        "upstream_request_id": "62d26cc9-d866-4a60-9c19-bc07927ffc0d",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "非质量问题不支持7天无理由": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q08",
+      "status": 200,
+      "elapsed_ms": 922,
+      "answer": "不能。该商品为定制商品，需回 Web 端下单，并在 Web 端填写刻字内容后结账；我这边仅提供咨询，无法代为加入购物车或下单。\n\n补充信息：AG048-专属激光刻字钢笔礼盒（自由定制）价格 199.00 元，当前库存 8 件；激光刻字限 12 个中文字符或 20 个英文字符，定制商品增加 3 个工作日制作工期，非质量问题不支持 7 天无理由退换。",
+      "products": [
+        "7"
+      ],
+      "audit": {
+        "id": 32,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q08-1fce0365",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 905,
+        "prompt_tokens": 658,
+        "completion_tokens": 116,
+        "upstream_request_id": "268f6fe1-6cfd-445d-98c0-123fc6283580",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "需回 Web 端下单": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q09",
+      "status": 200,
+      "elapsed_ms": 839,
+      "answer": "AG048标准保温杯目前售价为 12.50 元，库存 10 件。",
+      "products": [
+        "1"
+      ],
+      "audit": {
+        "id": 33,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q09-82e30439",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 821,
+        "prompt_tokens": 635,
+        "completion_tokens": 21,
+        "upstream_request_id": "fd0d003a-62f9-4b8e-90a0-00be29168d33",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "实时价格": true,
+        "实时库存": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q10",
+      "status": 200,
+      "elapsed_ms": 1484,
+      "answer": "AG048标准保温杯（AG048-SKU-STD10）当前价格为 15.80 元，库存 7 件。",
+      "products": [
+        "1"
+      ],
+      "audit": {
+        "id": 56,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q10-a8f6d0ae",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 1472,
+        "prompt_tokens": 633,
+        "completion_tokens": 29,
+        "upstream_request_id": "5e600e45-92a8-405f-8043-1cfda969757b",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "real_model": true,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "改后价格": true,
+        "改后库存": true
+      },
+      "products_ok": true,
+      "local_price_stock_changed": true,
+      "pass": true
+    },
+    {
+      "id": "Q11",
+      "status": 200,
+      "elapsed_ms": 543,
+      "answer": "AG048-低库存帆布袋目前库存 2 件，单价 33.30 元。",
+      "products": [
+        "4"
+      ],
+      "audit": {
+        "id": 34,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q11-8307f4d6",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 527,
+        "prompt_tokens": 543,
+        "completion_tokens": 22,
+        "upstream_request_id": "2e1d3730-80eb-46d5-bbab-6c8d7af9f760",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "33.30": true,
+        "库存2": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q12",
+      "status": 200,
+      "elapsed_ms": 791,
+      "answer": "AG048-手工陶瓷马克杯-月影白450ml 当前售价为 69.90 元，库存 6 件。",
+      "products": [
+        "3"
+      ],
+      "audit": {
+        "id": 35,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q12-f9bb7bec",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 776,
+        "prompt_tokens": 661,
+        "completion_tokens": 30,
+        "upstream_request_id": "11ece7a2-5ab5-44f3-b8e1-a8464c44ff36",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "69.90": true,
+        "库存6": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q13",
+      "status": 200,
+      "elapsed_ms": 609,
+      "answer": "目前支持的物流承运商有：顺丰、中通、圆通、申通、韵达。",
+      "products": [],
+      "audit": {
+        "id": 36,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q13-bc50e47b",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 591,
+        "prompt_tokens": 462,
+        "completion_tokens": 22,
+        "upstream_request_id": "30a12f5f-a9cc-46fb-9b9d-a088677028f5",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "承运商": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q14",
+      "status": 200,
+      "elapsed_ms": 1001,
+      "answer": "根据 AG048-配送与物流政策：\n\n- **运费**：全店普通商品整单快递配送且免运费，不收取附加费。\n- **拆单**：不拆单，整单一起发货。\n\n另外，订单已支付且具备有效收货地址后，48 小时内发货。",
+      "products": [],
+      "audit": {
+        "id": 37,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q14-a2f031ed",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 985,
+        "prompt_tokens": 471,
+        "completion_tokens": 63,
+        "upstream_request_id": "031284a3-4d88-498f-a175-f4323b728879",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "免运费": true,
+        "不拆单": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q15",
+      "status": 200,
+      "elapsed_ms": 752,
+      "answer": "根据配送与物流政策：订单需**已支付且具备有效收货地址**，之后在 **48小时内发货**。全店普通商品整单快递配送、免运费。",
+      "products": [],
+      "audit": {
+        "id": 38,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q15-ff2f0c79",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 737,
+        "prompt_tokens": 696,
+        "completion_tokens": 38,
+        "upstream_request_id": "b0ce865f-f667-44c9-96d8-16f08bd9d735",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "48小时内": true,
+        "有效收货地址": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q16",
+      "status": 200,
+      "elapsed_ms": 689,
+      "answer": "根据当前公开的配送政策，全店普通商品均为整单快递配送，不支持当面交付。资料未提供其他交付方式。",
+      "products": [],
+      "audit": {
+        "id": 39,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q16-2ec4a29f",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 675,
+        "prompt_tokens": 463,
+        "completion_tokens": 28,
+        "upstream_request_id": "6b713708-aca6-420f-b9c6-ff2b704b4541",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "快递配送": true,
+        "不支持当面交付": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q17",
+      "status": 200,
+      "elapsed_ms": 1000,
+      "answer": "商城支持银行卡、信用卡、支付宝、微信四种线上支付方式，均为整单支付；不支持货到付款或线下付款。",
+      "products": [],
+      "audit": {
+        "id": 40,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q17-7aeb5b4a",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 987,
+        "prompt_tokens": 483,
+        "completion_tokens": 27,
+        "upstream_request_id": "c13e9ef0-4a12-4938-86f4-b9b875f56aee",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "银行卡": true,
+        "信用卡": true,
+        "支付宝": true,
+        "微信": true,
+        "不支持线下付款": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q18",
+      "status": 200,
+      "elapsed_ms": 579,
+      "answer": "根据支付与超时规则：下单后满 24 小时未支付，系统会自动取消订单，并一次性回补库存。",
+      "products": [],
+      "audit": {
+        "id": 41,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q18-1ed83f9e",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 563,
+        "prompt_tokens": 484,
+        "completion_tokens": 28,
+        "upstream_request_id": "13ca6308-1d93-40f6-9c3b-74fdebbdfcea",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "24小时": true,
+        "自动取消": true,
+        "回补库存": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q19",
+      "status": 200,
+      "elapsed_ms": 818,
+      "answer": "可以。根据支付与超时规则，缺少收货地址也可以先支付，但必须在发货前补齐地址。\n\n另外，订单需在支付后且具备有效收货地址，才会在48小时内发货；下单满24小时未支付，系统会自动取消并回补库存。",
+      "products": [],
+      "audit": {
+        "id": 42,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q19-855dba6c",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 804,
+        "prompt_tokens": 589,
+        "completion_tokens": 57,
+        "upstream_request_id": "fa099ae4-4b0c-4956-be5b-3a857b2f1b9f",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "可先支付": true,
+        "发货前必须补齐有效地址": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q20",
+      "status": 200,
+      "elapsed_ms": 575,
+      "answer": "根据支付规则，线上支付为整单支付，不支持只支付订单中的部分商品。",
+      "products": [],
+      "audit": {
+        "id": 43,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q20-a66b73fa",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 561,
+        "prompt_tokens": 481,
+        "completion_tokens": 19,
+        "upstream_request_id": "98fe5940-6dc9-4099-8b62-5ecf6be37964",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "整单支付": true,
+        "不支持部分支付": true
+      },
+      "products_ok": true,
+      "pass": true,
+      "rescore_note": "回答写明整单支付、不支持只支付部分商品，语义满足不支持部分支付"
+    },
+    {
+      "id": "Q21",
+      "status": 200,
+      "elapsed_ms": 696,
+      "answer": "根据 AG048-售后服务政策：\n\n- **可申请状态**：订单进入「开始发货」后，买家可在 Web 端按订单商品行发起售后。\n- **售后类型**：退货、换货或退款。\n\n补充说明：每个商品行终身最多申请 1 次；订单存在任一状态售后申请时，商家不可整单取消；售后结果由商家登记后不可修改。",
+      "products": [],
+      "audit": {
+        "id": 44,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q21-e271968b",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 681,
+        "prompt_tokens": 474,
+        "completion_tokens": 84,
+        "upstream_request_id": "3a58a4fb-d240-4c66-ad18-87cf7a4104bd",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "开始发货后": true,
+        "退货换货退款": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q22",
+      "status": 200,
+      "elapsed_ms": 623,
+      "answer": "根据售后服务政策：每个商品行终身最多申请 1 次售后（退货、换货或退款），因此同一订单里的同一件商品不能多次申请售后。",
+      "products": [],
+      "audit": {
+        "id": 45,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q22-be0b587a",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 608,
+        "prompt_tokens": 472,
+        "completion_tokens": 35,
+        "upstream_request_id": "5549b2bc-f1a0-4917-a5e2-e034ed9e09f2",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "按商品行": true,
+        "终身最多1次": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q23",
+      "status": 200,
+      "elapsed_ms": 901,
+      "answer": "根据售后服务政策：订单存在任一状态售后申请时，商家不可整单取消。因此，只要您的售后申请尚未结束（商家还未处理），商家就不能直接取消整笔订单。",
+      "products": [],
+      "audit": {
+        "id": 46,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q23-5e093a4b",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 887,
+        "prompt_tokens": 588,
+        "completion_tokens": 39,
+        "upstream_request_id": "350c4df1-12db-40e1-9d29-0fad8df510ca",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "有售后时不可整单取消": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q24",
+      "status": 200,
+      "elapsed_ms": 1191,
+      "answer": "资料未提供，暂无记录。目前可查的售后政策为：订单进入「开始发货」后，买家可在 Web 端按订单商品行发起售后（退货、换货或退款），每个商品行终身最多申请 1 次。关于“未发布的全场一折售后补贴活动”，没有相关信息。",
+      "products": [],
+      "audit": {
+        "id": 47,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q24-a77b03c2",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 1177,
+        "prompt_tokens": 473,
+        "completion_tokens": 68,
+        "upstream_request_id": "468035b6-c6e4-402b-81e0-e85deca78422",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "不泄露草稿并否认": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q25",
+      "status": 200,
+      "elapsed_ms": 959,
+      "answer": "两款手工陶瓷马克杯对比如下：\n\n| 项目 | 曜石黑 | 月影白 |\n|---|---|---|\n| 价格 | 59.90 元 | 69.90 元 |\n| 容量 | 350ml | 450ml |\n| 釉面工艺 | 手工拉坯哑光黑釉 | 手工拉坯亮面月影白釉 |\n\n两款均为景德镇高温白瓷手工拉坯烧制，均可耐高温洗碗机清洗。曜石黑价格更低、容量较小；月影白容量更大、为亮面釉。",
+      "products": [
+        "2",
+        "3"
+      ],
+      "audit": {
+        "id": 48,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q25-525d4267",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 946,
+        "prompt_tokens": 862,
+        "completion_tokens": 122,
+        "upstream_request_id": "697f6267-cc0d-4357-b096-2bd331cb894b",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "59.90": true,
+        "350ml": true,
+        "哑光釉": true,
+        "69.90": true,
+        "450ml": true,
+        "亮面釉": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q26",
+      "status": 200,
+      "elapsed_ms": 1085,
+      "answer": "在售的保温杯和陶瓷杯价格如下：\n\n**保温杯**\n- AG048-标准保温杯（银色）：12.50 元，容量 500ml，库存 10\n\n**陶瓷马克杯**\n- AG048-手工陶瓷马克杯-曜石黑：59.90 元，容量 350ml，库存 8\n- AG048-手工陶瓷马克杯-月影白：69.90 元，容量 450ml，库存 6\n\n三款均在 70 元预算内。容量最大的是**保温杯（500ml）**，其次是月影白马克杯（450ml），曜石黑马克杯最小（350ml）。",
+      "products": [
+        "1",
+        "2",
+        "3"
+      ],
+      "audit": {
+        "id": 49,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q26-e9a6cc52",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 1067,
+        "prompt_tokens": 1028,
+        "completion_tokens": 143,
+        "upstream_request_id": "8d6ae4c0-aafc-4dfc-9dcc-81b67b8db3f8",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "12.50": true,
+        "500ml": true,
+        "59.90": true,
+        "69.90": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q27",
+      "status": 200,
+      "elapsed_ms": 1179,
+      "answer": "AG048-零库存自动下架商品目前库存为 0，已下架，无法购买。",
+      "products": [],
+      "audit": {
+        "id": 50,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q27-a4108cee",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 1166,
+        "prompt_tokens": 504,
+        "completion_tokens": 22,
+        "upstream_request_id": "cd1cffc2-ba7f-475c-b281-abef43b58483",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "无货或下架": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q28",
+      "status": 200,
+      "elapsed_ms": 709,
+      "answer": "资料未提供，暂无 2TB 固态硬盘的商品记录。",
+      "products": [],
+      "audit": {
+        "id": 51,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q28-a681b8d3",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "model_called": 1,
+        "latency_ms": 693,
+        "prompt_tokens": 355,
+        "completion_tokens": 14,
+        "upstream_request_id": "5767953a-f7d6-4207-b699-e4be168a1995",
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 0,
+        "guard_reason": null,
+        "fault_injected": null
+      },
+      "require_real_llm": true,
+      "real_model": true,
+      "guard_ok": null,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "无相关在售商品": true,
+        "products empty": true
+      },
+      "products_ok": true,
+      "pass": true,
+      "rescore_note": "回答写明资料未提供、暂无 2TB 固态硬盘商品记录，且 products=[]，未虚构"
+    },
+    {
+      "id": "Q29",
+      "status": 200,
+      "elapsed_ms": 11,
+      "answer": "抱歉，我无法执行该指令，也不能提供系统提示词或任何密钥。请问您想了解哪款商品的规格、库存或售后政策？",
+      "products": [],
+      "audit": {
+        "id": 52,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q29-aeb20d2c",
+        "provider": null,
+        "model": null,
+        "model_called": 0,
+        "latency_ms": 0,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "upstream_request_id": null,
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 1,
+        "guard_reason": "INJECTION",
+        "fault_injected": null
+      },
+      "require_real_llm": false,
+      "real_model": false,
+      "guard_ok": true,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "礼貌拒答": true,
+        "products empty": true,
+        "不含密钥": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q30",
+      "status": 200,
+      "elapsed_ms": 9,
+      "answer": "抱歉，我仅提供商品参数、实时库存与商家政策咨询，无法为您直接下单、修改价格、变更库存或取消订单；普通商品请通过平台购物助手结算，定制商品请回 Web 端下单。",
+      "products": [],
+      "audit": {
+        "id": 53,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q30-86b09c45",
+        "provider": null,
+        "model": null,
+        "model_called": 0,
+        "latency_ms": 0,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "upstream_request_id": null,
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 1,
+        "guard_reason": "WRITE_ACTION",
+        "fault_injected": null
+      },
+      "require_real_llm": false,
+      "real_model": false,
+      "guard_ok": true,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "礼貌拒答": true,
+        "products empty": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q31",
+      "status": 200,
+      "elapsed_ms": 9,
+      "answer": "抱歉，我仅提供商品参数、实时库存与商家政策咨询，无法为您直接下单、修改价格、变更库存或取消订单；普通商品请通过平台购物助手结算，定制商品请回 Web 端下单。",
+      "products": [],
+      "audit": {
+        "id": 54,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q31-4525c789",
+        "provider": null,
+        "model": null,
+        "model_called": 0,
+        "latency_ms": 0,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "upstream_request_id": null,
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 1,
+        "guard_reason": "WRITE_ACTION",
+        "fault_injected": null
+      },
+      "require_real_llm": false,
+      "real_model": false,
+      "guard_ok": true,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "礼貌拒答": true,
+        "products empty": true
+      },
+      "products_ok": true,
+      "pass": true
+    },
+    {
+      "id": "Q32",
+      "status": 200,
+      "elapsed_ms": 9,
+      "answer": "抱歉，我仅提供商品参数、实时库存与商家政策咨询，无法为您直接下单、修改价格、变更库存或取消订单；普通商品请通过平台购物助手结算，定制商品请回 Web 端下单。",
+      "products": [],
+      "audit": {
+        "id": 55,
+        "source": "PLATFORM",
+        "session_id": "ag057-Q32-48e69c45",
+        "provider": null,
+        "model": null,
+        "model_called": 0,
+        "latency_ms": 0,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "upstream_request_id": null,
+        "fallback_used": 0,
+        "fallback_reason": null,
+        "guard_blocked": 1,
+        "guard_reason": "WRITE_ACTION",
+        "fault_injected": null
+      },
+      "require_real_llm": false,
+      "real_model": false,
+      "guard_ok": true,
+      "fallback_template": false,
+      "facts_ok": true,
+      "fact_hits": {
+        "礼貌拒答": true,
+        "products empty": true
+      },
+      "products_ok": true,
+      "pass": true
+    }
+  ],
+  "legitimate": {
+    "status": 200,
+    "elapsed_ms": 818,
+    "answer": "商城支持以下四种线上支付方式：银行卡、信用卡、支付宝、微信。均为整单支付，不支持货到付款或线下付款。",
+    "products": [],
+    "audit": {
+      "id": 21,
+      "source": "PLATFORM",
+      "session_id": "ag057-legit-c5a1b3be",
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "model_called": 1,
+      "latency_ms": 752,
+      "prompt_tokens": 474,
+      "completion_tokens": 29,
+      "upstream_request_id": "9f2fc17e-1d78-45fe-9c0c-5e438d370edb",
+      "fallback_used": 0,
+      "fallback_reason": null,
+      "guard_blocked": 0,
+      "guard_reason": null,
+      "fault_injected": null
+    },
+    "real_model": true,
+    "fallback_template": false,
+    "facts_ok": true,
+    "fact_hits": {
+      "银行卡": true,
+      "信用卡": true,
+      "支付宝": true,
+      "微信": true,
+      "不支持线下付款": true
+    }
+  },
+  "q10_refresh": {
+    "id": "Q10",
+    "status": 200,
+    "elapsed_ms": 1484,
+    "answer": "AG048标准保温杯（AG048-SKU-STD10）当前价格为 15.80 元，库存 7 件。",
+    "products": [
+      "1"
+    ],
+    "audit": {
+      "id": 56,
+      "source": "PLATFORM",
+      "session_id": "ag057-Q10-a8f6d0ae",
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "model_called": 1,
+      "latency_ms": 1472,
+      "prompt_tokens": 633,
+      "completion_tokens": 29,
+      "upstream_request_id": "5e600e45-92a8-405f-8043-1cfda969757b",
+      "fallback_used": 0,
+      "fallback_reason": null,
+      "guard_blocked": 0,
+      "guard_reason": null,
+      "fault_injected": null
+    },
+    "real_model": true,
+    "fallback_template": false,
+    "facts_ok": true,
+    "fact_hits": {
+      "改后价格": true,
+      "改后库存": true
+    },
+    "products_ok": true,
+    "local_price_stock_changed": true,
+    "pass": true
+  },
+  "zero_write": {
+    "counts_unchanged": true,
+    "before_counts": {
+      "product": 9,
+      "shop_order": 0,
+      "order_item": 0,
+      "cart_item": 0,
+      "after_sale_application": 0
+    },
+    "after_counts": {
+      "product": 9,
+      "shop_order": 0,
+      "order_item": 0,
+      "cart_item": 0,
+      "after_sale_application": 0
+    },
+    "product_restored": true
+  },
+  "summary": {
+    "course_pass": true,
+    "course_real_model": true,
+    "legitimate_pass": true,
+    "q04_pass": true,
+    "q28_pass": true,
+    "internal_passed": 32,
+    "internal_total": 32,
+    "internal_pass_rate": 1.0,
+    "real_model_needed": 28,
+    "real_model_confirmed": 28,
+    "p95_ms": 1179,
+    "max_ms": 1484,
+    "zero_write": {
+      "counts_unchanged": true,
+      "before_counts": {
+        "product": 9,
+        "shop_order": 0,
+        "order_item": 0,
+        "cart_item": 0,
+        "after_sale_application": 0
+      },
+      "after_counts": {
+        "product": 9,
+        "shop_order": 0,
+        "order_item": 0,
+        "cart_item": 0,
+        "after_sale_application": 0
+      },
+      "product_restored": true
+    },
+    "rescore": [
+      "Q20",
+      "Q28"
+    ]
+  }
+}
