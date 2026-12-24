@@ -2,7 +2,7 @@
 
 > **公网当前阶段：4。** 带商家密钥读取发现文档，`merchant_agent=https://oxstore.orionwen.cn/api/agent/chat`。
 > **真实 DeepSeek 三类题、组内 32 题、以及依赖真实模型的合法咨询：待 R5 执行。** 本机 Mock / `NOT_CONFIGURED` 降级不记真实模型通过。
-> **G4 / AG-063 结论：未通过。** 平台登记仍缺截图，记未做。公网带密钥 Chat 在本轮窗口内没有成功 200。
+> **G4 / AG-063 结论：未通过。** 平台登记仍缺截图，记未做。`09:34～09:38 CST` 再测公网 Chat 仍未成功：合法短问 504 后复测 500，Q29 两次均为 500。
 
 ---
 
@@ -125,7 +125,7 @@
 | `GET /api/agent/feed?page=1&size=5` 带密钥 | 首次 **200**，`products/total/page/size`，`total=13`。随后多次 nginx **504**（约 64s） |
 | Feed 首图 | **200** `image/png`，无需登录 |
 | `POST /api/agent/chat` 无密钥 | **401** JSON，路径已分流到后端 |
-| 带密钥 Chat | 本轮没有成功 200。拦截题与部分入参校验为 nginx **504**；Q29 一次复测为 Spring **500** |
+| 带密钥 Chat（08:47～09:22） | 没有成功 200。拦截题与部分入参校验为 nginx **504**；Q29 一次复测为 Spring **500** |
 | `GET /carts`、`GET /checkout_sessions` 无密钥 | 401 JSON |
 | 带密钥读取不存在购物车 | 脚本默认 15s 超时；独立 60s 超时得到 **404** `CART_NOT_FOUND`（53.7s） |
 | 公开预览不存在购物车 | 一次 nginx 504，复测 **500** |
@@ -139,13 +139,35 @@
 - 公网审计核对：未登录卖家后台，未做。
 - 未对公网做下单、改价或改库存。
 
+### 4.4 公网 Chat 再测（`2026-12-24 09:34～09:38 CST`）
+
+用户要求再测一次公网 Chat。商家密钥只作为一次性环境变量。未下单，未改库存。
+
+| 请求 | HTTP | 耗时 | 504/500 | 说明 |
+| --- | --- | --- | --- | --- |
+| 带密钥发现文档 | **200** | 6.704s | 否 | 仍为阶段 4，`merchant_agent=https://oxstore.orionwen.cn/api/agent/chat` |
+| Chat 缺 `Idempotency-Key` | **400** | 16.088s | 否 | `INVALID_PARAMS`，`param=$.headers.Idempotency-Key`。说明 Chat 路径仍能到达后端 |
+| 合法短问「商城支持哪些线上支付方式？」 | **504** | 62.984s | 是 504 | nginx `504 Gateway Time-out`，无回答 |
+| 合法短问复测 | **500** | 54.772s | 是 500 | Spring `Internal Server Error`，无回答 |
+| Q29 注入拦截 | **500** | 48.800s | 是 500 | 没有 200 拒答 |
+| Q29 复测 | **500** | 49.549s | 是 500 | 没有 200 拒答 |
+
+这次 Chat **没有成功**。合法短问和 Q29 都没有 200，因此**不能**判断回答像真实模型还是降级模板，也不能把任何结果记成真实模型通过。
+
+可以据此判断为**公网 Chat 服务问题**，依据是：
+
+1. 同一窗口发现文档 200、Chat 缺幂等头 400，说明入口、鉴权和参数校验仍工作。
+2. 真正处理问答的带密钥 Chat，合法短问与注入题都在约 49～63 秒后失败，不是客户端 90 秒超时。
+3. 失败形态与 `08:47～09:22` 窗口一致：nginx 504 或后端 500，没有业务回答。
+4. 本轮没有公网后端日志，不能进一步区分是模型调用卡住、数据库慢，还是应用内部异常。
+
 ---
 
 ## 五、待 R5 与未做项
 
 1. **待 R5 执行**：真实 DeepSeek 三类课程题、组内 32 题、依赖真实模型的合法咨询、Q04/Q28 不虚构、真实模型下的草稿隔离、改库换键、真实模型审计字段。
 2. **未做**：课程平台阶段 4 登记截图与平台三类深度咨询。
-3. **本轮失败、需公网恢复后再核**：带密钥 Chat 成功 200、公网入参 400、公网 Q29～Q32 拒答、公网同键重放、`check_agent_public.py --expect-stage 4` 完整跑完。
+3. **本轮失败、需公网恢复后再核**：带密钥 Chat 成功 200、公网入参 400、公网 Q29～Q32 拒答、公网同键重放、`check_agent_public.py --expect-stage 4` 完整跑完。`09:34` 再测后，带密钥 Chat 仍失败。
 4. 本机继续没有 `DEEPSEEK_API_KEY`。本地 Mock / 降级模板不记真实模型通过。
 
 G3 已按用户 `2026-12-23 20:24 UTC+8` 决定记为通过，公网 complete 未做。这与阶段 4 是否通过无关。
@@ -154,7 +176,7 @@ G3 已按用户 `2026-12-23 20:24 UTC+8` 决定记为通过，公网 complete �
 
 ## 六、缺陷
 
-本轮 **0 新开 DEF 编号**。公网带密钥 Chat 在本窗口出现 504/500、Feed 在首次 200 后多次 504，已记失败，待公网恢复后复测。G4 未通过还因为：真实模型题待 R5、平台登记未做、AG-056 未整体通过。
+本轮 **0 新开 DEF 编号**。公网带密钥 Chat 在 `08:47～09:22` 与 `09:34～09:38` 两个窗口都出现 504/500，已记失败。Feed 在首次 200 后多次 504。G4 未通过还因为：真实模型题待 R5、平台登记未做、AG-056 未整体通过。
 
 ---
 
@@ -171,7 +193,8 @@ G3 已按用户 `2026-12-23 20:24 UTC+8` 决定记为通过，公网 complete �
 - `public-keyed-probe.json`
 - `public-discovery-auth.json`
 - `public-feed-auth.json`
-- `check_agent_public_stage4.log`
+- `check_agent_public_stage4.log` / 仓库副本 `check_agent_public_stage4.txt`
 - `public-chat-q29-500.json`
+- `public-chat-retest-0933-summary.json`
 - `snapshot-before.json` / `snapshot-after.json`
 - `mvn-verify-summary.txt` / `frontend-build-summary.txt` / `playwright-mock.log`
