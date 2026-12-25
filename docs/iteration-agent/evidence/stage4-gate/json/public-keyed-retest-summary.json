@@ -1,0 +1,50 @@
+{
+  "executed_at": "2026-12-24 08:47～09:22 CST (UTC+8)",
+  "base_url": "https://oxstore.orionwen.cn",
+  "merchant_key_used": true,
+  "merchant_key_recorded": false,
+  "writes": "none: no order create, no stock/price change, Q10 public mutation skipped",
+  "deepseek_eval_executed": false,
+  "deepseek_eval_owner": "R5",
+  "local_mock_counted_as_real_model": false,
+  "public_stage": 4,
+  "discovery": {
+    "no_auth": 401,
+    "with_merchant_key": 200,
+    "wrong_key": 401,
+    "missing_api_version": 400,
+    "merchant_agent": "https://oxstore.orionwen.cn/api/agent/chat",
+    "services": ["product_feed", "carts", "checkout", "merchant_agent"],
+    "final_recheck": "2026-12-24 09:18 CST still 200 with merchant_agent"
+  },
+  "feed": {
+    "first_success": {
+      "status": 200,
+      "elapsed_s": 63.9,
+      "total": 13,
+      "page": 1,
+      "size": 5,
+      "first_names": ["轻薄笔记本电脑 14 英寸", "无线降噪蓝牙耳机", "机械键盘 87 键青轴", "智能手机 128GB 星空灰", "北欧风实木书桌"]
+    },
+    "later_retries": "504 nginx Gateway Time-out around 64s",
+    "wrong_key": 401,
+    "missing_api_version": 400,
+    "first_image": {"status": 200, "content_type": "image/png"}
+  },
+  "chat_entry": {
+    "no_auth": 401,
+    "missing_idempotency_key": 400,
+    "missing_or_blank_session_or_question": "504 nginx during this window",
+    "authenticated_guard_q29_q32": "504 nginx; one retry returned Spring 500 Internal Server Error; no 200 answer observed",
+    "idempotent_replay": "both attempts 504, not verified"
+  },
+  "check_agent_public_expect_stage_4": {
+    "completed": false,
+    "exit_code": 1,
+    "stage4_discovery_checks": "PASS on 3 attempts",
+    "stopped_at": "authenticated GET missing cart exceeded script 15s timeout"
+  },
+  "platform_registration": "未做，仍缺阶段 4 截图",
+  "course_core_3_and_32": "待 R5 执行",
+  "g4": "未通过"
+}

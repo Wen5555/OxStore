@@ -1,0 +1,96 @@
+=== timestamp 2026-12-24T00:32:31Z ===
+=== GET /.well-known/acp.json no auth ===
+HTTP/2 401 
+server: nginx/1.24.0 (Ubuntu)
+date: Thu, 24 Dec 2026 00:32:40 GMT
+content-type: application/json;charset=UTF-8
+content-length: 113
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+x-content-type-options: nosniff
+x-xss-protection: 0
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+strict-transport-security: max-age=31536000 ; includeSubDomains
+x-frame-options: DENY
+
+{"type":"invalid_request","code":"UNAUTHORIZED","message":"商户认证失败","param":"$.headers.Authorization"}
+=== GET /api/agent/feed no auth ===
+HTTP/2 401 
+server: nginx/1.24.0 (Ubuntu)
+date: Thu, 24 Dec 2026 00:32:47 GMT
+content-type: application/json;charset=UTF-8
+content-length: 113
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+x-content-type-options: nosniff
+x-xss-protection: 0
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+strict-transport-security: max-age=31536000 ; includeSubDomains
+x-frame-options: DENY
+
+{"type":"invalid_request","code":"UNAUTHORIZED","message":"商户认证失败","param":"$.headers.Authorization"}
+=== POST /api/agent/chat no auth ===
+HTTP/2 401 
+server: nginx/1.24.0 (Ubuntu)
+date: Thu, 24 Dec 2026 00:32:56 GMT
+content-type: application/json;charset=UTF-8
+content-length: 113
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+x-content-type-options: nosniff
+x-xss-protection: 0
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+strict-transport-security: max-age=31536000 ; includeSubDomains
+x-frame-options: DENY
+
+{"type":"invalid_request","code":"UNAUTHORIZED","message":"商户认证失败","param":"$.headers.Authorization"}
+=== GET /carts no auth ===
+HTTP/2 401 
+server: nginx/1.24.0 (Ubuntu)
+date: Thu, 24 Dec 2026 00:33:08 GMT
+content-type: application/json;charset=UTF-8
+content-length: 113
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+x-content-type-options: nosniff
+x-xss-protection: 0
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+strict-transport-security: max-age=31536000 ; includeSubDomains
+x-frame-options: DENY
+
+{"type":"invalid_request","code":"UNAUTHORIZED","message":"商户认证失败","param":"$.headers.Authorization"}
+=== GET /checkout_sessions no auth ===
+HTTP/2 401 
+server: nginx/1.24.0 (Ubuntu)
+date: Thu, 24 Dec 2026 00:33:12 GMT
+content-type: application/json;charset=UTF-8
+content-length: 113
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+x-content-type-options: nosniff
+x-xss-protection: 0
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+strict-transport-security: max-age=31536000 ; includeSubDomains
+x-frame-options: DENY
+
+{"type":"invalid_request","code":"UNAUTHORIZED","message":"商户认证失败","param":"$.headers.Authorization"}
+=== homepage ===
+home 200 text/html
+=== check_agent_public without key ===
+需要 --base-url（或 PLATFORM_BASE_URL）和环境变量 AGENT_MERCHANT_API_KEY
+EXIT:2

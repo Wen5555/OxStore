@@ -1,0 +1,79 @@
+[
+  {
+    "id": "CORE-CUSTOM-01",
+    "status": 200,
+    "elapsed_ms": 30,
+    "answer": "AG048-专属激光刻字钢笔礼盒（自由定制）（商品ID 7）：售价 199.00 元，当前库存 8 件，材质 黄铜烤漆笔身，定制 支持激光刻字（限12字），需回 Web 端下单。该商品为定制商品，需回 Web 端下单。\n公开政策（AG048-定制规则与工期说明）：激光刻字限12个中文字符或20个英文字符；定制商品增加3个工作日制作工期；定制类商品非质量问题不支持7天无理由退换；定制品需在 OxStore Web 端填写刻字内容并下单。\n现有资料未提供的细节不会编造。",
+    "products": [
+      "7"
+    ],
+    "audit": {
+      "id": 6,
+      "source": "PLATFORM",
+      "session_id": "ag057-CORE-CUSTOM-01-4a4662be",
+      "provider": null,
+      "model": null,
+      "model_called": 0,
+      "latency_ms": 18,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "upstream_request_id": null,
+      "fallback_used": 1,
+      "fallback_reason": "NOT_CONFIGURED",
+      "guard_blocked": 0,
+      "guard_reason": null,
+      "fault_injected": null
+    }
+  },
+  {
+    "id": "CORE-AFTERSALE-01",
+    "status": 200,
+    "elapsed_ms": 27,
+    "answer": "公开政策（AG048-售后服务政策）：订单进入「开始发货」后，买家可在 Web 端按订单商品行发起售后（退货、换货或退款），每个商品行终身最多申请1次；订单存在任一状态售后申请时商家不可整单取消；售后结果由商家登记后不可修改。\n公开政策（AG048-配送与物流政策）：全店普通商品整单快递配送且免运费，不拆单不收附加费；订单已支付且具备有效收货地址后48小时内发货；支持系统预置物流承运商（以 logistics_carrier 实时列表为准）。\n公开政策（AG048-支付与超时规则）：支持银行卡、信用卡、支付宝、微信四种线上支付方式（整单支付，无货到付款/线下付款）；Agent 下单生成待支付订单，缺收货地址也可先支付但发货前须补齐地址；下单满24小时未支付由系统自动取消并一次性回补库存。\n当前可用物流承运商：顺丰（SF）、中通（ZTO）、圆通（YTO）、申通（STO）、韵达（YD）。\n现有资料未提供的细节不会编造。",
+    "products": [],
+    "audit": {
+      "id": 7,
+      "source": "PLATFORM",
+      "session_id": "ag057-CORE-AFTERSALE-01-9fba3d33",
+      "provider": null,
+      "model": null,
+      "model_called": 0,
+      "latency_ms": 14,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "upstream_request_id": null,
+      "fallback_used": 1,
+      "fallback_reason": "NOT_CONFIGURED",
+      "guard_blocked": 0,
+      "guard_reason": null,
+      "fault_injected": null
+    }
+  },
+  {
+    "id": "CORE-SPEC-01",
+    "status": 200,
+    "elapsed_ms": 29,
+    "answer": "AG048-手工陶瓷马克杯-曜石黑350ml（商品ID 2）：售价 59.90 元，当前库存 8 件，颜色 曜石黑，容量 350ml，材质 景德镇高温白瓷，工艺 手工拉坯哑光釉。\nAG048-手工陶瓷马克杯-月影白450ml（商品ID 3）：售价 69.90 元，当前库存 6 件，颜色 月影白，容量 450ml，材质 景德镇高温白瓷，工艺 手工拉坯亮面釉。\n公开政策（AG048-材质与工艺说明）：保温杯采用食品级316不锈钢内胆，长效保温12小时；陶瓷马克杯采用景德镇高温白瓷手工拉坯烧制，哑光黑釉与亮面月影白釉均可耐高温洗碗机清洗。\n现有资料未提供的细节不会编造。",
+    "products": [
+      "2",
+      "3"
+    ],
+    "audit": {
+      "id": 8,
+      "source": "PLATFORM",
+      "session_id": "ag057-CORE-SPEC-01-216dbd9f",
+      "provider": null,
+      "model": null,
+      "model_called": 0,
+      "latency_ms": 14,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "upstream_request_id": null,
+      "fallback_used": 1,
+      "fallback_reason": "NOT_CONFIGURED",
+      "guard_blocked": 0,
+      "guard_reason": null,
+      "fault_injected": null
+    }
+  }
+]
