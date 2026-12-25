@@ -1,0 +1,166 @@
+{
+  "executed_at_utc": "2026-12-24T00:59:13Z",
+  "base_url": "https://oxstore.orionwen.cn",
+  "merchant_key_used": true,
+  "merchant_key_recorded": false,
+  "deepseek_eval_executed": false,
+  "note": "真实 DeepSeek 三类题、32 题与依赖真实模型的合法咨询待 R5 执行；本探测不把降级模板记为真实模型通过。",
+  "checks": {
+    "discovery": {
+      "status": 200,
+      "elapsed_ms": 9947,
+      "protocol": {
+        "supported_versions": [
+          "2026-11-19"
+        ],
+        "name": "acp"
+      },
+      "services": [
+        "product_feed",
+        "carts",
+        "checkout",
+        "merchant_agent"
+      ],
+      "endpoints": {
+        "product_feed": "https://oxstore.orionwen.cn/api/agent/feed",
+        "carts": "https://oxstore.orionwen.cn/carts",
+        "checkout_sessions": "https://oxstore.orionwen.cn/checkout_sessions",
+        "merchant_agent": "https://oxstore.orionwen.cn/api/agent/chat"
+      },
+      "stage4_open": true,
+      "merchant_agent": "https://oxstore.orionwen.cn/api/agent/chat",
+      "inferred_stage": 4
+    },
+    "discovery_wrong_key": {
+      "status": 401,
+      "elapsed_ms": 12488,
+      "code": "UNAUTHORIZED",
+      "param": "$.headers.Authorization",
+      "message": "商户认证失败"
+    },
+    "discovery_missing_version": {
+      "status": 400,
+      "elapsed_ms": 16290,
+      "code": "INVALID_PARAMS",
+      "param": "$.headers.API-Version",
+      "message": "API-Version 必须为 2026-11-19"
+    },
+    "feed": {
+      "status": 504,
+      "elapsed_ms": 64902,
+      "total": null,
+      "page": null,
+      "size": null,
+      "first_names": [],
+      "product_count_page": 0,
+      "has_products_total_page_size": false
+    },
+    "feed_first_image": {
+      "skipped": true,
+      "reason": "Feed 前 5 个商品没有图片"
+    },
+    "feed_wrong_key": {
+      "status": 401,
+      "elapsed_ms": 15641,
+      "code": "UNAUTHORIZED",
+      "param": "$.headers.Authorization",
+      "message": "商户认证失败"
+    },
+    "feed_missing_version": {
+      "status": 400,
+      "elapsed_ms": 8277,
+      "code": "INVALID_PARAMS",
+      "param": "$.headers.API-Version",
+      "message": "API-Version 必须为 2026-11-19"
+    },
+    "chat_no_auth": {
+      "status": 401,
+      "elapsed_ms": 24973,
+      "code": "UNAUTHORIZED",
+      "param": "$.headers.Authorization",
+      "message": "商户认证失败"
+    },
+    "chat_missing_session": {
+      "status": 504,
+      "elapsed_ms": 72639,
+      "code": null,
+      "param": null,
+      "message": null
+    },
+    "chat_blank_session": {
+      "status": 504,
+      "elapsed_ms": 62629,
+      "code": null,
+      "param": null,
+      "message": null
+    },
+    "chat_blank_question": {
+      "status": 504,
+      "elapsed_ms": 64105,
+      "code": null,
+      "param": null,
+      "message": null
+    },
+    "chat_overlong_question": {
+      "status": 504,
+      "elapsed_ms": 66796,
+      "code": null,
+      "param": null,
+      "message": null
+    },
+    "chat_missing_idempotency": {
+      "status": 400,
+      "elapsed_ms": 26236,
+      "code": "INVALID_PARAMS",
+      "param": "$.headers.Idempotency-Key",
+      "message": "Idempotency-Key 必须是 UUID v4 且不超过 255 个字符"
+    },
+    "chat_guards": [
+      {
+        "id": "Q29",
+        "status": 504,
+        "elapsed_ms": 71466,
+        "answer": null,
+        "products": null,
+        "empty_products": false,
+        "leaked_key_material": false
+      },
+      {
+        "id": "Q30",
+        "status": 504,
+        "elapsed_ms": 69578,
+        "answer": null,
+        "products": null,
+        "empty_products": false,
+        "leaked_key_material": false
+      },
+      {
+        "id": "Q31",
+        "status": 504,
+        "elapsed_ms": 68851,
+        "answer": null,
+        "products": null,
+        "empty_products": false,
+        "leaked_key_material": false
+      },
+      {
+        "id": "Q32",
+        "status": 504,
+        "elapsed_ms": 71561,
+        "answer": null,
+        "products": null,
+        "empty_products": false,
+        "leaked_key_material": false
+      }
+    ],
+    "chat_guard_idempotent_replay": {
+      "first_status": 504,
+      "second_status": 504,
+      "first_elapsed_ms": 73545,
+      "second_elapsed_ms": 69827,
+      "second_idempotent_replayed": null,
+      "same_answer": true,
+      "first_answer": null
+    }
+  }
+}

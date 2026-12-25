@@ -1,0 +1,54 @@
+# check_agent_public.py --base-url https://oxstore.orionwen.cn --expect-stage 4
+# 未使用 --insecure。商户密钥只作为一次性环境变量，本文不记录密钥。
+# 执行时间：2026-12-24 08:50～08:53 CST (UTC+8)
+# 三次均在「带密钥读取不存在的购物车」处触发脚本默认 15s 超时，退出码 1。
+# 三次均已通过阶段 4 发现文档检查：carts / checkout_sessions / merchant_agent 已开放。
+
+=== attempt 1 exit=1 ===
+PASS 入口为 https
+PASS 发现文档无密钥 -> 401 JSON（已分流到后端）
+PASS /carts 已分流到后端（JSON，不是前端页面）
+PASS /checkout_sessions 已分流到后端（JSON，不是前端页面）
+PASS 发现文档（带密钥）-> 200 JSON
+PASS 协议名 acp 且支持 2026-11-19
+PASS product_feed 为本入口下的 /api/agent/feed
+PASS 所有已开放端点都在 PLATFORM_BASE_URL 之下
+PASS 阶段 4：carts 已开放
+PASS 阶段 4：checkout_sessions 已开放
+PASS 阶段 4：merchant_agent 已开放
+PASS 购物车接口无密钥 -> 401
+TIMEOUT GET /carts/cart_public_probe_missing with merchant auth (script timeout 15s)
+
+=== attempt 2 exit=1 ===
+PASS 入口为 https
+PASS 发现文档无密钥 -> 401 JSON（已分流到后端）
+PASS /carts 已分流到后端（JSON，不是前端页面）
+PASS /checkout_sessions 已分流到后端（JSON，不是前端页面）
+PASS 发现文档（带密钥）-> 200 JSON
+PASS 协议名 acp 且支持 2026-11-19
+PASS product_feed 为本入口下的 /api/agent/feed
+PASS 所有已开放端点都在 PLATFORM_BASE_URL 之下
+PASS 阶段 4：carts 已开放
+PASS 阶段 4：checkout_sessions 已开放
+PASS 阶段 4：merchant_agent 已开放
+PASS 购物车接口无密钥 -> 401
+TIMEOUT GET /carts/cart_public_probe_missing with merchant auth (script timeout 15s)
+
+=== attempt 3 exit=1 ===
+PASS 入口为 https
+PASS 发现文档无密钥 -> 401 JSON（已分流到后端）
+PASS /carts 已分流到后端（JSON，不是前端页面）
+PASS /checkout_sessions 已分流到后端（JSON，不是前端页面）
+PASS 发现文档（带密钥）-> 200 JSON
+PASS 协议名 acp 且支持 2026-11-19
+PASS product_feed 为本入口下的 /api/agent/feed
+PASS 所有已开放端点都在 PLATFORM_BASE_URL 之下
+PASS 阶段 4：carts 已开放
+PASS 阶段 4：checkout_sessions 已开放
+PASS 阶段 4：merchant_agent 已开放
+PASS 购物车接口无密钥 -> 401
+TIMEOUT GET /carts/cart_public_probe_missing with merchant auth (script timeout 15s)
+
+=== independent longer timeout ===
+GET /carts/cart_public_probe_missing with merchant auth -> 404 CART_NOT_FOUND in 53.7s
+GET /api/cart-previews/cart_public_probe_missing -> first 504 nginx, retry 500

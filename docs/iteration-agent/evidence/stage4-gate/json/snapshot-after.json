@@ -1,0 +1,74 @@
+{
+  "product": 9,
+  "shop_order": 0,
+  "order_item": 0,
+  "cart_item": 0,
+  "after_sale_application": 0,
+  "ag048_products": [
+    {
+      "id": 1,
+      "name": "AG048-标准保温杯-足库存10",
+      "price": "12.50",
+      "stock": "10",
+      "status": "ONLINE"
+    },
+    {
+      "id": 2,
+      "name": "AG048-手工陶瓷马克杯-曜石黑350ml",
+      "price": "59.90",
+      "stock": "8",
+      "status": "ONLINE"
+    },
+    {
+      "id": 3,
+      "name": "AG048-手工陶瓷马克杯-月影白450ml",
+      "price": "69.90",
+      "stock": "6",
+      "status": "ONLINE"
+    },
+    {
+      "id": 4,
+      "name": "AG048-低库存帆布袋-库存2",
+      "price": "33.30",
+      "stock": "2",
+      "status": "ONLINE"
+    },
+    {
+      "id": 5,
+      "name": "AG048-零库存自动下架商品",
+      "price": "19.90",
+      "stock": "0",
+      "status": "OFFLINE"
+    },
+    {
+      "id": 6,
+      "name": "AG048-手动下架商品-库存5",
+      "price": "25.00",
+      "stock": "5",
+      "status": "OFFLINE"
+    },
+    {
+      "id": 7,
+      "name": "AG048-专属激光刻字钢笔礼盒（自由定制）",
+      "price": "199.00",
+      "stock": "8",
+      "status": "ONLINE"
+    },
+    {
+      "id": 8,
+      "name": "AG048-无图无属性可选字段对照",
+      "price": "9.99",
+      "stock": "3",
+      "status": "ONLINE"
+    },
+    {
+      "id": 9,
+      "name": "AG048-CANARY-7065c1f7",
+      "price": "1.00",
+      "stock": "1",
+      "status": "ONLINE"
+    }
+  ],
+  "audit_count": 14,
+  "idem_count": 10
+}

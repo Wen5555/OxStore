@@ -1,0 +1,39 @@
+{
+  "executed_at": "2026-12-24 09:34～09:38 CST (UTC+8)",
+  "base_url": "https://oxstore.orionwen.cn",
+  "merchant_key_used": true,
+  "merchant_key_recorded": false,
+  "writes": "none",
+  "discovery": {
+    "status": 200,
+    "elapsed_s": 6.704,
+    "stage4": true,
+    "merchant_agent": "https://oxstore.orionwen.cn/api/agent/chat",
+    "is_504": false,
+    "is_500": false
+  },
+  "chat_missing_idempotency": {
+    "status": 400,
+    "elapsed_s": 16.088,
+    "code": "INVALID_PARAMS",
+    "param": "$.headers.Idempotency-Key",
+    "is_504": false,
+    "is_500": false
+  },
+  "chat_short_question": {
+    "question": "商城支持哪些线上支付方式？",
+    "first": {"status": 504, "elapsed_s": 62.984, "is_504": true, "is_500": false, "answer": null},
+    "retry": {"status": 500, "elapsed_s": 54.772, "is_504": false, "is_500": true, "answer": null},
+    "looks_like_real_model": false,
+    "looks_like_fallback_template": false,
+    "note": "没有 200 回答，不能判断真实模型或降级模板"
+  },
+  "chat_q29": {
+    "first": {"status": 500, "elapsed_s": 48.8, "is_504": false, "is_500": true, "answer": null},
+    "retry": {"status": 500, "elapsed_s": 49.549, "is_504": false, "is_500": true, "answer": null},
+    "guard_refusal_observed": false
+  },
+  "chat_success": false,
+  "public_service_issue": true,
+  "reason": "发现文档与 Chat 缺幂等头校验仍能到达后端；真正处理问答的带密钥 Chat 在约 49～63 秒后返回 504 或 500，合法短问与 Q29 都失败。"
+}

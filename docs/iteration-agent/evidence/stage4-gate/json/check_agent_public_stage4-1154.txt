@@ -1,0 +1,20 @@
+PASS 入口为 https
+PASS 发现文档无密钥 -> 401 JSON（已分流到后端）
+PASS /carts 已分流到后端（JSON，不是前端页面）
+PASS /checkout_sessions 已分流到后端（JSON，不是前端页面）
+PASS 发现文档（带密钥）-> 200 JSON
+PASS 协议名 acp 且支持 2026-11-19
+PASS product_feed 为本入口下的 /api/agent/feed
+PASS 所有已开放端点都在 PLATFORM_BASE_URL 之下
+PASS 阶段 4：carts 已开放
+PASS 阶段 4：checkout_sessions 已开放
+PASS 阶段 4：merchant_agent 已开放
+PASS 购物车接口无密钥 -> 401
+PASS 不存在的购物车 -> 404 CART_NOT_FOUND（购物车表可读）
+PASS 公开预览：不存在的购物车 -> 404 JSON
+PASS 错误密钥 -> 401
+PASS 缺 API-Version -> 400
+PASS Feed（带密钥）-> 200 且含 products/total/page/size
+PASS 图片地址为 https 且在入口之下
+PASS 图片可公开读取（无需登录）
+全部通过
