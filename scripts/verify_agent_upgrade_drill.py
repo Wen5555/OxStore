@@ -42,6 +42,7 @@ PROJECT = "oxstore-test-agentdrill"
 PORT = 18088
 BASE = f"http://127.0.0.1:{PORT}"
 C_BASELINE_REF = "8ad0137"   # last commit before V10: the challenge-C schema.sql
+LATEST_PHASE = "agent_knowledge"   # migrate_agent.py name for a V15 (latest) database
 COUNT_TABLES = ["shop_order", "order_item", "payment_attempt", "payment_success", "refund_record", "order_logistics",
                 "after_sale_application", "customer", "product", "category"]
 results: list[dict] = []
@@ -174,7 +175,7 @@ def drill(args, work: Path):
           d.sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='shop' AND table_name IN "
                 "('agent_idempotency_record','agent_checkout_session','agent_cart','agent_cart_item')") == "4", f"{tables} tables")
     code, data, err = d.migrate("--check-only")
-    check("A2 the tool classifies a new database as agent_cart", code == 0 and data.get("phase") == "agent_cart", err or data)
+    check("A2 the tool classifies a new database as the latest schema", code == 0 and data.get("phase") == LATEST_PHASE, err or data)
     status, feed = d.feed()
     check("A3 the Feed answers on an empty store (200, 0 products)", status == 200 and feed.get("total") == 0, status)
     status, _ = d.http("GET", "/api/agent/feed")
@@ -220,7 +221,7 @@ def drill(args, work: Path):
     code, data, err = d.migrate()
     check("B7 migrate_agent.py upgrades C -> latest (V10..V15), backup restorable, equals a fresh install",
           code == 0 and data.get("applied") == ["V10", "V11", "V12", "V13", "V14", "V15"] and data.get("restore_check", {}).get("digests_equal") is True
-          and data.get("schema_equals_fresh_install") is True and data.get("phase_after") == "agent_cart", err or data.get("error") or data)
+          and data.get("schema_equals_fresh_install") is True and data.get("phase_after") == LATEST_PHASE, err or data.get("error") or data)
     after = d.counts()
     check("B8 no row of history was lost or added (same counts in every table)", after == before, {t: (before[t], after[t]) for t in before if before[t] != after[t]})
     d.write_env(args.new_version)
@@ -289,7 +290,7 @@ def drill(args, work: Path):
     status, served = d.http("GET", image_url)
     check("D5 the restored uploads serve the image byte for byte", status == 200 and hashlib.sha256(served).hexdigest() == hashlib.sha256(image).hexdigest(), status)
     code, data, err = d.migrate("--check-only")
-    check("D6 the restored database classifies as agent_cart", code == 0 and data.get("phase") == "agent_cart", err or data)
+    check("D6 the restored database classifies as the latest schema", code == 0 and data.get("phase") == LATEST_PHASE, err or data)
     check("D7 the restored stack serves logins and the Feed", d.login("/api/admin/auth/login", "admin", d.secrets["ADMIN_INITIAL_PASSWORD"]) is not None
           and d.feed()[0] == 200)
 
