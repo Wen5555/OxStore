@@ -200,7 +200,7 @@ class Stack:
 
     def register(self, name):
         self.must(self.call("POST", "/api/auth/register", {"username": name, "password": self.customer_password,
-                                                           "phone": "13800000000"}, https=self.overlay), 201, "register")
+                                                           "phone": f"138{secrets.randbelow(10**8):08d}"}, https=self.overlay), 201, "register")
         return self.login(name)
 
     def login(self, name):
