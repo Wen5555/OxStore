@@ -51,6 +51,11 @@ def copy_public_files(folder: Path):
         shutil.copy2(ROOT / 'docs/test/fixtures' / name, folder / 'scripts/fixtures' / name)
     for directory, name in OPS_DOCS:
         shutil.copy2(ROOT / 'docs' / directory / name, folder / 'database' / name)
+    # seed_agent_demo.py reads its catalogue and sample picture from the same relative path as in the repository
+    fixtures = 'docs/iteration-agent/AG-048-本轮验收用例/fixtures'
+    (folder / fixtures).mkdir(parents=True, exist_ok=True)
+    for name in ('catalog.json', 'seed.png'):
+        shutil.copy2(ROOT / fixtures / name, folder / fixtures / name)
     for source, target in AGENT_DOCS.items():
         shutil.copy2(ROOT / 'docs/iteration-agent' / source, folder / 'database' / target)
 
