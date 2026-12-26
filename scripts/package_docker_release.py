@@ -13,16 +13,19 @@ import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.1.0-iteration4-challenge-c.1'
+VERSION = '0.1.0-iteration5-agent.1'
 # migrate_challenge_c.py imports the two B-era tools, so all three travel together.
+# Agent+ adds its own upgrade tool, the read-only public probe and the demo data script.
 SCRIPTS = ['migrate_iteration2.py', 'migrate_challenge_b.py', 'migrate_challenge_c.py',
-           'verify_docker_challenge_c.py', 'verify_challenge_c_deploy.py', 'seed_challenge_c_demo.py']
+           'verify_docker_challenge_c.py', 'verify_challenge_c_deploy.py', 'seed_challenge_c_demo.py',
+           'migrate_agent.py', 'check_agent_public.py', 'seed_agent_demo.py']
 FIXTURES = ['v8-schema.sql']  # challenge-B layout, used to build an "existing B volume" for the upgrade check
 PUBLIC_DEPLOY_FILES = ['compose.yml', 'compose.https.yml', 'nginx.https.conf', '.env.example',
                        'init-env.ps1', 'init-env.sh', 'init-tls.ps1', 'init-tls.sh', 'README.md']
 OPS_DOCS = [('iterationB', 'B-042-数据库字典与升级运维说明.md'), ('iterationC', 'C-040-数据库字典与升级运维说明.md'),
             ('iterationC', 'C-039-配置HTTPS图片卷与模拟器运行交接.md'), ('iterationC', 'C-046-测试环境与演示数据说明.md'),
             ('iterationC', 'C-041-候选版本与部署验证.md')]
+AGENT_DOCS = {'runbook.md': 'agent-runbook.md', 'migrations.md': 'agent-migrations.md', 'demo-data.md': 'agent-demo-data.md'}
 FORBIDDEN_SUFFIXES = ('.key', '.pem', '.p12', '.pfx')
 IMAGES = ['oxstore/backend:' + VERSION, 'oxstore/frontend:' + VERSION, 'mysql:8.0.46']
 
@@ -48,6 +51,13 @@ def copy_public_files(folder: Path):
         shutil.copy2(ROOT / 'docs/test/fixtures' / name, folder / 'scripts/fixtures' / name)
     for directory, name in OPS_DOCS:
         shutil.copy2(ROOT / 'docs' / directory / name, folder / 'database' / name)
+    # seed_agent_demo.py reads its catalogue and sample picture from the same relative path as in the repository
+    fixtures = 'docs/iteration-agent/AG-048-本轮验收用例/fixtures'
+    (folder / fixtures).mkdir(parents=True, exist_ok=True)
+    for name in ('catalog.json', 'seed.png'):
+        shutil.copy2(ROOT / fixtures / name, folder / fixtures / name)
+    for source, target in AGENT_DOCS.items():
+        shutil.copy2(ROOT / 'docs/iteration-agent' / source, folder / 'database' / target)
 
 
 def prepare(folder: Path):

@@ -200,7 +200,7 @@ class Stack:
 
     def register(self, name):
         self.must(self.call("POST", "/api/auth/register", {"username": name, "password": self.customer_password,
-                                                           "phone": "13800000000"}, https=self.overlay), 201, "register")
+                                                           "phone": f"138{secrets.randbelow(10**8):08d}"}, https=self.overlay), 201, "register")
         return self.login(name)
 
     def login(self, name):
@@ -408,7 +408,11 @@ class Stack:
                    before == after_restart == after_recreate and content.raw == PNG,
                    None if before == after_recreate else {"before": before, "after": after_recreate})
 
-    def health_and_schema(self, prefix, expect_tables=30, expect_triggers=18):
+    def health_and_schema(self, prefix, expect_tables=None, expect_triggers=None):
+        # default: exactly what the bundle's own schema.sql creates (30/18 for challenge C, 39/33 for Agent+)
+        schema = (self.bundle / "database/schema.sql").read_text(encoding="utf-8")
+        expect_tables = expect_tables or len(re.findall(r"(?im)^\s*CREATE TABLE", schema))
+        expect_triggers = expect_triggers or len(re.findall(r"(?im)^\s*CREATE TRIGGER", schema))
         ps = self.services()
         self.check(f"{prefix}01", "mysql, backend and frontend are healthy; no build and no registry pull was needed",
                    len(ps) == 3 and all(s.get("Health") == "healthy" for s in ps), [(s["Service"], s.get("Health")) for s in ps])
@@ -419,7 +423,7 @@ class Stack:
         self.check(f"{prefix}03", "SPA routes are served over verified TLS", all(b'<div id="root">' in page for page in spa))
         tables = self.sql("SHOW TABLES").split()
         triggers = self.sql("SELECT trigger_name FROM information_schema.triggers WHERE trigger_schema='shop' ORDER BY 1").split()
-        self.check(f"{prefix}04", f"Database has the {expect_tables} tables and {expect_triggers} triggers of the challenge-C schema",
+        self.check(f"{prefix}04", f"Database has the {expect_tables} tables and {expect_triggers} triggers of the bundle schema",
                    len(tables) == expect_tables and len(triggers) == expect_triggers, {"tables": len(tables), "triggers": len(triggers)})
         self.report["mysql_version"] = self.sql("SELECT VERSION()")
 
@@ -555,7 +559,7 @@ def run_existing_volume(bundle, output, version):
 
         # 4. new images on the upgraded volume
         s.up()
-        s.health_and_schema("V1")
+        s.health_and_schema("V1", expect_tables=30, expect_triggers=18)
         s.login_seller()
         post = {"orders": s.sql(history), "stock": s.sql("SELECT id,stock FROM product ORDER BY id"), "favorites": s.sql("SELECT COUNT(*) FROM favorite"),
                 "receipts": s.sql("SELECT COUNT(*) FROM operation_receipt")}
